@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L04 Talking to Chips &amp; Moving Things — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#131A26',
+            surfaceAlt: '#192233',
+            borderCol: '#1F2A3D',
+            textMain: '#E6EDF7',
+            textMuted: '#94A3B8',
+            accentCyan: '#38BDF8',
+            accentAmber: '#FBBF24',
+            accentEmerald: '#34D399',
+            accentRose: '#FB7185',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      background-color: #0B0F17;
+      color: #E6EDF7;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Inline LTR technical chips */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.84em;
+      background-color: rgba(56, 189, 248, 0.08);
+      color: #BAE6FD;
+      padding: 0.05rem 0.36rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* LTR code / formula / math blocks */
+    .code-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      background-color: #080C13;
+      color: #E6EDF7;
+      border: 1px solid #1F2A3D;
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .formula-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.81rem;
+      line-height: 1.7;
+      background-color: rgba(52, 211, 153, 0.07);
+      color: #A7F3D0;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Clean comparison tables */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1F2A3D;
+    }
+    .mini-table th, .mini-table td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid #1F2A3D;
+      text-align: right;
+      vertical-align: top;
+    }
+    .mini-table th {
+      background-color: #080C13;
+      color: #38BDF8;
+      font-weight: 700;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Smooth slide enter transition */
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide {
+      animation: slideEnter 0.2s ease-out forwards;
+    }
+
+    /* Custom dark scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F17; }
+    ::-webkit-scrollbar-thumb { background: #1F2A3D; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-textMain selection:bg-accentCyan/25 selection:text-white">
+
+  <!-- ==================== STICKY COMPACT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-borderCol">
+    <div class="max-w-[700px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Right side (RTL): Drawer button + Lecture badge & title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          href="index.html"
+          aria-label="الصفحة الرئيسية"
+          class="p-2 rounded-lg bg-surface hover:bg-surfaceAlt border border-borderCol text-textMuted hover:text-accentCyan transition-colors flex-shrink-0"
+          title="الصفحة الرئيسية"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button
+          id="openDrawerBtn"
+          type="button"
+          aria-label="فتح الفهرس"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceAlt border border-borderCol text-xs font-bold text-textMuted hover:text-textMain transition-colors flex-shrink-0"
+          title="فتح الفهرس والبحث (اختصار /)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span>الفهرس</span>
+          <span class="hidden sm:inline-block ltr-plain text-[10px] px-1 rounded bg-canvas text-textMuted border border-borderCol">/</span>
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="ltr-plain text-[11px] font-bold px-1.5 py-0.5 rounded bg-accentCyan/15 text-accentCyan border border-accentCyan/25 flex-shrink-0">AI345 · L04</span>
+            <span class="ltr-plain text-xs sm:text-sm font-semibold text-textMain truncate">Talking to Chips &amp; Moving Things</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left side (RTL): Counter + Quick Jump -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="topSlideBadge" class="ltr-plain text-xs font-bold px-2 py-1 rounded-md bg-surface text-accentCyan border border-borderCol whitespace-nowrap">
+          1 / 51
+        </span>
+        <form id="jumpForm" class="flex items-center bg-surface border border-borderCol rounded-lg overflow-hidden focus-within:border-accentCyan/60 transition-colors">
+          <input
+            id="jumpInput"
+            type="number"
+            min="1"
+            max="51"
+            placeholder="1–51"
+            aria-label="انتقال سريع لرقم السلايد"
+            class="w-14 sm:w-16 bg-transparent px-2 py-1 text-xs text-textMain placeholder-textMuted/70 focus:outline-none text-center ltr-plain"
+          />
+          <button
+            type="submit"
+            class="px-2 py-1 text-[11px] font-bold bg-surfaceAlt hover:bg-accentCyan/20 hover:text-accentCyan text-textMuted transition-colors"
+            title="انتقال"
+          >
+            روح
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-[2px] bg-borderCol/60">
+      <div id="progressBar" class="h-full bg-gradient-to-l from-accentCyan to-accentEmerald transition-all duration-300 ease-out" style="width: 1.96%"></div>
+    </div>
+  </header>
+
+  <!-- Inline Toast (Replaces alert) -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-2 rounded-xl bg-surface border border-accentAmber/40 text-accentAmber text-xs font-bold shadow-xl"></div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-[700px] mx-auto px-3 sm:px-5 pt-4 pb-24">
+    <article id="slideContainer" class="space-y-3.5 animate-slide">
+      <!-- Populated dynamically by JS -->
+    </article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION BAR ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur-md border-t border-borderCol">
+    <div class="max-w-[700px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Previous Button (Right in RTL) -->
+      <button
+        id="prevBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceAlt border border-borderCol text-xs sm:text-sm font-bold text-textMain disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>السابق →</span>
+      </button>
+
+      <!-- Center: Current Slide Title Snippet + Keyboard Hint -->
+      <div class="flex flex-col items-center justify-center min-w-0 px-1 text-center">
+        <span id="bottomSlideTitle" class="ltr-plain text-[11px] sm:text-xs font-medium text-textMuted truncate max-w-[145px] sm:max-w-[300px]">
+          Talking to Chips and Moving Things
+        </span>
+        <span class="hidden sm:inline-block text-[10px] text-textMuted/65 mt-0.5">
+          ← التالي &nbsp;|&nbsp; السابق → &nbsp;|&nbsp; / للبحث
+        </span>
+      </div>
+
+      <!-- Next Button (Left in RTL) -->
+      <button
+        id="nextBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/35 text-xs sm:text-sm font-bold text-accentCyan disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>← التالي</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== COLLAPSIBLE INDEX / SEARCH DRAWER ==================== -->
+  <div id="drawerOverlay" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside
+    id="tocDrawer"
+    aria-label="فهرس المحاضرة الرابعة"
+    class="fixed top-0 right-0 z-50 h-full w-[88vw] max-w-[360px] bg-canvas border-l border-borderCol shadow-2xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-borderCol flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-textMain">فهرس المحاضرة الرابعة (L04)</h2>
+        <p class="text-[11px] text-textMuted mt-0.5">51 سلايد · مطابقة 1-لـ-1 مع الـ PDF</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="إغلاق الفهرس"
+        class="p-2 rounded-lg bg-surface hover:bg-surfaceAlt border border-borderCol text-textMuted hover:text-textMain transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Instant Search -->
+    <div class="p-3 border-b border-borderCol">
+      <div class="relative">
+        <input
+          id="tocSearch"
+          type="text"
+          placeholder="ابحث (UART, I2C, SPI, 1-Wire, UBRR, 0x76, servo, 700...)"
+          class="w-full bg-surface border border-borderCol rounded-xl pr-9 pl-3 py-2 text-xs text-textMain placeholder-textMuted/70 focus:outline-none focus:border-accentCyan/60 transition-colors"
+        />
+        <svg class="w-4 h-4 text-textMuted absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Grouped Slide List -->
+    <div id="tocList" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- ==================== COMPLETE 51-SLIDE DATASET & LOGIC ==================== -->
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'البداية' },
+      { id: 2, name: 'مراجعة سريعة' },
+      { id: 3, name: 'التسلسل و UART' },
+      { id: 4, name: 'بروتوكول I2C' },
+      { id: 5, name: 'SPI و 1-Wire' },
+      { id: 6, name: 'المقارنة والتصميم' },
+      { id: 7, name: 'المشغلات والباور' },
+      { id: 8, name: 'أسئلة المراجعة' },
+      { id: 9, name: 'مسائل محلولة' },
+      { id: 10, name: 'النهاية' }
+    ];
+
+    const SLIDES = [
+      // ==================== 1. البداية (1-3) ====================
+      {
+        num: 1, section: 1, tone: 'cyan',
+        enTitle: 'Talking to Chips and Moving Things',
+        translator: `
+          <p>غلاف المحاضرة الرابعة: <strong>«الباسات (<span class="ltr">Buses</span>) والمشغلات/المحركات (<span class="ltr">Actuators</span>) — من مجرد بايت ماشي على سلك لحمل حقيقي تقدر تشغّله من غير ما الدخان يطلع»</strong>.</p>
+          <p class="mt-2">المحاضرة دي نصّين مكملين لبعض: النص الأول إزاي الحساسات والشرائح الحديثة بتتكلم مع البوردة ببروتوكولات رقمية (<span class="ltr">UART, I2C, SPI, 1-Wire</span>)، والنص التاني إزاي تحرّك حاجات حقيقية (ريلاي، سيرفو، موتور) من غير ما تحرق البوردة أو تخليها تعمل Reset.</p>
+        `,
+        whyHere: `دي المحاضرة اللي بتقفل طبقة الـ <span class="ltr">Sense</span> في الكورس وتنقلك من مجرد قياس فولت بسيط لأنظمة هاردوير حقيقية.`
+      },
+      {
+        num: 2, section: 1, tone: 'cyan',
+        enTitle: 'A handful of wires, and something that moves',
+        translator: `
+          <p>السؤال المحوري اللي المحاضرة كلها بتجاوب عليه: <strong>إزاي شرائح كتير على بوردة واحدة يتكلموا مع بعض على عدد قليل جداً من الأسلاك؟ وإزاي تخلي حاجة تتحرك (موتور أو ريلاي) من غير ما تدمّر البوردة؟</strong></p>
+        `,
+        whyHere: `الدكتور دايماً بيبدأ كل محاضرة بسؤال واحد يلخص المشكلة الهندسية كلها، عشان تبقى عارف طول المحاضرة إحنا بنحاول نحل إيه.`
+      },
+      {
+        num: 3, section: 1, tone: 'cyan',
+        enTitle: 'Where we are',
+        translator: `
+          <p>على خريطة الكورس، إحنا في الجزء التاني من مرحلة <strong><span class="ltr">Sense (L3, L4)</span></strong>. في L3 اتعلمنا نقيس فولت بالـ <span class="ltr">ADC</span>، لكن الحساسات المحترمة اللي بجد ما بتديكش فولت أنالوج، بتديك <strong>بروتوكول رقمي</strong>. النهاردة هنتعلم نتكلم البروتوكولات الأساسية دي.</p>
+        `,
+        whyHere: `يربطك بالخط الزمني للكورس ويفهمك ليه الـ ADC لوحده مش كفاية في أنظمة الـ IoT الحقيقية.`
+      },
+
+      // ==================== 2. مراجعة سريعة (4-5) ====================
+      {
+        num: 4, section: 2, tone: 'cyan', isDivider: true,
+        enTitle: 'Recap: how a sensor makes its number',
+        translator: `
+          <p>سلايد فاصلة لمراجعة سريعة على آخر فكرة من L3: إزاي الـ <span class="ltr">ADC</span> بيحوّل الفولت لرقم جوه الميكروكنترولر.</p>
+        `,
+        whyHere: `تمهيد عشان نفهم إن الحساس الرقمي جواه الـ ADC بتاعه أصلاً وبيبعتلك الرقم جاهز ومُعاير على سلك.`
+      },
+      {
+        num: 5, section: 2, tone: 'cyan',
+        enTitle: 'The ADC is a binary search on a voltage',
+        translator: `
+          <p>تذكير بالـ <span class="ltr">SAR ADC</span> بتاع الـ Uno (<span class="ltr">10-bit</span>، يعني من <span class="ltr">0</span> لـ <span class="ltr">1023</span> على <span class="ltr">5V</span>). بيشتغل زي لعبة «خمّن الرقم» بالـ <span class="ltr">Binary Search</span>: يجرّب النص (<span class="ltr">512 = 2.5V</span>)، الفولت أعلى (<span class="ltr">2.87V</span>) فيحط Bit 9 بـ <span class="ltr">1</span> ويكمل تنصيف لحد ما يوصل لكود <strong><span class="ltr">587</span></strong> (يعادل <span class="ltr">2.866V</span> بخطأ <span class="ltr">0.0038V</span>).</p>
+        `,
+        whyHere: `يثبّت فكرة إن التحويل الأنالوج معرّض للضوضاء وأخطاء الـ Reference، فلو جبت حساس رقمي بيبعتلك الناتج النهائي على Bus بترتاح من كل الصداع ده.`,
+        extraTitle: 'أرقام المراجعة',
+        extraTone: 'cyan',
+        chips: ['10-bit (0..1023)', 'V_ref = 5V', 'Code 587 = 2.866V', 'Error = 0.0038V']
+      },
+
+      // ==================== 3. التسلسل و UART (6-16) ====================
+      {
+        num: 6, section: 3, tone: 'cyan', isDivider: true,
+        enTitle: 'Why serial at all, and UART',
+        translator: `
+          <p><strong>بوابة الجزء الأول:</strong> ليه أصلاً بنبعت البيانات بت ورا بت (<span class="ltr">Serial</span>) بدل ما نبعت البايت كله مرة واحدة (<span class="ltr">Parallel</span>)؟ وأول بروتوكول هنشرحه هو <strong><span class="ltr">UART</span></strong>.</p>
+        `,
+        whyHere: `مدخل لفهم فلسفة الـ Serial Buses قبل ما نحفظ أسماء أسلاكها.`
+      },
+      {
+        num: 7, section: 3, tone: 'amber',
+        enTitle: 'Parallel is obvious, and nobody uses it',
+        translator: `
+          <p>التوصيل المتوازي (<span class="ltr">Parallel</span>) يبان بديهي: 8 أسلاك للـ 8 bits (<span class="ltr">D0..D7</span>) + سلك <span class="ltr">Strobe</span> = <strong>9 بنات لكل جهاز</strong>. الـ Uno كله فيه 23 بنة بس! لو وصلت جهازين Parallel طار 18 بنة.</p>
+          <p class="mt-2">الحل هو التوصيل التسلسلي (<span class="ltr">Serial</span>) زي <span class="ltr">I2C</span>: <strong>سلكين بس (<span class="ltr">SDA, SCL</span>) متشاركين بين كل الأجهزة</strong>. لكن التمن اللي بندفعه هو الـ <strong><span class="ltr">Framing</span></strong> (المستقبل لازم يعرف كل بايت بيبدأ فين ويخلص فين).</p>
+        `,
+        whyHere: `ده أصل الحكاية: الـ Pins عملة نادرة في الـ MCU، فوفرنا أسلاك ودفعنا مكانها بروتوكول وتنظيم زمني (<span class="ltr">Framing</span>).`,
+        extraTitle: 'أرقام المقارنة',
+        extraTone: 'amber',
+        chips: ['Parallel = 9 pins/device', 'Uno usable I/O = 23 pins', 'I2C = 2 pins shared']
+      },
+      {
+        num: 8, section: 3, tone: 'amber',
+        enTitle: 'Four questions to ask of any bus',
+        translator: `
+          <p>قبل ما تختار أي Bus لازم تسأل 4 أسئلة بالترتيب:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li><strong>كام سلك؟</strong> <span class="ltr">I2C</span> سلكين، <span class="ltr">SPI</span> تلاتة + سلك لكل جهاز.</li>
+            <li><strong>كام جهاز؟</strong> <span class="ltr">UART</span> جهازين فقط، <span class="ltr">SPI</span> بعدد بنات الـ CS المتاحة، <span class="ltr">I2C</span> لحد <span class="ltr">127</span> عنوان.</li>
+            <li><strong>السرعة؟</strong> <span class="ltr">I2C</span> من <span class="ltr">100 kHz</span> لـ <span class="ltr">1 MHz</span>، <span class="ltr">SPI</span> عشرات الميجابت/ثانية (عشان الماستر بيبعت Clock)، <span class="ltr">UART</span> غالباً <span class="ltr">&lt;= 1 Mbit/s</span>.</li>
+            <li><strong>المسافة؟</strong> التلاتة دول معمولين جوه نفس البوردة (<strong>سنتيمترات</strong> بس!). لو عايز أمتار تستخدم <span class="ltr">RS-485</span> أو <span class="ltr">CAN</span>.</li>
+          </ol>
+        `,
+        whyHere: `الدكتور بيحذرك إن أغلب كوارث المعمل بتحصل لما الطالب يختار Bus غلط في <strong>السؤال الرابع</strong> (يمد سلك I2C بطول مترين!).`,
+        extraTitle: 'ملخص القيود',
+        extraTone: 'amber',
+        chips: ['I2C: 2 wires, 127 addr, 100k–1M', 'SPI: 3+n wires, tens of Mbit/s', 'UART: 2 devices, <=1 Mbit/s', 'Distance: cm (on-board)']
+      },
+      {
+        num: 9, section: 3, tone: 'cyan',
+        enTitle: 'VOCABULARY: Serial bus',
+        translator: `
+          <p><strong>التعريف:</strong> إرسال البيانات بت ورا بت على أسلاك مشتركة، مع <strong>اتفاق مسبق</strong> يحدد بداية ونهاية كل بايت. الجملة الأخيرة دي هي الفرق الوحيد بين كل البروتوكولات اللي هناخدها.</p>
+          <p class="mt-2"><strong>التشبيه البرمجي:</strong> <span class="ltr">Byte stream</span> مع <span class="ltr">Framing protocol</span>. <strong>وبيتكسر فين؟</strong> إن الـ Framing هنا عبارة عن <strong>فولت بيتغير مع الزمن</strong> تقدر تحط عليه Logic Analyzer وتشوف البايتات بعينك.</p>
+        `,
+        whyHere: `يبني النموذج الذهني (<span class="ltr">Mental Model</span>) اللي هتفهم بيه كل الباسات الجاية.`
+      },
+      {
+        num: 10, section: 3, tone: 'amber',
+        enTitle: 'VOCABULARY: UART',
+        translator: `
+          <p>اختصار <span class="ltr">Universal Asynchronous Receiver/Transmitter</span>. توصيل نقطة لنقطة (جهازين بس)، سلكين (<span class="ltr">TX</span> و <span class="ltr">RX</span>) <strong>من غير سلك Clock مشترك</strong>. عشان مفيش Clock، المستقبل بيستنى السلك ينزل من <span class="ltr">HIGH</span> لـ <span class="ltr">LOW</span> (الـ Start bit) ويشغّل ساعته ويعدّ.</p>
+          <p class="mt-2"><strong>التشبيه:</strong> Socket بين برنامجين. <strong>وبيتكسر فين؟</strong> مفيش Handshake ولا تفاوض على السرعة؛ لو الاتنين مش متفقين على نفس الـ <span class="ltr">Baud rate</span> مسبقاً هيطلعلك <strong>كلام مشفّر/خرابيش (<span class="ltr">Silent garbage</span>)</strong> من غير أي Error!</p>
+        `,
+        whyHere: `يشرح جوهر كلمة «Asynchronous» (غير متزامن) وليه الغلطة فيها صامتة.`
+      },
+      {
+        num: 11, section: 3, tone: 'cyan',
+        enTitle: 'UART in plain words',
+        translator: `
+          <p>زي اتنين بيتكلموا على <strong>Walkie-Talkie</strong> متفقين على سرعة الكلام مسبقاً ومفيش حد بيضبطلهم الإيقاع:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li>السلك في حالة السكوت بيكون <span class="ltr">HIGH</span> (Idle).</li>
+            <li>الـ <strong>Start bit</strong> ينزّل السلك <span class="ltr">LOW</span> لمدة بت واحدة كأنه بيقول «اسمعني!».</li>
+            <li>تتبعت الـ 8 bits بالترتيب من <strong>الأصغر للأكبر (<span class="ltr">LSB first</span>)</strong> والمستقبل بيقرأ في <strong>نص</strong> زمن كل بت.</li>
+            <li>الـ <strong>Stop bit</strong> يرجّع السلك <span class="ltr">HIGH</span>.</li>
+          </ol>
+          <p class="mt-2">والتوصيل دايماً <strong>مقص (Crossed)</strong>: <span class="ltr">TX → RX</span> و <span class="ltr">RX ← TX</span> ومعاهم <span class="ltr">GND</span> مشترك. بنستخدمه مع GPS، موديولات بلوتوث/واي فاي، وكابل الـ USB للكمبيوتر.</p>
+        `,
+        whyHere: `تبسيط بصري ممتاز لخطوات الـ Frame وتوصيلة الأسلاك.`
+      },
+      {
+        num: 12, section: 3, tone: 'emerald',
+        enTitle: 'One byte on a UART, bit by bit',
+        translator: `
+          <p>مثال عملي لحرف <span class="ltr">'A'</span> اللي هو <span class="ltr">0x41</span> = <span class="ltr">0100 0001</span>. على السلك (من الشمال لليمين): <span class="ltr">Idle (HIGH)</span> → <span class="ltr">Start (LOW)</span> → الـ 8 bits مقلوبين (<span class="ltr">LSB first</span> يعني <span class="ltr">1 0 0 0 0 0 1 0</span>) → <span class="ltr">Parity bit</span> → <span class="ltr">Stop (HIGH)</span>.</p>
+          <p class="mt-1.5">يعني البايت الواحد في نظام <span class="ltr">8-E-1</span> بياخد <strong>11 bit-time</strong> (1 start + 8 data + 1 parity + 1 stop). الخطوط الخضرا في الرسمة هي اللحظة اللي المستقبل بيبص فيها على السلك (منتصف كل bit).</p>
+        `,
+        whyHere: `من أهم أسئلة الامتحان! لازم تعرف تحوّل أي حرف لـ UART waveform وتعدّ عدد الـ bits في <span class="ltr">8N1</span> (10 bits) و <span class="ltr">8E1</span> (11 bits).`,
+        extraTitle: 'تمثيل البايت على السلك',
+        extraTone: 'emerald',
+        code: `'A' = 0x41 = 0100_0001
+Wire order (LSB first): 1, 0, 0, 0, 0, 0, 1, 0
+8-E-1 = 1 start + 8 data + 1 parity + 1 stop = 11 bit-times
+8-N-1 = 1 start + 8 data + 0 parity + 1 stop = 10 bit-times`
+      },
+      {
+        num: 13, section: 3, tone: 'amber',
+        enTitle: 'VOCABULARY: Baud rate',
+        translator: `
+          <p>الـ <span class="ltr">Baud rate</span> هو عدد الـ bits في الثانية <strong>على السلك شاملة الـ Overhead</strong> (Start, Parity, Stop). عشان كده عند <span class="ltr">9600 baud</span> بنظام <span class="ltr">8-E-1</span>، كل بايت بيكلف 11 bit-times، فالسرعة الحقيقية للبيانات هي <strong><span class="ltr">9600 / 11 ≈ 873 bytes/s</span></strong> مش <span class="ltr">9600 / 8 = 1200</span>!</p>
+          <p class="mt-2"><strong>والمطب فين؟</strong> إن الميكروكنترولر بيولّد الـ Baud rate بقسمة الـ System Clock على <strong>عدد صحيح</strong>، فكتير السرعة اللي طلبتها مش هي اللي بتطلع فعلياً.</p>
+        `,
+        whyHere: `بيمهّد لمسائل حساب الـ Throughput ومطب التقريب في <span class="ltr">UBRR</span>.`,
+        extraTitle: 'أرقام مهمة',
+        extraTone: 'amber',
+        chips: ['9600 / 11 ≈ 873 B/s (8-E-1)', 'NOT 1200 B/s']
+      },
+      {
+        num: 14, section: 3, tone: 'rose',
+        enTitle: 'The problem: the same byte, sampled 8% slow',
+        translator: `
+          <p>تخيل المستقبل ساعته أبطأ بـ <strong><span class="ltr">8%</span></strong>. مع كل bit، نقطة القراءة (الخط الأخضر) بتتزحلق متأخر شوية عن النص؛ الغلط <strong>بيتراكم</strong> على مدار الـ Frame لحد ما عند Bit 6 يبص في خانة الـ bit اللي بعدها!</p>
+          <p class="mt-1.5">النتيجة: المرسل بعت <span class="ltr">'A' (0x41)</span> والمستقبل قرأها <strong><span class="ltr">'!' (0x21)</span></strong> من غير أي إنذار. عشان كده القاعدة العملية إن فرق السرعة بين الطرفين ما يزيدش عن <strong><span class="ltr">±2%</span></strong>.</p>
+        `,
+        whyHere: `يثبتلك بالأرقام ليه مفيش تسامح كبير في فرق الـ Baud rate ويمهّد لمسألة Exercise 3.`,
+        extraTitle: 'مطب الانحراف',
+        extraTone: 'rose',
+        chips: ["8% slow -> 'A' (0x41) becomes '!' (0x21)", 'Practical budget: ±2%']
+      },
+      {
+        num: 15, section: 3, tone: 'emerald',
+        enTitle: 'The solution: where baud error comes from, and a rate with none',
+        translator: `
+          <p>الـ UART جوه الـ Uno (اللي شغال على <span class="ltr">16 MHz</span>) بيقيس كل bit 16 مرة، يعني عنده <span class="ltr">16 MHz / 16 = 1 MHz</span> بيقسمها على عدد صحيح <span class="ltr">N = UBRR + 1</span>. المعادلة: <span class="ltr">UBRR = round(16,000,000 / (16 × baud) - 1)</span>.</p>
+          <p class="mt-1.5">النتيجة المدهشة: <span class="ltr">250000 baud</span> أسرع وأدق (خطأ <strong><span class="ltr">0%</span></strong>) من <span class="ltr">115200</span> (اللي خطؤه <span class="ltr">-3.5%</span> خارج حدود الـ ±2% عشان كده ساعات يطلع خرابيش!).</p>
+        `,
+        whyHere: `من أشهر أسئلة د. أحمد سعيد في المسائل والاختيارات.`,
+        extraTitle: 'جدول UBRR على Uno (16 MHz)',
+        extraTone: 'emerald',
+        table: {
+          headers: ['السرعة المطلوبة', 'UBRR', 'السرعة الفعلية', 'الخطأ والحكم'],
+          rows: [
+            ['<span class="ltr">9,600</span>', '<span class="ltr">103</span> (من 103.17)', '<span class="ltr">9,615</span>', '<span class="text-accentEmerald font-bold">+0.2% ✓</span>'],
+            ['<span class="ltr">115,200</span>', '<span class="ltr">8</span> (من 7.68)', '<span class="ltr">111,111</span>', '<span class="text-accentRose font-bold">-3.5% ✗ (FAIL)</span>'],
+            ['<span class="ltr">250,000</span>', '<span class="ltr">3</span> (من 3.00)', '<span class="ltr">250,000</span>', '<span class="text-accentEmerald font-bold">0% ✓ (EXACT)</span>']
+          ]
+        }
+      },
+      {
+        num: 16, section: 3, tone: 'cyan',
+        enTitle: 'The mental model to carry into every bus',
+        translator: `
+          <p class="text-base font-bold text-accentCyan">«أي Serial bus هو شوية bits ورا بعض على كام سلك، زائد اتفاق على بداية كل بايت. كل الباسات بتختلف بس في طريقة حفظ الاتفاق ده.»</p>
+        `,
+        whyHere: `جملة تلخص الجزء الأول وتربطه بـ I2C و SPI و 1-Wire.`
+      },
+
+      // ==================== 4. بروتوكول I2C (17-28) ====================
+      {
+        num: 17, section: 4, tone: 'cyan', isDivider: true,
+        enTitle: 'I2C, in depth',
+        translator: `
+          <p><strong>بوابة الجزء التاني:</strong> البروتوكول الأهم والأكتر استخداماً مع الحساسات الصغيرة على نفس البوردة: بروتوكول <strong><span class="ltr">I²C</span></strong>.</p>
+        `,
+        whyHere: `تنظيم ذهني لبداية وحدة جديدة.`
+      },
+      {
+        num: 18, section: 4, tone: 'cyan',
+        enTitle: 'VOCABULARY: I2C',
+        translator: `
+          <p>اختصار <span class="ltr">Inter-Integrated Circuit</span>. سلكين بس: <span class="ltr">SDA</span> (بيانات) و <span class="ltr">SCL</span> (ساعة/Clock) متشاركين بين كل الأجهزة، وكل جهاز ليه <strong>عنوان (<span class="ltr">Address</span>)</strong>. ماستر واحد (أنت) بيبدأ كل محادثة. في نظام الـ 7-bit فيه نظرياً لحد <span class="ltr">127</span> عنوان، بس عملياً الشركات بتكرر العناوين فالتصادم (<span class="ltr">Address collision</span>) وارد.</p>
+          <p class="mt-2">وأهم تفصيلة: الـ I2C شغال بنظام <strong><span class="ltr">Open-drain</span></strong> — الأجهزة تقدر تسحب السلك لتحت (0) بس، ومقاومات الـ Pull-up هي الحاجة الوحيدة اللي بترجّعه لفوق (1).</p>
+        `,
+        whyHere: `تعريف شامل وفيه مفتاح فهم كل أعطال I2C.`
+      },
+      {
+        num: 19, section: 4, tone: 'cyan',
+        enTitle: 'I2C in plain words',
+        translator: `
+          <p>تخيّل <strong>مُدرّس بياخد الغياب في فصل</strong>: الكل على نفس السلكين، المدرس ينده اسم (عنوان)، والطالب ده بس اللي يرد:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong><span class="ltr">START</span>:</strong> سلك <span class="ltr">SDA</span> ينزل بينما <span class="ltr">SCL</span> فوق («انتباه!»).</li>
+            <li>الماستر يبعت 7-bit عنوان + بت قراءة أو كتابة (<span class="ltr">0 = Write</span>، <span class="ltr">1 = Read</span>).</li>
+            <li>الجهاز صاحب العنوان يسحب <span class="ltr">SDA</span> لتحت في النبضة التاسعة = <strong><span class="ltr">ACK</span></strong> («موجود!»). لو مفيش رد يبقى محدش بالعنوان ده.</li>
+            <li>تبادل البيانات وكل بايت يتعمله ACK، وفي الآخر <strong><span class="ltr">STOP</span></strong> (<span class="ltr">SDA</span> يطلع لفوق بينما <span class="ltr">SCL</span> فوق).</li>
+          </ol>
+          <p class="mt-1.5 text-xs text-textMuted">أمثلة حساسات: <span class="ltr">BME280 (0x76)</span>، <span class="ltr">IMU (0x68)</span>، <span class="ltr">OLED (0x3C)</span>.</p>
+        `,
+        whyHere: `تشبيه المدرس والغياب بيثبّت تسلسل I2C من غير تعقيد.`
+      },
+      {
+        num: 20, section: 4, tone: 'emerald',
+        enTitle: 'VOCABULARY: Open-drain',
+        translator: `
+          <p>يعني أي جهاز على الباس يقدر يشد السلك للأرضي (<span class="ltr">LOW / 0</span>)، لكن <strong>مستحيل يدفع فيه فولت (<span class="ltr">HIGH / 1</span>)</strong>؛ لما يسيبه يعني «بطّل شد» مش «ادفع 1».</p>
+          <p class="mt-2"><strong>ليه دي ميزة مش عيب؟</strong> لأن لو جهازين اتكلموا في نفس اللحظة، اللي بيشد لتحت بيكسب ومفيش <strong><span class="ltr">Short Circuit</span></strong> (عكس الـ Push-pull لو واحد دفع 5V والتاني شد لـ GND البوردة بتتحرق). لكن التمن: من غير مقاومات Pull-up الباس عمره ما هيطلع لـ 1 أصلاً!</p>
+        `,
+        whyHere: `سؤال مقالي كلاسيكي: «ليه الـ Open-drain ميزة في I2C؟ وليه الـ Pull-up مش اختياري؟»`
+      },
+      {
+        num: 21, section: 4, tone: 'amber',
+        enTitle: 'The problem: why pull-ups are not optional',
+        translator: `
+          <p>تشبيه <strong>الحبل والسوسته (Rope &amp; Spring)</strong>: السلك حبل، ومقاومة الـ Pull-up هي السوسته اللي بتشده لفوق. أي جهاز يقدر يشد الحبل لتحت (0). لما يسيبه، السوسته هي اللي بترجّعه (1) عن طريق شحن السعة الكهربية للأسلاك (<span class="ltr">C_bus</span>).</p>
+          <p class="mt-1.5">زمن الصعود <span class="ltr">t_r ≈ 2.2 × R × C</span>. لو المقاومة كبيرة (سوسته ضعيفة، مثلاً <span class="ltr">10 kΩ</span> مع <span class="ltr">50 pF</span>) زمن الصعود هيبقى <span class="ltr">1100 ns</span> — وده أبطأ من الحد المسموح في <span class="ltr">100 kHz</span> (1000 ns) و <span class="ltr">400 kHz</span> (300 ns)، فيفشل الباس!</p>
+        `,
+        whyHere: `يربط الفيزياء (RC circuit) بفشل البروتوكول لما المقاومة تكبر.`,
+        extraTitle: 'أرقام زمن الصعود',
+        extraTone: 'amber',
+        chips: ['t_r = 2.2 × R × C', '100 kHz max t_r = 1000 ns', '400 kHz max t_r = 300 ns', '10kΩ × 50pF -> 1100 ns (FAILS BOTH)']
+      },
+      {
+        num: 22, section: 4, tone: 'emerald',
+        enTitle: 'The solution: sizing the pull-ups, properly',
+        translator: `
+          <p>اختيار مقاومة الـ Pull-up محصور بين <strong>أرضية (Floor)</strong> و<strong>سقف (Ceiling)</strong>:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-1.5">
+            <li><strong>الأرضية (أصغر مقاومة):</strong> الجهاز آخره يسحب (Sink) <span class="ltr">3 mA</span> بس! إذن <span class="ltr">R &gt;= V_cc / 3mA</span>: عند <span class="ltr">3.3V</span> لازم <span class="ltr">R &gt;= 1.1 kΩ</span>، وعند <span class="ltr">5V</span> لازم <span class="ltr">R &gt;= 1.7 kΩ</span>. لو أصغر، الجهاز مش هيقدر يشد السلك لـ 0.</li>
+            <li><strong>السقف (أكبر مقاومة):</strong> زمن الصعود <span class="ltr">2.2·R·C</span> ما يعديش <span class="ltr">1000 ns</span> (100kHz) أو <span class="ltr">300 ns</span> (400kHz).</li>
+          </ul>
+          <p class="mt-2">كل ما الأسلاك تطول (<span class="ltr">C_bus</span> تكبر)، النافذة المسموحة بتضيق؛ عند <span class="ltr">200 pF</span> وسرعة <span class="ltr">400 kHz</span> النافذة <strong>بتتقفل تماماً</strong> — ساعتها الحل مش تغيير المقاومة، الحل إنك <strong>تقصّر الأسلاك</strong>. القيمة الافتراضية للأسلاك القصيرة عند 100kHz هي <strong><span class="ltr">4.7 kΩ</span></strong>.</p>
+        `,
+        whyHere: `تفسير هندسي رائع ليه بنحط <span class="ltr">4.7 kΩ</span> وليه السلك الطويل بيدمّر سرعة الـ 400kHz.`,
+        extraTitle: 'حدود المقاومات',
+        extraTone: 'emerald',
+        chips: ['Floor (3mA): 1.1 kΩ @ 3.3V', 'Floor (3mA): 1.7 kΩ @ 5V', 'Default (100kHz short): 4.7 kΩ']
+      },
+      {
+        num: 23, section: 4, tone: 'amber',
+        enTitle: 'Addressing: seven bits and a direction',
+        translator: `
+          <p>أول بايت بعد الـ START مش العنوان بس! العنوان 7 bits، بيتعمله <strong>Shift شمال خطوة (<span class="ltr">addr &lt;&lt; 1</span>)</strong> ويتحط في Bit 0 اتجاه العملية (<span class="ltr">0 = Write</span>، <span class="ltr">1 = Read</span>).</p>
+          <p class="mt-1.5">ده أشهر سبب لخبطة في المعمل لأن بعض الـ Datasheets بتكتب <span class="ltr">0x76</span> وبعضها بيكتب <span class="ltr">0xEC</span>. وكمان خد بالك: بوردة BME280 عليها بنة <span class="ltr">SDO</span> (GND ← <span class="ltr">0x76</span>، HIGH ← <span class="ltr">0x77</span> يعني آخرنا حساسين منه على نفس الباس)، وعليها بالفعل مقاومتين <span class="ltr">472</span> يعني <span class="ltr">4.7 kΩ</span> متلحمين جاهزين! والقاعدة: <strong>اعمل I2C Scanner قبل ما تكتب كود</strong>.</p>
+        `,
+        whyHere: `ده حرفياً السؤال رقم 4 في الميد ترم اللي فات! لازم تتدرب على التحويل ده بإيدك.`,
+        extraTitle: 'تحويل عنوان 7-bit إلى Write / Read',
+        extraTone: 'amber',
+        code: `0x76 = 0111_0110 (7-bit address)
+Shift left 1: 1110_110_R/W
+  -> Write (R/W = 0): 1110_1100 = 0xEC
+  -> Read  (R/W = 1): 1110_1101 = 0xED`
+      },
+      {
+        num: 24, section: 4, tone: 'cyan',
+        enTitle: 'One transaction, phase by phase',
+        translator: `
+          <p>القاعدة الذهبية لقراءة الـ Waveform بتاع I2C: <strong>ممنوع سلك <span class="ltr">SDA</span> يتغير غير لما <span class="ltr">SCL</span> يكون <span class="ltr">LOW</span></strong>. أي تغيّر في SDA وسلك SCL عالي (HIGH) مش داتا — ده <strong><span class="ltr">START</span></strong> (لو نزل) أو <strong><span class="ltr">STOP</span></strong> (لو طلع)!</p>
+          <p class="mt-1.5">وبعد كل 8 bits المرسل يسيب SDA في النبضة التاسعة والمستقبل يسحبها LOW (<span class="ltr">ACK</span>). وخد بالك إن قراءة ريجستر من حساس بتتم على خطوتين: (1) نداء كتابة (<span class="ltr">0xEC</span>) عشان نوجّه المؤشر للريجستر (مثلاً <span class="ltr">0xFA</span>)، (2) نداء قراءة جديد (<span class="ltr">0xED</span>) عشان الحساس يبعت البايتات، وفي آخر بايت الماستر يبعت <span class="ltr">NACK</span> وبعدين <span class="ltr">STOP</span>.</p>
+        `,
+        whyHere: `بيفك طلاسم رسمة الإشارات ويفهمك إزاي الـ Bus Scanner بيعرف إن فيه جهاز (لو لقى ACK بعد العنوان).`
+      },
+      {
+        num: 25, section: 4, tone: 'cyan',
+        enTitle: 'VOCABULARY: Clock stretching',
+        translator: `
+          <p>لو الحساس (Slave) بطيء ولسه ما جهّزش البيانات بعد ما بعت ACK، يقدر يمسك سلك الـ Clock (<span class="ltr">SCL</span>) ويشده لتحت (<span class="ltr">LOW</span>) كأنه بيقول للماستر «استنى عليّ شوية لسه بجهّز». ده يشبه الـ <strong><span class="ltr">Backpressure</span></strong> في السوفتوير.</p>
+          <p class="mt-1.5"><strong>المطب فين؟</strong> إن الماستر لازم يتأكد إن SCL طلع HIGH فعلاً قبل ما يكمل؛ هاردوير I2C بيعمل التشيك ده، لكن لو عامل I2C بالسوفتوير (<span class="ltr">Bit-banging</span>) غالباً بيتجاهله فالحساس يفشل!</p>
+        `,
+        whyHere: `مفهوم مهم جداً يفسّر ليه حساس شغال على Hardware I2C وبيعلق على Software I2C.`
+      },
+      {
+        num: 26, section: 4, tone: 'emerald',
+        enTitle: 'When the bus is dead: a checklist in order',
+        translator: `
+          <p>خطة تشخيص أعطال I2C بالترتيب من الأرخص للأصعب (بدل ما ترمي الحساس!):</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li>شغّل الـ <strong>Scanner</strong>: فيه حاجة ظاهرة أصلاً؟ (لو لأ: باور، أسلاك، بنات غلط).</li>
+            <li>قيس بالأفوميتر: <strong>SDA و SCL واقفين HIGH</strong> في السكون؟ (لو لأ: مفيش Pull-ups أو سلك ممسوك لتحت — أغلب الأعطال بتخلص هنا).</li>
+            <li>لو <strong>SDA ممسوك LOW</strong> حتى بعد ما ترستر الماستر؟ معناه الـ Slave اتقطع في نص بايت ولسه ماسك السلك — الحل: <strong>ادّي 9 نبضات Clock على SCL</strong> عشان تخلّيه يكمل البايت ويسيب السلك!</li>
+            <li>اتأكد من العنوان (7-bit ضد 8-bit).</li>
+            <li>اتأكد من الفولت (ماستر 5V مع حساس 3.3V!).</li>
+            <li>نزّل السرعة لـ <span class="ltr">100 kHz</span> وجرّب (ممكن المقاومات كبيرة على 400kHz).</li>
+          </ol>
+        `,
+        whyHere: `سؤال عملي وامتحاني بامتياز (خصوصاً حتة الـ 9 clocks لفك SDA المعلق).`
+      },
+      {
+        num: 27, section: 4, tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "The bus doesn\'t work, so the sensor must be broken."',
+        translator: `
+          <p><strong>تصحيح المغالطة:</strong> الحساس نادراً جداً ما بيكون بايظ (حوالي 1 من كل 50). الترتيب الحقيقي لأسباب العطل في المعمل: (1) لخبطة العنوان، (2) مقاومات الـ Pull-up، (3) فرق الفولت 5V/3.3V، (4) التوصيل، وفي الآخر خالص الحساس نفسه.</p>
+          <p class="mt-1.5"><strong>العادة الاحترافية:</strong> قبل ما تغيّر قطعة، قول إيه الـ 6 فحوصات اللي عملتها ونتيجة كل واحد.</p>
+        `,
+        whyHere: `سلايدات الـ Common Belief مصدر مباشر لأسئلة Q2.`
+      },
+      {
+        num: 28, section: 4, tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "A faster bus is always better."',
+        translator: `
+          <p><strong>تصحيح المغالطة:</strong> سرعة <span class="ltr">400 kHz</span> مش ببلاش — بتحتاج مقاومات أصغر وأسلاك أقصر وسعة أقل، ولو ما ظبطتهمش الباس مش هيعطل بوضوح، ده <strong>هيعطل ويفصل بمزاجه (<span class="ltr">Intermittent failure</span>)</strong> وده أسوأ بكتير!</p>
+          <p class="mt-1.5">لحساس حرارة بتقرأه مرة في الدقيقة، <span class="ltr">400 kHz</span> بتوفر ميكروثواني مالهاش لازمة. خليك على <span class="ltr">100 kHz</span> مع حساسات الحرارة والـ Breadboard والأسلاك الطويلة، وارفع السرعة بس لما تقيس إنها Bottleneck (زي شاشة OLED أو IMU سريع).</p>
+        `,
+        whyHere: `بيثبت قاعدة هندسية: ما تزودش السرعة للـ «فخر» — ظبّطها على قد البيانات.`
+      },
+
+      // ==================== 5. SPI و 1-Wire (29-35) ====================
+      {
+        num: 29, section: 5, tone: 'cyan', isDivider: true,
+        enTitle: 'SPI and 1-Wire',
+        translator: `
+          <p><strong>بوابة الجزء التالت:</strong> الانتقال للطرفين التانيين في عالم الباسات: <strong><span class="ltr">SPI</span></strong> السريع جداً، و <strong><span class="ltr">1-Wire</span></strong> البسيط اللي بيمشي مسافات أطول.</p>
+        `,
+        whyHere: `فاصل بين الوحدات.`
+      },
+      {
+        num: 30, section: 5, tone: 'cyan',
+        enTitle: 'VOCABULARY: SPI',
+        translator: `
+          <p>اختصار <span class="ltr">Serial Peripheral Interface</span>. أربع أسلاك: <span class="ltr">MOSI</span> (من الماستر للسليف)، <span class="ltr">MISO</span> (من السليف للماستر)، <span class="ltr">SCK</span> (الساعة)، و <span class="ltr">CS</span> (اختيار الشريحة — سلك منفصل لكل جهاز). مفيش عناوين، مفيش ACK، مفيش تحكيم: تشد الـ CS بتاع الجهاز لتحت (<span class="ltr">LOW</span>) يبقى هو اللي بيسمع والباقي مطنّش.</p>
+          <p class="mt-1.5">سريع جداً لأنه «غبي/بسيط» و <span class="ltr">Full-duplex</span>. <strong>المطب فين؟</strong> فيه <strong>4 أوضاع للـ Clock (<span class="ltr">CPOL/CPHA</span>)</strong>، لو اخترت الوضع الغلط هيرجعلك أرقام شكلها منطقي بس غلط تماماً من غير Error!</p>
+        `,
+        whyHere: `بيوضح قوة SPI (السرعة والبساطة) وأخطر فخ فيه (Clock modes وغياب الـ ACK).`
+      },
+      {
+        num: 31, section: 5, tone: 'cyan',
+        enTitle: 'SPI in plain words',
+        translator: `
+          <p><strong>مُدرّس بيخبط على كتف طالب واحد بس (<span class="ltr">CS = LOW</span>)</strong>. الطالب ده بيسمع ويرد في <strong>نفس اللحظة</strong> (على كل نبضة Clock، بت بيطلع على MOSI وبت بيرجع على MISO في نفس الوقت)، وباقي الفصل عامل نفسه مش سامع. لما يخلص يسيب كتفه (<span class="ltr">CS = HIGH</span>).</p>
+          <p class="mt-1.5">بنستخدمه للحاجات اللي بتنقل داتا كتير وسريعة: <strong>كروت SD، الشاشات، وموديولات الراديو</strong>.</p>
+        `,
+        whyHere: `تشبيه الخبطة على الكتف بيفرّقه فوراً عن تشبيه النداء بالاسم في I2C.`
+      },
+      {
+        num: 32, section: 5, tone: 'amber',
+        enTitle: 'Four wires, and one per device after that',
+        translator: `
+          <p>معادلة البنات في SPI: <strong><span class="ltr">pins = 3 + n</span></strong> (يعني لـ 3 أجهزة محتاج 6 بنات، ولـ 5 أجهزة محتاج 8 بنات!). عشان هو Full-duplex، لو عايز <strong>تقرأ</strong> بايت من الجهاز لازم <strong>تكتب</strong> بايت وهمي (<span class="ltr">Dummy byte</span>) عشان الـ Clock يشتغل ويزق البايت اللي راجع.</p>
+          <p class="mt-1.5"><strong>والتحذير الخطير في الرسمة:</strong> لو سبت سلك <span class="ltr">CS</span> بتاع جهاز غير مستخدم <strong><span class="ltr">Floating</span> (عايم)</strong>، ممكن ينزل LOW بالغلط فجهازين يتكلموا على سلك MISO في نفس الوقت ويخبطوا في بعض! دايماً خلّي أي CS مش شغال <span class="ltr">HIGH</span>.</p>
+        `,
+        whyHere: `سؤال امتحاني متكرر جداً (عدد بنات SPI، وليه لازم CS غير المستخدم يبقى HIGH).`,
+        extraTitle: 'خصائص SPI',
+        extraTone: 'amber',
+        chips: ['Pins = 3 + n', 'No addresses · No ACK · No pull-ups', 'Speed: tens of MHz']
+      },
+      {
+        num: 33, section: 5, tone: 'cyan',
+        enTitle: 'VOCABULARY: 1-Wire',
+        translator: `
+          <p>سلك بيانات واحد (<span class="ltr">DQ</span>) وأرضي (<span class="ltr">GND</span>). كل جهاز جاي من المصنع بـ <strong>عنوان فريد <span class="ltr">64-bit</span> محفور في الـ ROM</strong>، فمستحيل يحصل تصادم عناوين أبداً. بطيء (<span class="ltr">~16 kbit/s</span>) وحساس جداً للتوقيت لأن الـ 0 والـ 1 بيتحددوا بمدة شد السلك لتحت.</p>
+          <p class="mt-1.5"><strong>العجيبة فيه:</strong> ممكن الجهاز يسرق الباور بتاعه من سلك البيانات نفسه (<strong><span class="ltr">Parasite power</span></strong>)!</p>
+        `,
+        whyHere: `البروتوكول اللي بيشغّل بطل الكورس كله: حساس ثلاجة اللقاحات <span class="ltr">DS18B20</span>.`
+      },
+      {
+        num: 34, section: 5, tone: 'emerald',
+        enTitle: '1-Wire in plain words',
+        translator: `
+          <p><strong>سلك جرس واحد متشارك</strong>، وكل جهاز معاه «جواز سفر» (رقمه الـ 64-bit)، والبتات هي ضغطة جرس قصيرة أو طويلة:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li>الماستر يشد السلك LOW لمدة <span class="ltr">480 µs</span> («فيه حد هنا؟») فالأجهزة ترد بنبضة وجود (<span class="ltr">Presence pulse</span>).</li>
+            <li>يبعت عنوان الجهاز (أو أمر <span class="ltr">Skip ROM</span> لو جهاز واحد بس).</li>
+            <li>يبعت أمر زي «حوّل الحرارة» (والـ DS18B20 بياخد لحد <span class="ltr">750 ms</span>).</li>
+            <li>يقرأ البتات: نبضة قصيرة = <span class="ltr">1</span>، طويلة = <span class="ltr">0</span>.</li>
+          </ol>
+          <p class="mt-1.5">ومحتاج مقاومة <span class="ltr">4.7 kΩ</span> Pull-up. يمشي كابلات طويلة بأمان!</p>
+        `,
+        whyHere: `بيفهمك ليه 1-Wire ينفع للكابلات الطويلة رغم بطئه.`,
+        extraTitle: 'أرقام 1-Wire',
+        extraTone: 'emerald',
+        chips: ['~16 kbit/s', 'Reset = 480 µs', 'DS18B20 conversion = 750 ms', 'Pull-up = 4.7 kΩ']
+      },
+      {
+        num: 35, section: 5, tone: 'emerald',
+        enTitle: 'The DS18B20, our fridge sensor',
+        translator: `
+          <p>حساس الحرارة المقاوم للماء (الطرف المعدني جواه الشريحة كلها) وعلى كابل طويل: معمول مخصوص لثلاجة اللقاحات. مميزاته: تقدر توصل 20 حساس على بنة واحدة بفضل الـ ROM ID؛ يشتغل بـ Parasite power (سلكين بدل 3)؛ بياخد <span class="ltr">750 ms</span> للتحويل فتبدأ التحويل وتمشي تعمل حاجات تانية وترجعله (Non-blocking FSM من L2!).</p>
+          <p class="mt-1.5">وعلى الـ Raspberry Pi بتقرأه كأنه ملف لينكس عادي ومعاها فحص CRC جاهز:</p>
+        `,
+        whyHere: `بيربط كل المحاضرات ببعض: L1 (الثلاجة)، L2 (الـ 750ms في الـ State Machine)، L3 (حساس رقمي مش ADC)، و L4 (1-Wire للمسافة الطويلة).`,
+        extraTitle: 'قراءة DS18B20 على Raspberry Pi',
+        extraTone: 'emerald',
+        code: `$ cat /sys/bus/w1/devices/28-*/w1_slave
+t=22625   # -> 22.625 °C (CRC already checked)`
+      },
+
+      // ==================== 6. المقارنة والتصميم (36-37) ====================
+      {
+        num: 36, section: 6, tone: 'cyan',
+        enTitle: 'Choosing a bus: the decision table',
+        translator: `
+          <p>الخلاصة في سطرين: <strong>SPI</strong> بيشتري السرعة بالبنات، و <strong>1-Wire</strong> بيشتري المسافة والبساطة بالسرعة، و <strong>I2C</strong> هو الحل الوسط عشان كده موجود في كل حتة.</p>
+        `,
+        whyHere: `ده الجدول المرجعي الشامل اللي تحفظه صم لسؤال Q1 و Q3 في الفاينل.`,
+        extraTitle: 'جدول المقارنة بين الـ 4 بروتوكولات',
+        extraTone: 'cyan',
+        table: {
+          headers: ['المعيار', 'UART', 'I2C', 'SPI', '1-Wire'],
+          rows: [
+            ['الأسلاك', '<span class="ltr">2</span>', '<span class="ltr">2</span>', '<span class="ltr">3 + n</span>', '<span class="ltr">1</span>'],
+            ['الأجهزة', '<span class="ltr">2</span>', '<span class="ltr">~100</span> (عنوان)', '1 لكل CS', 'غير محدود (ROM)'],
+            ['السرعة', '<span class="ltr">&lt;=1 Mbit/s</span>', '<span class="ltr">100–400k</span>', '<span class="ltr">1–50 Mbit/s</span>', '<span class="ltr">~16 kbit/s</span>'],
+            ['الـ Clock', 'لا يوجد', 'مشترك', 'مشترك', 'في عرض النبضة'],
+            ['الـ ACK', 'لا', 'نعم/بايت', 'لا', 'نبضة وجود'],
+            ['المسافة', '<span class="ltr">30 cm</span>', '<span class="ltr">30 cm</span>', '<span class="ltr">30 cm</span>', 'عدة أمتار'],
+            ['الاستخدام', 'GPS, راديو', 'حساسات صغيرة', 'SD, شاشات', 'حرارة, كابل طويل']
+          ]
+        }
+      },
+      {
+        num: 37, section: 6, tone: 'rose',
+        enTitle: 'Worked example, five peripherals, one Uno',
+        translator: `
+          <p>مثال تصميم عملي ممتاز: عايزين نوصل 5 أجهزة على Uno واحد: <span class="ltr">BME280 (0x76)</span> + <span class="ltr">MPU-6050 (0x68)</span> + <span class="ltr">SSD1306 (0x3C)</span> على I2C، و <span class="ltr">microSD (CS=D10)</span> على SPI، و <span class="ltr">DS18B20</span> على كابل 2 متر بـ 1-Wire.</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>تكلفة البنات:</strong> <span class="ltr">2 (I2C) + 4 (SPI) + 1 (1-Wire) = 7 pins</span> بس لـ 5 أجهزة!</li>
+            <li><strong>مطب الـ Pull-ups:</strong> الـ 3 بوردات بتوع I2C كل واحدة عليها <span class="ltr">4.7 kΩ</span> متلحمة؛ لما يتوصلوا توازي المحصلة بتبقى <span class="ltr">4.7 / 3 ≈ 1.6 kΩ</span>، وده <strong>أقل من الأرضية المسموحة عند 5V (<span class="ltr">1.7 kΩ</span>)</strong>! الحل: تشيل مقاومتين وتسيب واحدة.</li>
+            <li><strong>مطب الفولت:</strong> الـ Uno شغال 5V وكل الأجهزة دي 3.3V! لازم Level shifter أو تبدّل البوردة بـ ESP32.</li>
+            <li><strong>تصادم متجنّب:</strong> لو كنا حطينا BMP280 كان عنوانه هيبقى <span class="ltr">0x76</span> ويتصادم مع BME280، فتجنبناه وقت التصميم.</li>
+          </ul>
+        `,
+        whyHere: `السلايد دي كنز! جه منها سؤال في شيت المراجعة (رقم 12) وسؤال في Review المحاضرة (سؤال 15).`,
+        extraTitle: 'أرقام ومطبات التصميم',
+        extraTone: 'rose',
+        chips: ['7 pins for 5 devices', '4.7kΩ / 3 = 1.6 kΩ < 1.7 kΩ (5V floor)', '5V Uno vs 3.3V sensors']
+      },
+
+      // ==================== 7. المشغلات والباور (38-43) ====================
+      {
+        num: 38, section: 7, tone: 'rose', isDivider: true,
+        enTitle: 'Actuators and power',
+        translator: `
+          <p><strong>بوابة النص التاني من المحاضرة:</strong> إزاي تخلي الميكروكنترولر يشغّل أحمال حقيقية (ريلاي، سيرفو، موتور) من غير ما يطلع دخان أو يعمل Reset!</p>
+        `,
+        whyHere: `فاصل انتقالي واضح من الباسات للـ Actuators.`
+      },
+      {
+        num: 39, section: 7, tone: 'rose',
+        enTitle: 'Relays, and the laboratory rule',
+        translator: `
+          <p>الريلاي (<span class="ltr">Relay</span>) مفتاح ميكانيكي بيشتغل بملف كهرومغناطيسي. ليه ما يتوصلش على البنة مباشرة؟</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li><strong>تيار الملف:</strong> بيسحب <span class="ltr">70–100 mA</span> (أكبر بكتير من حد البنة 20 mA)، فلازم يتشغّل عبر <strong>ترانزستور</strong>.</li>
+            <li><strong>دايود الحماية (<span class="ltr">Flyback diode 1N4001</span>):</strong> لازم دايماً على التوازي مع الملف عشان يمتص نبضة الفولت العكسي اللي بتحصل لحظة فصل الملف (وإلا هتحرق الترانزستور والبوردة).</li>
+            <li><strong>العزل الضوئي (<span class="ltr">Opto-isolation</span>):</strong> الموديولات بتستخدم ضوء لنقل الإشارة فمفيش اتصال كهربي مباشر بين دايرة الكنترول والحمل.</li>
+            <li><strong>قاعدة المعمل الصارمة:</strong> أحمال DC بفولت منخفض فقط — <strong>ممنوع كهربا البيت (Mains 220V) نهائياً</strong>.</li>
+          </ol>
+        `,
+        whyHere: `3 أرقام/مكونات أساسية لأي سؤال عن تشغيل الريلاي أو الأحمال الحثية.`,
+        extraTitle: 'قواعد الريلاي',
+        extraTone: 'rose',
+        chips: ['Coil: 70–100 mA', 'Flyback: 1N4001', 'Opto-isolation: light only', 'NO MAINS (220V)']
+      },
+      {
+        num: 40, section: 7, tone: 'cyan',
+        enTitle: 'A servo takes a position, not a power level',
+        translator: `
+          <p>السيرفو (زي <span class="ltr">SG90</span>) مش زي الموتور العادي اللي بتتحكم في سرعته بالـ Duty cycle؛ السيرفو جواه كنترولر ومقاومة متغيرة (<span class="ltr">Feedback pot</span>)، فأنت بتدّيله <strong>أمر زاوية (<span class="ltr">Setpoint</span>)</strong> وهو بيتصرف في التيار.</p>
+          <p class="mt-1.5">بيتحكم فيه بنبضة بتتكرر كل <span class="ltr">20 ms</span> (تردد <span class="ltr">50 Hz</span>)؛ التردد نفسه مش شايل معلومة، اللي بيحدد الزاوية هو <strong>عرض النبضة بس</strong> (حسب رسمة الدكتور: <span class="ltr">1.0 ms</span> لـ <span class="ltr">-90°</span>، و <span class="ltr">1.5 ms</span> لـ <span class="ltr">0°</span> في المنتصف، و <span class="ltr">2.0 ms</span> لـ <span class="ltr">+90°</span>). الدقة: كل <span class="ltr">1 µs</span> ≈ <span class="ltr">0.18°</span> (حوالي 1000 موضع، أدق من التروس نفسها).</p>
+        `,
+        whyHere: `بيميز بين PWM بتاع السيرفو (عرض النبضة = زاوية) و PWM بتاع الموتور العادي (Duty cycle = قوة/سرعة).`,
+        extraTitle: 'أرقام السيرفو',
+        extraTone: 'cyan',
+        chips: ['Frame = 20 ms (50 Hz)', '1.0ms=-90° · 1.5ms=0° · 2.0ms=+90°', '1 µs ≈ 0.18°', '~1000 positions']
+      },
+      {
+        num: 41, section: 7, tone: 'rose',
+        enTitle: 'DC motors and the H-bridge',
+        translator: `
+          <p>عشان تلفف موتور DC يمين وشمال محتاج <strong><span class="ltr">H-Bridge</span></strong> (4 مفاتيح <span class="ltr">S1..S4</span>). لو قفلت <span class="ltr">S1+S4</span> يلف في اتجاه، ولو <span class="ltr">S3+S2</span> يلف بالعكس.</p>
+          <p class="mt-1.5"><strong>المطب القاتل:</strong> لو قفلت <strong><span class="ltr">S1+S2</span></strong> (نفس الجنب من فوق لتحت) عملت <strong><span class="ltr">Dead short</span></strong> مباشرة بين <span class="ltr">+V</span> و <span class="ltr">GND</span>! عشان كده بنشتري H-Bridge كـ Chip جاهزة فيها <strong><span class="ltr">Interlocks</span></strong> تمنع الكارثة دي. والسرعة بتيجي من PWM على بنة الـ Enable (هنا الـ Duty cycle فعلاً مستوى طاقة).</p>
+          <p class="mt-1.5">خد بالك: درايفر زي <span class="ltr">L298N</span> بيضيع حوالي <span class="ltr">2V</span> جواه — عند <span class="ltr">2A</span> ده بيعمل <span class="ltr">2V × 2A = 4W</span> حرارة فلازم Heatsink. وصمّم دايماً على <strong><span class="ltr">Stall current</span></strong>، وباور الموتور واللوجيك يتشاركوا الـ <strong><span class="ltr">GND</span> فقط</strong>.</p>
+        `,
+        whyHere: `يشرح فكرة الـ H-Bridge ومخاطرها وحساب حرارة L298N.`,
+        extraTitle: 'تحذيرات وأرقام الـ H-Bridge',
+        extraTone: 'rose',
+        chips: ['S1 + S2 = dead short', 'L298N drop ≈ 2V -> 4W heat @ 2A', 'Design for stall current']
+      },
+      {
+        num: 42, section: 7, tone: 'rose',
+        enTitle: 'The power budget that explains the mystery resets',
+        translator: `
+          <p>أشهر لغز في المعمل: <strong>البوردة بتعمل Reset لوحدها كل ما السيرفو يتحرك!</strong> شوف ميزانية التيار: Uno (<span class="ltr">45 mA</span>) + BME280 وشاشة (<span class="ltr">25 mA</span>) + سيرفو SG90 لما يقف/يبدأ حركة Stall (<span class="ltr">700 mA</span>) = <strong><span class="ltr">770 mA</span></strong>! ومنفذ USB 2.0 آخره <span class="ltr">500 mA</span>.</p>
+          <p class="mt-1.5">النتيجة: الفولت يهبط (<span class="ltr">Rail sags</span>) ← دايرة الـ <span class="ltr">Brown-out detector</span> ترستر البوردة ← لما ترستر تبعت للسيرفو يرجع لنقطة البداية ← يسحب 700 mA تاني وترستر تاني في <strong>Crash loop لا نهائية</strong>، وشكلها بالضبط كأنها Bug في الكود!</p>
+          <p class="mt-1.5"><strong>الحل دايماً 3 حاجات:</strong> باور منفصل للمشغّل + توحيد الـ GND في نقطة واحدة + مكثف كبير (<strong><span class="ltr">470 µF</span></strong> أو أكبر) على خط السيرفو يمتص سحبة البداية.</p>
+        `,
+        whyHere: `دي قصة «تشريح كارثة» كاملة الدكتور بيحبها جداً في أسئلة الـ Debugging والـ Scenarios.`,
+        extraTitle: 'ميزانية التيار والحل',
+        extraTone: 'rose',
+        chips: ['Uno 45 mA', 'Sensors 25 mA', 'SG90: 10 / 250 / 700 mA stall', 'Total 770 mA > 500 mA USB', 'Fix: separate supply + GND + ≥470 µF']
+      },
+      {
+        num: 43, section: 7, tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "I\'ll just power the servo from the board\'s 5 V pin."',
+        translator: `
+          <p><strong>تثبيت المغالطة:</strong> الطالب فاكر إن «السيرفو صغير وبنة الـ 5V موجودة». الحقيقة: SG90 بيسحب <span class="ltr">700 mA</span> في الـ Stall، والـ USB بيدي <span class="ltr">500 mA</span> بس، والـ Regulator على البوردة آخره بالعافية <span class="ltr">800 mA</span> ومفيهوش Heatsink.</p>
+          <p class="mt-1.5">القيد هنا في <strong>مصدر الباور</strong> مش البنة. الثلاثي السحري (باور منفصل + GND مشترك + مكثف <span class="ltr">470 µF</span>) بيقضي على العطل ده للأبد.</p>
+        `,
+        whyHere: `تلخيص مكثف لمطب السيرفو عشان يثبت في دماغك.`
+      },
+
+      // ==================== 8. أسئلة المراجعة (44-46) ====================
+      {
+        num: 44, section: 8, tone: 'emerald',
+        enTitle: 'Review 1 of 3 · Why serial at all, and UART',
+        translator: `
+          <p>أول 4 أسئلة مراجعة من الدكتور بإجاباتهم النموذجية على الـ Parallel/Serial والـ UART. اضغط على أي سؤال عشان تظهر الإجابة وتختبر نفسك.</p>
+        `,
+        whyHere: `أسئلة المراجعة في آخر المحاضرة هي أقرب مصدر مباشر لأسئلة الامتحان.`,
+        qa: [
+          {
+            q: 'Q1: Why can an Uno not afford two parallel peripherals?',
+            a: 'Each parallel device costs 9 pins (8 data lines + 1 strobe) = 18 of the 23 usable I/O pins, before LEDs, buttons, and the serial port.'
+          },
+          {
+            q: 'Q2: Name the four questions to ask of any bus. Which one do students usually get wrong?',
+            a: 'How many wires, how many devices, how fast, and how far. Students usually get #4 wrong (UART/I2C/SPI are on-board buses good for centimetres only).'
+          },
+          {
+            q: 'Q3: A UART has no clock line. How does the receiver know when to read each bit?',
+            a: 'The falling edge of the start bit starts its count; it then samples the middle of each bit cell at the pre-agreed baud rate.'
+          },
+          {
+            q: 'Q4: 9600 baud, 8-E-1. What is the real throughput in bytes per second?',
+            a: 'Each byte takes 11 bit-times (1 start + 8 data + 1 parity + 1 stop) → 9600 / 11 ≈ 873 bytes/s (not 1200).'
+          }
+        ]
+      },
+      {
+        num: 45, section: 8, tone: 'emerald',
+        enTitle: 'Review 2 of 3 · I2C, in depth',
+        translator: `
+          <p>7 أسئلة مراجعة (Q5–Q11) تغطي كل تفصيلة ومطب في I2C. اختبر نفسك قبل ما تفتح الإجابة!</p>
+        `,
+        whyHere: `أهم 7 أسئلة مقالية ومسائل قصيرة على I2C في المحاضرة.`,
+        qa: [
+          {
+            q: 'Q5: Why does an I²C bus need pull-up resistors, and why is open-drain a feature?',
+            a: 'Devices can only pull low; only the pull-up resistor makes a 1. If two devices talk at once, low wins and there is no short circuit.'
+          },
+          {
+            q: 'Q6: Your bus works at 100 kHz and fails at 400 kHz. Most likely cause, and the calculation?',
+            a: 'Pull-ups are too large for fast mode’s 300 ns rise time: t_r ≈ 2.2 × R × C_bus. At 50 pF, R must be <= 2.7 kΩ.'
+          },
+          {
+            q: 'Q7: What sets the smallest pull-up you may fit on a 5 V bus?',
+            a: 'The 3 mA sink-current limit → R >= 5 V / 3 mA ≈ 1.7 kΩ.'
+          },
+          {
+            q: 'Q8: The datasheet says 0x76 and your code gets no answer. What two things do you try first?',
+            a: 'The shifted 8-bit form (0xEC with the R/W bit), and checking the address-select pin (SDO or AD0).'
+          },
+          {
+            q: 'Q9: What makes START and STOP recognisable, and what does a missing ACK mean?',
+            a: 'Data may only change while SCL is low; SDA changing while SCL is high is a START or STOP. Missing ACK means nobody is at that address.'
+          },
+          {
+            q: 'Q10: SDA is stuck low even after you reset the master. Why, and how do you free it?',
+            a: 'A slave was interrupted mid-byte and is still holding SDA low. Clock SCL 9 times to walk it out of the byte.'
+          },
+          {
+            q: 'Q11: Should the fridge node’s temperature sensor run at 400 kHz?',
+            a: 'No. Faster requires smaller pull-ups, shorter wires, and less capacitance, or it fails intermittently — just to save microseconds once a minute.'
+          }
+        ]
+      },
+      {
+        num: 46, section: 8, tone: 'emerald',
+        enTitle: 'Review 3 of 3 · SPI and 1-Wire',
+        translator: `
+          <p>4 أسئلة مراجعة على SPI و 1-Wire ومطب الـ Pull-ups المتوازية. (ملحوظة: السؤال الرابع مترقّم <strong>19</strong> خطأً في السلايد الأصلية فسيبنا التنبيه ده عشان التطابق 100%).</p>
+        `,
+        whyHere: `مراجعة سريعة لقوانين SPI و 1-Wire ومطب التوازي في I2C.`,
+        qa: [
+          {
+            q: 'Q12: How many pins do five SPI devices cost on an Uno?',
+            a: '3 + n = 3 + 5 = 8 pins (MOSI, MISO, SCK + 1 CS per device — a third of the board).'
+          },
+          {
+            q: 'Q13: Why must an unused chip-select be driven high, never left floating?',
+            a: 'A floating CS occasionally joins in, answers other devices’ traffic, and drives MISO against them.'
+          },
+          {
+            q: 'Q14: Why does a DS18B20 on 1-Wire suit the fridge better than a BME280 on I²C?',
+            a: 'It needs a ~2 m cable from inside the fridge to the board outside; 1-Wire survives several metres while I²C is good for ~30 cm.'
+          },
+          {
+            q: 'Q15 (مطبوع 19 في السلايد): Three breakouts each with 4.7 kΩ pull-ups on one 5 V bus. What goes wrong?',
+            a: 'In parallel they equal 4.7 / 3 ≈ 1.6 kΩ, which is below the 1.7 kΩ sink-current floor at 5 V. Remove two sets of pull-ups.'
+          }
+        ]
+      },
+
+      // ==================== 9. مسائل محلولة (47-50) ====================
+      {
+        num: 47, section: 9, tone: 'emerald', isDivider: true,
+        enTitle: 'Worked exercises: calculate it yourself',
+        translator: `
+          <p><strong>بوابة المسائل المحلولة:</strong> آخر 3 مسائل حسابية في المحاضرة؛ دول مهمين جداً لأن الدكتور بيجيب زيهم في الفاينل بتبديل الأرقام (<span class="ltr">Parameter Swap</span>).</p>
+        `,
+        whyHere: `تمرين مباشر على أسلوب مسائل الامتحان بالقلم والورقة.`
+      },
+      {
+        num: 48, section: 9, tone: 'emerald',
+        enTitle: 'Exercise 1 · UART throughput',
+        translator: `
+          <p><strong>المطلوب:</strong> سرعة <span class="ltr">9600 baud</span> بنظام <span class="ltr">8-E-1</span> ورسالة حجمها <span class="ltr">64 bytes</span>. كام بايت في الثانية ووقت الرسالة كام؟ وإيه يتغير لو شيلنا الـ Parity (<span class="ltr">8-N-1</span>)؟</p>
+        `,
+        whyHere: `المسألة دي بتختبر إنك مش بتقسم على 8 وخلاص — لازم تحسب الـ Start و الـ Stop (والـ Parity لو موجود).`,
+        extraTitle: 'الحل خطوة بخطوة',
+        extraTone: 'emerald',
+        formula: `[8-E-1 framing]
+1) Bits per byte = 1 start + 8 data + 1 parity + 1 stop = 11 bit-times
+2) Throughput    = 9600 / 11 = 872.7 ≈ 873 bytes/s   (NOT 1200!)
+3) Message time  = (64 × 11) / 9600 = 0.0733 s = 73.3 ms
+
+[8-N-1 framing (drop parity)]
+4) Bits per byte = 1 start + 8 data + 1 stop = 10 bit-times
+5) Throughput    = 9600 / 10 = 960 bytes/s
+6) Message time  = (64 × 10) / 9600 = 0.0667 s = 66.7 ms`
+      },
+      {
+        num: 49, section: 9, tone: 'emerald',
+        enTitle: 'Exercise 2 · The baud divisor',
+        translator: `
+          <p><strong>المطلوب:</strong> <span class="ltr">F_CPU = 16 MHz</span>، ميزانية الخطأ <span class="ltr">±2%</span>، طلبنا <span class="ltr">115200 baud</span>. احسب <span class="ltr">UBRR</span> والسرعة الحقيقية والخطأ، وهل <span class="ltr">250000</span> أحسن؟</p>
+        `,
+        whyHere: `سؤال حسابي مضمون الأفكار؛ ركّز إن <span class="ltr">UBRR</span> لازم يتقرب لأقرب رقم صحيح وإنك بتعوض بـ <span class="ltr">(UBRR + 1)</span> في المقام.`,
+        extraTitle: 'الحل خطوة بخطوة',
+        extraTone: 'emerald',
+        formula: `Formula: UBRR = F_CPU / (16 × baud) - 1
+
+[Asked for 115,200 baud]
+1) Exact UBRR  = 16,000,000 / (16 × 115,200) - 1 = 7.68
+2) Rounded     = 8   (register holds an integer)
+3) Actual baud = 16,000,000 / (16 × (8 + 1)) = 111,111 baud
+4) Error       = (111,111 - 115,200) / 115,200 = -3.5%  (OUTSIDE ±2%!)
+
+[Try 250,000 baud]
+5) Exact UBRR  = 16,000,000 / (16 × 250,000) - 1 = 3.00  (EXACT!)
+6) Error       = 0% -> 250,000 is both faster and exact.`
+      },
+      {
+        num: 50, section: 9, tone: 'amber',
+        enTitle: 'Exercise 3 · How much clock error a frame survives',
+        translator: `
+          <p><strong>المطلوب:</strong> فريم <span class="ltr">8-N-1</span> والمستقبل أبطأ بـ <span class="ltr">8%</span>. أنهي Bit أول واحد يتقرأ غلط؟ وأكبر نسبة خطأ يقدر الفريم كله يتحملها كام؟</p>
+          <p class="mt-1.5"><strong>فكرة الحل:</strong> الخانة رقم <span class="ltr">k</span> بتتقاس في نصها <span class="ltr">(k + 0.5)</span>. التراكم هو <span class="ltr">(k + 0.5) × e</span>؛ الغلط يحصل أول ما يعدّي <strong><span class="ltr">0.5</span></strong> (نص الخانة، فيدخل على الخانة اللي بعدها!). انتبه للترقيم: <span class="ltr">k=0</span> هو Start bit، و <span class="ltr">k=1</span> هو <span class="ltr">b0</span>، إذن <span class="ltr">k=6</span> هو <strong><span class="ltr">b5</span></strong> (سادس بت في البيانات)!</p>
+        `,
+        whyHere: `مسألة تقيلة وممكن تيجي بنصها أو برقم تاني (مثلاً 6% أو 10% أو 8-E-1 بدل 8-N-1 حيث الـ Stop bit يبقى عند 10.5!).`,
+        extraTitle: 'الحل خطوة بخطوة',
+        extraTone: 'amber',
+        formula: `Cell numbering (8-N-1):
+k=0: Start | k=1..8: b0..b7 | k=9: Stop
+
+1) Sample instant for cell k = (k + 0.5) bit-times
+2) Drift at error e          = (k + 0.5) × e
+3) Misread occurs when drift > 0.5
+
+[At e = 8% = 0.08]
+4) (k + 0.5) × 0.08 > 0.5  =>  k + 0.5 > 6.25  =>  first integer k = 6
+5) Check k = 6 (data bit b5): 6.5 × 0.08 = 0.52 > 0.5 -> b5 misread first!
+
+[Max error the whole frame survives]
+6) Last sample = Stop bit at k = 9 (t = 9.5):
+   e_max = 0.5 / 9.5 = 5.3%   (practical design budget ≈ 2%)`
+      },
+
+      // ==================== 10. النهاية (51) ====================
+      {
+        num: 51, section: 10, tone: 'emerald',
+        enTitle: 'THANK YOU',
+        translator: `
+          <p>عاش! كده خلّصت المحاضرة الرابعة بالكامل وبقيت فاهم إزاي تكلم الشرائح على <span class="ltr">UART / I2C / SPI / 1-Wire</span>، وإزاي تحرك أحمال حقيقية (ريلاي/سيرفو/موتور) من غير ما البوردة تتحرق أو تعمل Reset.</p>
+          <p class="mt-2"><strong>الخطوة الجاية في الكورس:</strong> نخرج الداتا من على البوردة أصلاً للشبكة في <strong><span class="ltr">L06: Getting Off the Board</span></strong>.</p>
+        `,
+        whyHere: `قفلة تربطك بالمحاضرة الجاية وتديك إحساس إن طبقة الـ Hardware &amp; Buses اتقفلت تماماً.`
+      }
+    ];
+
+    // ==================== STATE & DOM ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topSlideBadge = document.getElementById('topSlideBadge');
+    const progressBar = document.getElementById('progressBar');
+    const bottomSlideTitle = document.getElementById('bottomSlideTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    function getToneClasses(tone) {
+      switch (tone) {
+        case 'amber':
+          return {
+            pill: 'bg-accentAmber/15 text-accentAmber border-accentAmber/30',
+            box: 'border-accentAmber/30 bg-accentAmber/[0.06]',
+            text: 'text-accentAmber',
+            dot: 'bg-accentAmber'
+          };
+        case 'emerald':
+          return {
+            pill: 'bg-accentEmerald/15 text-accentEmerald border-accentEmerald/30',
+            box: 'border-accentEmerald/30 bg-accentEmerald/[0.06]',
+            text: 'text-accentEmerald',
+            dot: 'bg-accentEmerald'
+          };
+        case 'rose':
+          return {
+            pill: 'bg-accentRose/15 text-accentRose border-accentRose/30',
+            box: 'border-accentRose/35 bg-accentRose/[0.07]',
+            text: 'text-accentRose',
+            dot: 'bg-accentRose'
+          };
+        default:
+          return {
+            pill: 'bg-accentCyan/15 text-accentCyan border-accentCyan/30',
+            box: 'border-accentCyan/30 bg-accentCyan/[0.06]',
+            text: 'text-accentCyan',
+            dot: 'bg-accentCyan'
+          };
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.add('hidden'), 2600);
+    }
+
+    // Render current slide
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(x => x.id === s.section);
+      const tone = getToneClasses(s.tone);
+
+      // Update top & bottom bars
+      topSlideBadge.textContent = `${s.num} / 51`;
+      bottomSlideTitle.textContent = s.enTitle;
+      progressBar.style.width = `${((index + 1) / SLIDES.length) * 100}%`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === SLIDES.length - 1;
+
+      // Conditional Card 3 (Chips / Code / Formula / Table)
+      let extraHTML = '';
+      if (s.chips || s.code || s.formula || s.table) {
+        const et = getToneClasses(s.extraTone || s.tone);
+        let inner = '';
+
+        if (s.chips) {
+          inner += `<div class="flex flex-wrap gap-2">${s.chips.map(c => `<span class="ltr-plain text-xs font-semibold px-2.5 py-1 rounded-lg bg-canvas border border-borderCol text-textMain">${c}</span>`).join('')}</div>`;
+        }
+        if (s.code) {
+          inner += `<div class="code-block">${s.code}</div>`;
+        }
+        if (s.formula) {
+          inner += `<div class="formula-block">${s.formula}</div>`;
+        }
+        if (s.table) {
+          inner += `
+            <div class="overflow-x-auto">
+              <table class="mini-table">
+                <thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${s.table.rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        extraHTML = `
+          <section class="rounded-2xl border ${et.box} p-4">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-2 h-2 rounded-full ${et.dot}"></span>
+              <h3 class="text-xs sm:text-sm font-bold ${et.text}">${s.extraTitle || 'أرقام وقوانين مهمة'}</h3>
+            </div>
+            ${inner}
+          </section>
+        `;
+      }
+
+      // Interactive Q&A Accordion for Review Slides (44–46)
+      let qaHTML = '';
+      if (s.qa && s.qa.length > 0) {
+        qaHTML = `
+          <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-borderCol/80">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-accentEmerald"></span>
+                <h3 class="text-xs sm:text-sm font-bold text-accentEmerald">اختبر نفسك (اضغط على السؤال للإجابة)</h3>
+              </div>
+              <button
+                id="toggleAllQaBtn"
+                type="button"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-canvas hover:bg-surfaceAlt border border-borderCol text-accentCyan transition-colors"
+              >
+                إظهار الكل
+              </button>
+            </div>
+            <div class="space-y-2.5" id="qaList">
+              ${s.qa.map((item, i) => `
+                <div class="qa-card rounded-xl bg-canvas border border-borderCol overflow-hidden">
+                  <button
+                    type="button"
+                    data-qa-idx="${i}"
+                    class="qa-toggle w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface/60 transition-colors"
+                    dir="ltr"
+                  >
+                    <span class="ltr-plain text-xs sm:text-[13px] font-semibold text-textMain leading-relaxed">${item.q}</span>
+                    <svg class="qa-chevron w-4 h-4 text-accentCyan flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="qa-answer hidden px-3.5 pb-3 pt-1 border-t border-borderCol/60 bg-accentEmerald/[0.05]" dir="ltr">
+                    <p class="ltr-plain text-xs sm:text-[13px] text-accentEmerald leading-relaxed">${item.a}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const card1Title = s.isDivider ? 'بوابة قسم جديد' : 'المترجم والشارح';
+
+      // Trigger smooth slide animation
+      slideContainer.classList.remove('animate-slide');
+      void slideContainer.offsetWidth;
+      slideContainer.classList.add('animate-slide');
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header -->
+        <div class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${tone.pill}">
+              ${sec ? sec.name : ''}
+            </span>
+            <span class="ltr-plain text-xs font-bold text-accentCyan bg-accentCyan/10 px-2.5 py-0.5 rounded-md border border-accentCyan/20">
+              SLIDE ${s.num} / 51
+            </span>
+          </div>
+          <h1 class="ltr-plain text-base sm:text-lg font-semibold text-white leading-snug text-left" dir="ltr">
+            ${s.enTitle}
+          </h1>
+        </div>
+
+        <!-- Card 1: المترجم والشارح -->
+        <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b border-borderCol/80">
+            <span class="w-2 h-2 rounded-full ${tone.dot}"></span>
+            <h2 class="text-xs sm:text-sm font-bold ${tone.text}">${card1Title}</h2>
+          </div>
+          <div class="text-sm sm:text-[15px] text-textMain/95 leading-[1.85]">
+            ${s.translator}
+          </div>
+        </section>
+
+        ${qaHTML}
+        ${extraHTML}
+
+        <!-- Card 2: ليه الدكتور حط السلايد دي هنا؟ -->
+        <section class="rounded-2xl bg-surface border border-accentAmber/25 p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-accentAmber"></span>
+            <h2 class="text-xs sm:text-sm font-bold text-accentAmber">ليه الدكتور حط السلايد دي هنا؟</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-textMain/90 leading-[1.8]">
+            ${s.whyHere}
+          </p>
+        </section>
+      `;
+
+      // Bind Q&A accordion listeners if present
+      if (s.qa && s.qa.length > 0) {
+        const qaButtons = slideContainer.querySelectorAll('.qa-toggle');
+        const toggleAllBtn = document.getElementById('toggleAllQaBtn');
+        let allOpen = false;
+
+        qaButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.qa-card');
+            const ans = card.querySelector('.qa-answer');
+            const chev = card.querySelector('.qa-chevron');
+            ans.classList.toggle('hidden');
+            chev.classList.toggle('rotate-180');
+          });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+          allOpen = !allOpen;
+          slideContainer.querySelectorAll('.qa-answer').forEach(ans => {
+            ans.classList.toggle('hidden', !allOpen);
+          });
+          slideContainer.querySelectorAll('.qa-chevron').forEach(chev => {
+            chev.classList.toggle('rotate-180', allOpen);
+          });
+          toggleAllBtn.textContent = allOpen ? 'إخفاء الكل' : 'إظهار الكل';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        localStorage.setItem('iot_l4_last_slide', String(s.num));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== TOC DRAWER ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const matches = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const plainText = (
+            s.num + ' ' +
+            s.enTitle + ' ' +
+            sec.name + ' ' +
+            s.translator.replace(/<[^>]+>/g, ' ') + ' ' +
+            (s.chips ? s.chips.join(' ') : '') + ' ' +
+            (s.code || '') + ' ' +
+            (s.formula || '')
+          ).toLowerCase();
+          return plainText.includes(q);
+        });
+
+        if (matches.length === 0) return;
+
+        const group = document.createElement('div');
+        group.className = 'space-y-1.5';
+
+        const heading = document.createElement('div');
+        heading.className = 'text-[11px] font-bold text-accentCyan/90 px-2 pt-1 pb-0.5 sticky top-0 bg-canvas/95 backdrop-blur-xs';
+        heading.textContent = sec.name;
+        group.appendChild(heading);
+
+        matches.forEach(s => {
+          const idx = s.num - 1;
+          const isActive = idx === currentIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-accentCyan/15 border-accentCyan/40 text-white'
+              : 'bg-surface/70 hover:bg-surfaceAlt border-borderCol/70 text-textMain/85'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="ltr-plain text-xs font-medium truncate text-left" dir="ltr">${s.enTitle}</div>
+            </div>
+            <span class="ltr-plain text-[11px] font-bold px-2 py-0.5 rounded-md flex-shrink-0 ${
+              isActive ? 'bg-accentCyan text-canvas' : 'bg-canvas text-textMuted border border-borderCol'
+            }">
+              ${s.num}
+            </span>
+          `;
+
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+
+          group.appendChild(btn);
+        });
+
+        tocList.appendChild(group);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p class="text-xs text-textMuted text-center py-8">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.remove('hidden');
+      tocDrawer.classList.remove('translate-x-full');
+      setTimeout(() => tocSearch.focus(), 50);
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.add('hidden');
+      tocDrawer.classList.add('translate-x-full');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      if (val >= 1 && val <= SLIDES.length) {
+        renderSlide(val - 1);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else {
+        showToast('اكتب رقم سلايد صحيح من 1 لـ 51.');
+      }
+    });
+
+    // Keyboard shortcuts: ArrowLeft = Next, ArrowRight = Prev, '/' = Search drawer, Escape = Close
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === jumpInput || document.activeElement === tocSearch) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const savedSlide = parseInt(localStorage.getItem('iot_l4_last_slide'), 10);
+        if (!isNaN(savedSlide) && savedSlide >= 1 && savedSlide <= SLIDES.length) {
+          startIdx = savedSlide - 1;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>

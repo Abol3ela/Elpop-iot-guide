@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L2 Bare Metal — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#131A26',
+            surfaceHover: '#192233',
+            borderCol: '#1F2A3D',
+            textMain: '#E6EDF7',
+            textMuted: '#94A3B8',
+            accentCyan: '#38BDF8',
+            accentAmber: '#FBBF24',
+            accentEmerald: '#34D399',
+            accentRose: '#FB7185',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base styling & smooth typography */
+    html, body {
+      background-color: #0B0F17;
+      color: #E6EDF7;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Inline LTR technical terms, registers, hex, and numbers */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.85em;
+      background-color: rgba(56, 189, 248, 0.08);
+      color: #BAE6FD;
+      padding: 0.06rem 0.36rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Compact LTR C / Assembly code blocks */
+    .code-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      background-color: #080C13;
+      color: #E6EDF7;
+      border: 1px solid #1F2A3D;
+      border-radius: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      margin-top: 0.65rem;
+      margin-bottom: 0.5rem;
+      white-space: pre;
+    }
+
+    /* Mini data tables inside slides */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.65rem;
+      font-size: 0.82rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1F2A3D;
+    }
+    .mini-table th, .mini-table td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid #1F2A3D;
+      text-align: right;
+    }
+    .mini-table th {
+      background-color: #080C13;
+      color: #38BDF8;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Subtle slide enter transition */
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide {
+      animation: slideEnter 0.2s ease-out forwards;
+    }
+
+    /* Subtle dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2A3D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-textMain selection:bg-accentCyan/25 selection:text-white">
+
+  <!-- ==================== STICKY TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-borderCol">
+    <div class="max-w-[700px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Right side (RTL): Index button + Lecture badge -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          href="index.html"
+          aria-label="الصفحة الرئيسية"
+          class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-accentCyan transition-colors flex-shrink-0"
+          title="الصفحة الرئيسية"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button
+          id="openDrawerBtn"
+          type="button"
+          aria-label="فتح الفهرس"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-xs font-semibold text-textMuted hover:text-textMain transition-colors flex-shrink-0"
+          title="فهرس السلايدات (اختصار /)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span>الفهرس</span>
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="ltr-plain text-xs sm:text-sm font-semibold text-textMain truncate">L2 · Bare Metal</span>
+          </div>
+          <div id="topSectionLabel" class="text-[11px] text-textMuted truncate">المقدمة</div>
+        </div>
+      </div>
+
+      <!-- Left side (RTL): Counter + Quick Jump -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="topSlideBadge" class="ltr-plain text-xs font-semibold px-2 py-1 rounded-md bg-accentCyan/10 text-accentCyan border border-accentCyan/20">
+          1 / 56
+        </span>
+        <form id="jumpForm" class="flex items-center bg-surface border border-borderCol rounded-lg overflow-hidden focus-within:border-accentCyan/60 transition-colors">
+          <input
+            id="jumpInput"
+            type="number"
+            min="1"
+            max="56"
+            placeholder="1–56"
+            aria-label="انتقال سريع لرقم السلايد"
+            class="w-14 sm:w-16 bg-transparent px-2 py-1 text-xs text-textMain placeholder-textMuted/70 focus:outline-none text-center ltr-plain"
+          />
+          <button
+            type="submit"
+            class="px-2 py-1 text-[11px] font-semibold bg-borderCol/70 hover:bg-accentCyan/20 hover:text-accentCyan text-textMuted transition-colors"
+            title="انتقال"
+          >
+            روح
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-[2px] bg-borderCol/60">
+      <div id="progressBar" class="h-full bg-gradient-to-l from-accentCyan to-accentEmerald transition-all duration-300 ease-out" style="width: 1.78%"></div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification (No alert()) -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-2 rounded-xl bg-surface border border-accentRose/40 text-accentRose text-xs font-semibold shadow-xl"></div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-[700px] mx-auto px-3 sm:px-5 pt-4 pb-24">
+    <article id="slideContainer" class="space-y-3.5 animate-slide">
+      <!-- Dynamically rendered by JS -->
+    </article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION BAR ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur-md border-t border-borderCol">
+    <div class="max-w-[700px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Previous Button (Right in RTL) -->
+      <button
+        id="prevBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-xs sm:text-sm font-bold text-textMain disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>السابق →</span>
+      </button>
+
+      <!-- Center Hint & Current English Title -->
+      <div class="flex flex-col items-center justify-center min-w-0 px-1 text-center">
+        <span id="bottomSlideTitle" class="ltr-plain text-[11px] sm:text-xs font-medium text-textMuted truncate max-w-[140px] sm:max-w-[290px]">
+          Bare Metal
+        </span>
+        <span class="hidden sm:inline-block text-[10px] text-textMuted/65 mt-0.5">
+          ← التالي &nbsp;|&nbsp; السابق → &nbsp;|&nbsp; / للبحث
+        </span>
+      </div>
+
+      <!-- Next Button (Left in RTL) -->
+      <button
+        id="nextBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/35 text-xs sm:text-sm font-bold text-accentCyan disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>← التالي</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER INDEX / TOC DRAWER ==================== -->
+  <div id="drawerOverlay" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside
+    id="tocDrawer"
+    aria-label="فهرس المحاضرة الثانية"
+    class="fixed top-0 right-0 z-50 h-full w-[88vw] max-w-[360px] bg-canvas border-l border-borderCol shadow-2xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-borderCol flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-textMain">فهرس المحاضرة التانية (L2)</h2>
+        <p class="text-[11px] text-textMuted mt-0.5">56 سلايد · مطابقة 1-لـ-1 مع الـ PDF</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="إغلاق الفهرس"
+        class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-textMain transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Live Search Input -->
+    <div class="p-3 border-b border-borderCol">
+      <div class="relative">
+        <input
+          id="tocSearch"
+          type="text"
+          placeholder="ابحث برقم السلايد أو كلمة (volatile, 511, PORTB...)"
+          class="w-full bg-surface border border-borderCol rounded-xl pr-9 pl-3 py-2 text-xs text-textMain placeholder-textMuted/70 focus:outline-none focus:border-accentCyan/60 transition-colors"
+        />
+        <svg class="w-4 h-4 text-textMuted absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Drawer List -->
+    <div id="tocList" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- ==================== COMPLETE 56-SLIDE DATASET & LOGIC ==================== -->
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'المقدمة' },
+      { id: 2, name: 'مراجعة البوردة' },
+      { id: 3, name: 'الـ OS اختفى' },
+      { id: 4, name: 'تمثيل البيانات' },
+      { id: 5, name: 'الريجسترات والبيتس' },
+      { id: 6, name: 'الوقت والذاكرة والمقاطعات' },
+      { id: 7, name: 'المراجعة والـ Lab' }
+    ];
+
+    const SLIDES = [
+      // ==================== SECTION 1: المقدمة (1-4) ====================
+      {
+        num: 1, section: 1, tag: 'غلاف', tagStyle: 'cyan',
+        enTitle: 'Bare Metal — C without an operating system, from source file to silicon',
+        translator: `
+          <p>أهلاً بيك في المحاضرة التانية <span class="ltr">L2 · Bare Metal</span>. يعني إيه أصلاً <strong>Bare Metal</strong>؟ معناها إنك بتكتب كود C يشتغل مباشرة على «المعدن العريان» (السيليكون/الشريحة) من غير أي نظام تشغيل (لا Windows ولا Linux) يقف بينك وبين الهاردوير.</p>
+          <p class="mt-2">النهاردة هنمشي الرحلة كاملة من أول سطر C بتكتبه على اللابتوب، لحد ما يتحول لبايتات تتحرق في الـ Flash، وتتحول لفولت حقيقي على رجل البوردة.</p>
+        `,
+        whyHere: `دي نقلة العقلية الحقيقية في الكورس: في L1 اتفرجنا على البوردة من بره، في L2 هنفتح الغطاء ونمسك الدركسيون بإيدينا.`
+      },
+      {
+        num: 2, section: 1, tag: 'سؤال المحاضرة', tagStyle: 'cyan',
+        enTitle: 'No OS, no spare memory, and interruptions',
+        translator: `
+          <p>السؤال المحوري اللي المحاضرة كلها بتجاوب عليه: <strong>إزاي تكتب برنامج لما ميكونش فيه OS، ومفيش رامات فاضية (<span class="ltr">2 KB</span> بس)، والهاردوير يقدر يقاطعك في أي لحظة (<span class="ltr">Interrupt</span>)؟</strong></p>
+          <p class="mt-2">أي حاجة هتتعلمها النهاردة — من أول <span class="ltr">uint16_t</span> لحد الـ <span class="ltr">State Machine</span> — هي إجابة مباشرة على واحد من التلات قيود دول.</p>
+        `,
+        whyHere: `الدكتور دايماً بيبدأ بسؤال واحد يلم المحاضرة؛ لو عرفت تجاوب عليه في آخر المحاضرة يبقى فهمتها صح.`
+      },
+      {
+        num: 3, section: 1, tag: 'خريطة الكورس', tagStyle: 'cyan',
+        enTitle: 'Where we are',
+        translator: `
+          <p>الأسبوع اللي فات (<span class="ltr">L1</span>) عرفنا إيه اللي جوه الشريحة. الأسبوع ده (<span class="ltr">L2 · Firmware</span>) هنتعلم نخلي الشريحة تعمل حاجة فعلاً، وهنكتشف إن كل وسائل الراحة اللي اتعودت عليها وأنت بتبرمج على اللابتوب اختفت تماماً.</p>
+        `,
+        whyHere: `بتفكرك بمكانك في الـ 12 أسبوع: إحنا دلوقتي بنبني عقل الجهاز (الـ Firmware) قبل ما نركبله حساسات في L3.`
+      },
+      {
+        num: 4, section: 1, tag: 'خريطة المحاضرة', tagStyle: 'cyan',
+        enTitle: 'Who this lecture is written for',
+        translator: `
+          <p>أنت أصلاً بتعرف تكتب C على اللابتوب (loops، functions، arrays، structs، pointers، وعارف إن الذاكرة ليها عناوين). <strong>اللغة هي نفسها، لكن «العقد» اللي تحتها اتغير!</strong></p>
+          <p class="mt-2">الـ 4 أعمدة اللي المحاضرة هتشرحهم من الصفر (مش مفترض إنك عارفهم):</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>الريجسترات والـ <span class="ltr">Memory-mapped I/O</span>.</li>
+            <li>المقاطعات (<span class="ltr">Interrupts</span>)، جدول الـ Vectors، والـ <span class="ltr">Atomicity</span>.</li>
+            <li>التايمرز والـ <span class="ltr">Prescalers</span>.</li>
+            <li>أقسام الـ Linker وإيه اللي بيشتغل قبل <span class="ltr">main()</span>.</li>
+          </ul>
+        `,
+        whyHere: `بتطمنك إنك مش محتاج تتعلم لغة جديدة، وتحددلك بالضبط الـ 4 مفاهيم الجديدة اللي تركز عليهم.`
+      },
+
+      // ==================== SECTION 2: مراجعة البوردة (5-7) ====================
+      {
+        num: 5, section: 2, tag: 'فاصل قسم', tagStyle: 'amber', isDivider: true,
+        enTitle: 'Recap: the board in your hand',
+        translator: `
+          <p>وقفة سريعة جداً قبل ما ندخل في الكود والريجسترات عشان نثبّت صورة بوردة الـ <strong>Arduino Uno</strong> في دماغنا ونربط أرقام البنات المطبوعة عليها بأسماء البورتات الحقيقية جوه الشريحة.</p>
+        `,
+        whyHere: `لأن أول ما نكتب <span class="ltr">PORTB |= (1 &lt;&lt; PB5)</span> لازم عينك تشوف فوراً إنها بن 13 على البوردة.`
+      },
+      {
+        num: 6, section: 2, tag: 'هاردوير', tagStyle: 'cyan',
+        enTitle: 'The Uno, part by part',
+        translator: `
+          <p>مراجعة سريعة للـ 5 مجموعات على بوردة الـ Uno:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><strong>(1–2) الكمبيوتر:</strong> شريحة <span class="ltr">ATmega328P</span> + كريستالة <span class="ltr">16 MHz</span>.</li>
+            <li><strong>(3–6) الباور:</strong> USB بيدي <span class="ltr">5 V</span> (بفيوز <span class="ltr">500 mA</span>) أو Barrel Jack بياخد <span class="ltr">7–12 V</span> ويحرق الفرق حرارة في المنظم + مكثفات تثبيت.</li>
+            <li><strong>(7–8) الجسر:</strong> شريحة <span class="ltr">ATmega16U2</span> (مايكروكنترولر تاني شغلته يمثل Serial Port بين اللابتوب والـ 328P) + لمبتين TX/RX.</li>
+            <li><strong>(9–12) الـ Headers:</strong> ديجيتال 0–13، باور، أنالوج A0–A5، و <span class="ltr">ICSP</span> للبرمجة بدون Bootloader.</li>
+            <li><strong>(13–15) تلات حاجات بتكدب عليك:</strong> لمبة <span class="ltr">ON</span> (فيه فولت ما، مش بالضرورة الصح)، لمبة <span class="ltr">L</span> (راكبة على بن 13 فمحمّلاه)، وزرار <span class="ltr">RESET</span> (بيصفّر كل المتغيرات بصمت).</li>
+          </ul>
+        `,
+        whyHere: `بتفكرك إن اللابتوب عمره ما بيتكلم مع الـ ATmega328P مباشرة — بيتكلم مع الـ ATmega16U2، ودي هنشوفها في سلايد 12.`
+      },
+      {
+        num: 7, section: 2, tag: 'خريطة البنات', tagStyle: 'emerald',
+        enTitle: 'Arduino pins are port bits',
+        translator: `
+          <p>الشريحة ما تعرفش حاجة اسمها «بن 13» ولا «بن 2»؛ الشريحة بتتعامل مع <strong>3 بورتات (Ports)</strong>، كل بورت 8 بتات، ولكل بورت 3 ريجسترات (<span class="ltr">DDR, PORT, PIN</span>):</p>
+          <table class="mini-table">
+            <thead><tr><th>البورت</th><th>الريجسترات</th><th>بنات الأردوينو</th><th>ملاحظات مهمة</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ltr">Port D</span></td><td><span class="ltr">DDRD, PORTD, PIND</span></td><td><span class="ltr">D0 – D7</span></td><td><span class="ltr">D0=RX, D1=TX, D2=INT0</span></td></tr>
+              <tr><td><span class="ltr">Port B</span></td><td><span class="ltr">DDRB, PORTB, PINB</span></td><td><span class="ltr">D8 – D13</span></td><td><span class="ltr">D13=PB5</span> (اللمبة L) · <span class="ltr">PB6,7</span> للكريستالة</td></tr>
+              <tr><td><span class="ltr">Port C</span></td><td><span class="ltr">DDRC, PORTC, PINC</span></td><td><span class="ltr">A0 – A5</span></td><td><span class="ltr">PC6=RESET</span> · مفيش bit 7</td></tr>
+            </tbody>
+          </table>
+        `,
+        whyHere: `كل دوال الأردوينو (<span class="ltr">digitalWrite</span>, <span class="ltr">pinMode</span>) هي مجرد جدول بيدور في الخريطة دي.`,
+        traps: ['احفظ الاتنين دول زي اسمك: Pin 13 = PB5 (Port B bit 5) | Pin 2 = PD2 (Port D bit 2).']
+      },
+
+      // ==================== SECTION 3: الـ OS اختفى (8-15) ====================
+      {
+        num: 8, section: 3, tag: 'فاصل قسم', tagStyle: 'amber', isDivider: true,
+        enTitle: 'The operating system is gone',
+        translator: `
+          <p><strong>بوابة القسم التالت:</strong> هنا هنشوف بالتفصيل إيه اللي بيحصل لما تشيل الـ OS من تحت برنامجك، وإزاي سطر C واحد بيتحول لملف <span class="ltr">.hex</span> يتحرق جوه الشريحة، وإيه اللي بيشتغل قبل ما أول سطر في <span class="ltr">main()</span> يتنفذ.</p>
+        `,
+        whyHere: `عشان تبطل تتعامل مع زر Upload في الـ IDE كأنه «صندوق سحري».`
+      },
+      {
+        num: 9, section: 3, tag: 'مقارنة', tagStyle: 'cyan',
+        enTitle: 'The same program, two machines',
+        translator: `
+          <p>بص على الفرق بين نفس الكود على اللابتوب وعلى الـ Uno:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-1.5">
+            <li><strong>على اللابتوب (Hosted):</strong> بتعمل <span class="ltr">malloc()</span> و <span class="ltr">printf()</span>، ولما <span class="ltr">main()</span> تخلص بترجع <span class="ltr">0</span> والـ OS بينضف وراك.</li>
+            <li><strong>على الـ Uno (Bare Metal):</strong> الكهرباء تيجي ← <span class="ltr">reset vector</span> ← كود البداية <span class="ltr">crt0</span> يصفّر <span class="ltr">.bss</span> وينسخ <span class="ltr">.data</span> ← ينادي <span class="ltr">main()</span> ← يدخل في <span class="ltr">while(1)</span> للأبد.</li>
+          </ul>
+          <p class="mt-2"><strong>طب لو <span class="ltr">main()</span> رجعت؟</strong> مفيش OS ترجعله! الشريحة بتقفل المقاطعات وتدخل في حلقة ميتة (<span class="ltr">rjmp .-2</span>) والمنتج يموت وهو منوّر.</p>
+        `,
+        whyHere: `بتفهمك ليه <span class="ltr">main()</span> في أي نظام مدمج لازم يكون جواها <span class="ltr">while(1)</span> وعمرها ما ترجع.`
+      },
+      {
+        num: 10, section: 3, tag: 'مقارنة', tagStyle: 'cyan',
+        enTitle: 'What the OS was doing for you',
+        translator: `
+          <p>الـ OS كان بيعملك 5 خدمات في صمت، دلوقتي بقوا مسؤوليتك أنت:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong>إدارة الذاكرة:</strong> بدل ذاكرة افتراضية محمية، بقى عندك مساحة واحدة مسطحة مفيش حاجة بتحمي حاجة.</li>
+            <li><strong>الـ I/O:</strong> بدل شاشة وملفات، <span class="ltr">printf</span> هنا عبارة عن UART driver أنت بتظبطه وبياكُل <span class="ltr">~1.5 KB</span> من الـ Flash.</li>
+            <li><strong>الجدولة (Scheduling):</strong> مفيش OS يبدّل بين البرامج؛ عندك <span class="ltr">while(1)</span> واحدة وأي تزامن بتبنيه بإيدك.</li>
+            <li><strong>العزل (Isolation):</strong> أي <span class="ltr">Wild Pointer</span> بيكتب في أي حتة في الرام من غير رسالة خطأ.</li>
+            <li><strong>التنضيف بعد الـ Crash:</strong> هنا الـ Crash معناه منتج ميت لحد ما حد يفصل الفيشة.</li>
+          </ol>
+        `,
+        whyHere: `سؤال مباشر في المراجعة (Q1): «اذكر 3 حاجات كان الـ OS بيعملها ودلوقتي بتعملها بنفسك».`
+      },
+      {
+        num: 11, section: 3, tag: 'رحلة الكود', tagStyle: 'emerald',
+        enTitle: 'One line of C, all the way to bytes',
+        translator: `
+          <p>إزاي سطر واحد <span class="ltr">PORTB |= (1 &lt;&lt; PB5);</span> بيتحول لبايتات على اللابتوب في 6 خطوات بالترتيب:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong>أنت (<span class="ltr">blink.c</span>):</strong> كتبت أسماء الشريحة ما سمعتش عنها (<span class="ltr">PORTB, PB5</span>).</li>
+            <li><strong><span class="ltr">Preprocessor → .i</span>:</strong> يفك الـ Macros ويحولها لعنوان: <span class="ltr">(*(volatile uint8_t *)(0x05+0x20)) |= (1&lt;&lt;5);</span>.</li>
+            <li><strong><span class="ltr">Compiler → .s</span>:</strong> يترجمها لأمر Assembly واحد: <span class="ltr">sbi 0x05, 5</span> (Set Bit in I/O).</li>
+            <li><strong><span class="ltr">Assembler → .o</span>:</strong> يحولها لبايتين Machine Code (<span class="ltr">2D 9A</span>)، بس لسه ما نعرفش مكانهم فين في الـ Flash.</li>
+            <li><strong><span class="ltr">Linker → .elf + .map</span>:</strong> يدي كل دالة عنوانها النهائي (<span class="ltr">0x0000</span> vectors، <span class="ltr">0x0080</span> main). ملف الـ <span class="ltr">.map</span> بيقولك حجم ومكان كل حاجة.</li>
+            <li><strong><span class="ltr">Objcopy → .hex</span>:</strong> نص جاهز للرفع (<span class="ltr">:02008000 2D9A B7</span>: طول + عنوان + نوع + داتا + Checksum).</li>
+          </ol>
+        `,
+        whyHere: `ترتيب الأدوات الـ 6 وامتداد كل ملف سؤال مضمون! وكمان لما الـ Flash يتملي ومش عارف ليه، الإجابة جوه ملف الـ <span class="ltr">.map</span>.`,
+        traps: ['الترتيب: Preprocessor (.i) → Compiler (.s) → Assembler (.o) → Linker (.elf+.map) → Objcopy (.hex).', 'سطر sbi 0x05, 5 حجمه 2 bytes (2D 9A) والـ Linker هو اللي اختار عنوانه.']
+      },
+      {
+        num: 12, section: 3, tag: 'هاردوير', tagStyle: 'cyan',
+        enTitle: 'From your laptop into the flash',
+        translator: `
+          <p>إزاي ملف الـ <span class="ltr">.hex</span> بينزل فعلياً من اللابتوب لجوه الـ Flash؟</p>
+          <p class="mt-1.5">برنامج <span class="ltr">avrdude</span> بيبعت على USB بسرعة <span class="ltr">115200 baud</span> لشريحة <strong><span class="ltr">ATmega16U2</span></strong> (الجسر). الشريحة دي بتبعت نبضة <span class="ltr">DTR</span> عبر مكثف <span class="ltr">100 nF</span> لرجل الـ <span class="ltr">RESET</span> بتاعة الـ 328P فتعمله ريستارت.</p>
+          <p class="mt-1.5">أول ما الـ 328P يصحى، بيشغّل الـ <strong>Bootloader</strong> (اللي قاعد في آخر الـ Flash عند <span class="ltr">0x7E00</span>)، يستقبل برنامجك ويكتبه في الـ Flash، وبعدين ينط لـ <span class="ltr">0x0000</span> عشان يبدأ برنامجك وتنوّر اللمبة L!</p>
+        `,
+        whyHere: `بتفك لغز «ليه الأردوينو بيعمل Reset لوحده أول ما أدوس Upload؟» (بسبب خط الـ DTR والمكثف).`
+      },
+      {
+        num: 13, section: 3, tag: 'ذاكرة وإقلاع', tagStyle: 'emerald',
+        enTitle: 'What runs before main()',
+        translator: `
+          <p>في ميكروثواني معدودة قبل ما أول سطر في <span class="ltr">main()</span> يشتغل، كود البداية (<span class="ltr">crt0</span>) بيعمل 6 خطوات:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong>Reset:</strong> المعالج يحمّل <span class="ltr">PC = 0x0000</span> وينط لـ <span class="ltr">__init</span>.</li>
+            <li><strong>Stack &amp; Zero reg:</strong> يظبط مؤشر الـ Stack (<span class="ltr">SP</span>) عند قمة الـ SRAM (<span class="ltr">0x08FF</span>) ويصفّر <span class="ltr">r1</span>.</li>
+            <li><strong>Copy <span class="ltr">.data</span>:</strong> لو كاتب <span class="ltr">int limit = 800;</span>، الرام بتنسى لما الكهرباء تقطع! فالقيمة <span class="ltr">800</span> بتتخزن في الـ <strong>Flash</strong> وتُنسخ للـ <strong>SRAM</strong> في كل إقلاع.</li>
+            <li><strong>Zero <span class="ltr">.bss</span>:</strong> يصفّر كل المتغيرات الـ Global اللي مالهاش قيمة ابتدائية.</li>
+            <li><strong><span class="ltr">call main</span>:</strong> دلوقتي بس كودك يبدأ!</li>
+            <li><strong>لو <span class="ltr">main</span> رجعت:</strong> يعمل <span class="ltr">cli; rjmp .-2</span> (يقفل المقاطعات ويلف حول نفسه للأبد).</li>
+          </ol>
+        `,
+        whyHere: `بيجاوب على سؤال ذكي جداً في الامتحانات: «الرقم 800 في <span class="ltr">int limit = 800;</span> بيبقى قاعد فين والبوردة مفصولة؟ ومين بينسخه للرام؟».`,
+        traps: ['.data = globals بقيمة ابتدائية (بتتنسخ من Flash لـ SRAM كل boot) | .bss = globals بدون قيمة (بتتصفر).']
+      },
+      {
+        num: 14, section: 3, tag: 'ذاكرة', tagStyle: 'rose',
+        enTitle: 'Read the size report. Every build.',
+        translator: `
+          <p>السطرين اللي بيطلعوا تحت في الـ Arduino IDE بعد كل Build مش ديكور:</p>
+          <div class="code-block">Sketch uses 2094 bytes (6%) of program storage space. Max 32256 bytes.
+Global variables use 220 bytes (10%) of dynamic memory, leaving 1828 bytes...</div>
+          <p class="mt-1.5"><strong>ليه رقم الـ SRAM (10%) ده «متفائل بزيادة»؟</strong> لأن الـ Linker بيعد الـ Globals والـ Statics بس! ما يقدرش يعرف المتغيرات الـ Local ولا الـ Call Stack ولا الـ ISR Frames هياخدوا قد إيه وقت التشغيل.</p>
+        `,
+        whyHere: `قاعدة عملية تحميك في المعمل والامتحان: <strong>أول ما الـ SRAM يعدي ~75% أنت دخلت منطقة الخطر</strong> ومحدش هيحذرك.`,
+        traps: ['تجاوز ~75% من الـ 2048 B SRAM = خطر صامت بدون تحذير!']
+      },
+      {
+        num: 15, section: 3, tag: 'خلاصة ذهنية', tagStyle: 'cyan',
+        enTitle: 'The mental model to leave today with',
+        translator: `
+          <p class="text-base font-bold text-accentCyan">«الشريحة عبارة عن آلة بتنفّذ الـ loop بتاعتك للأبد، وعندها شوية عناوين ذاكرة مميزة متوصلة بالعالم الخارجي.»</p>
+          <p class="mt-2">احفظ الجملة دي في دماغك: مفيش سحر في الهاردوير — لوب لا نهائية + عناوين ذاكرة بتطلع وتقرأ كهرباء.</p>
+        `,
+        whyHere: `وقفة تثبيت تلخص كل اللي فات قبل ما ندخل في تفاصيل البيانات والريجسترات.`
+      },
+
+      // ==================== SECTION 4: تمثيل البيانات (16-22) ====================
+      {
+        num: 16, section: 4, tag: 'فاصل قسم', tagStyle: 'amber', isDivider: true,
+        enTitle: 'Representing data when every byte costs',
+        translator: `
+          <p><strong>بوابة القسم الرابع:</strong> لما الرام كلها <span class="ltr">2 KB</span> والمعالج <span class="ltr">8-bit</span> مافيهوش FPU، اختيار نوع المتغير (<span class="ltr">int</span> ولا <span class="ltr">uint16_t</span> ولا <span class="ltr">float</span>) ما بقاش مجرد عادة — ده قرار بيحدد هل كودك هيشتغل ولا هيفشل بصمت.</p>
+        `,
+        whyHere: `القسم ده هو مصدر مباشر لأسئلة Q1 في الميد ترم (زي <span class="ltr">int x = 40000</span> والـ rollover).`
+      },
+      {
+        num: 17, section: 4, tag: 'مصطلح · Vocabulary', tagStyle: 'cyan',
+        enTitle: 'Bare metal',
+        translator: `
+          <p><strong>التعريف:</strong> كود شغال مباشرة على المعالج من غير أي نظام تشغيل تحته.</p>
+          <p class="mt-1.5"><strong>التشبيه:</strong> برنامجك هو نظام التشغيل. <strong>فين بينهار؟</strong> مفيش حد بيجدولك، ولا يحميك، ولا ينضف وراك لو وقعت.</p>
+        `,
+        whyHere: `تثبيت المصطلح الرسمي للمحاضرة بنفس أسلوب كروت الـ Vocabulary.`
+      },
+      {
+        num: 18, section: 4, tag: 'مطب بيانات', tagStyle: 'rose',
+        enTitle: 'The problem: int is not a size',
+        translator: `
+          <p>كلمة <span class="ltr">int</span> في لغة C مالهاش حجم ثابت؛ حجمها حسب الكومبايلر:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>على <strong>Arduino Uno (AVR)</strong>: <span class="ltr">sizeof(int) = 2 bytes</span> (أقصاه <span class="ltr">32,767</span>).</li>
+            <li>على <strong>ESP32 / Raspberry Pi / Laptop</strong>: <span class="ltr">sizeof(int) = 4 bytes</span>.</li>
+          </ul>
+          <p class="mt-2">النتيجة؟ سطر <span class="ltr">int x = 40000;</span> شغال زي الفل على اللابتوب، وعلى الـ Uno بيتخزن <strong><span class="ltr">-25536</span></strong> (<span class="ltr">40000 - 65536</span>) من غير أي Compile Error! وكمان لو بعت <span class="ltr">struct</span> فيه <span class="ltr">int</span> عبر الشبكة بين بوردتين، كل واحدة هتقراه بحجم مختلف.</p>
+        `,
+        whyHere: `جه سؤال رقم 1 في شيت الميد ترم! ما تثقش أبداً في <span class="ltr">int</span> حاف.`,
+        traps: ['على الـ Uno: int = 2 bytes → int x = 40000 يساوي -25536!']
+      },
+      {
+        num: 19, section: 4, tag: 'مطب بيانات', tagStyle: 'rose',
+        enTitle: 'The problem, running: the counter that breaks',
+        translator: `
+          <p>بص على الكود البريء ده:</p>
+          <div class="code-block">int count = 0;
+while (1) {
+    count++;
+    if (count > 40000) alarm(); // dead code on Uno!
+}</div>
+          <p class="mt-1.5">على الـ Uno الـ <span class="ltr">int</span> آخره <span class="ltr">32,767</span>؛ فشرط <span class="ltr">count &gt; 40000</span> <strong>عمره ما هيتحقق</strong> (Dead Code)، و <span class="ltr">32767 + 1</span> هو <span class="ltr">Signed Overflow</span> (سلوك غير معرّف <span class="ltr">UB</span>).</p>
+          <p class="mt-2"><strong>ومطب الـ Integer Promotion:</strong> لو كتبت <span class="ltr">int a=30000, b=30000; long t = a + b;</span> الناتج مش 60000! لأن الجمع بيحصل في 16-bit الأول ويعمل Overflow قبل ما يتحط في <span class="ltr">long</span>.</p>
+        `,
+        whyHere: `بيوريك إن الكود ممكن ينجح في اختبارك على اللابتوب ويفشل تماماً على البوردة.`,
+        traps: ['الحل لـ a + b: وسّع النوع قبل الجمع → int32_t t = (int32_t)a + b;']
+      },
+      {
+        num: 20, section: 4, tag: 'الحل الهندسي', tagStyle: 'emerald',
+        enTitle: 'The solution: say the width, choose it from the range',
+        translator: `
+          <p>الحل القاطع: استخدم أنواع <span class="ltr">&lt;stdint.h&gt;</span> اللي حجمها مضمون على كل الأجهزة:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><span class="ltr">uint8_t</span>: من <span class="ltr">0 .. 255</span> (وأسرع في اللوب على معالج 8-bit: أمر واحد بدل اتنين).</li>
+            <li><span class="ltr">uint16_t</span>: من <span class="ltr">0 .. 65,535</span> (الـ 40,000 تكفي هنا مرتاح!).</li>
+            <li><span class="ltr">int16_t</span>: مثالي للحرارة بالـ centidegrees (<span class="ltr">-327.68 .. 327.67 °C</span>).</li>
+            <li><span class="ltr">uint32_t</span>: للوقت <span class="ltr">uptime_ms</span> (يكفي <span class="ltr">49.7 يوم</span> قبل ما يلف).</li>
+          </ul>
+          <p class="mt-2">وفضّل دايماً الـ <strong>Unsigned</strong> للعدادات لأن الـ Overflow بتاعه بيلف للصفر بشكل متوقع (<span class="ltr">Wrap</span>) مش Undefined، وشغّل <span class="ltr">-Wall -Wextra</span>.</p>
+        `,
+        whyHere: `قاعدة ذهبية: <strong>قول العرض دايماً</strong> (<span class="ltr">int16_t</span> مش <span class="ltr">int</span>)، خصوصاً في أي داتا بتخرج بره الشريحة.`
+      },
+      {
+        num: 21, section: 4, tag: 'أداء وأرقام', tagStyle: 'emerald',
+        enTitle: 'Floating point costs real time',
+        translator: `
+          <p>شريحة الـ <span class="ltr">ATmega328P</span> <strong>ما فيهاش FPU</strong> (وحدة حساب أرقام عشرية)؛ يعني أي عملية <span class="ltr">float</span> بتتعمل ببرنامج سوفتوير بطيء جداً:</p>
+          <table class="mini-table">
+            <thead><tr><th>العملية</th><th>عدد الـ Cycles</th><th>الوقت عند 16 MHz</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ltr">uint16_t add</span></td><td><span class="ltr">2</span></td><td><span class="ltr">0.13 µs</span></td></tr>
+              <tr><td><span class="ltr">float add</span></td><td><span class="ltr">~110</span></td><td><span class="ltr">~7 µs</span></td></tr>
+              <tr><td><span class="ltr">float multiply</span></td><td><span class="ltr">~140</span></td><td><span class="ltr">~9 µs</span></td></tr>
+              <tr><td><span class="ltr">float divide</span></td><td><span class="ltr">~450</span></td><td><span class="ltr">~28 µs</span></td></tr>
+            </tbody>
+          </table>
+          <p class="mt-2"><strong>الحل (<span class="ltr">Fixed-point</span>):</strong> خزّن <span class="ltr">23.45°C</span> كـ <span class="ltr">int16_t t = 2345;</span> واقسم على 100 مرة واحدة بس لو بني آدم هيقرأها. <strong>«الأرقام العشرية للداشبورد، والأرقام الصحيحة للجهاز.»</strong></p>
+        `,
+        whyHere: `مقارنة الـ 2 cycles ضد الـ 110 cycles رقم أساسي بيتسأل فيه في الامتحانات.`,
+        traps: ['uint16_t add = 2 cycles | float add ≈ 110 cycles | float div ≈ 450 cycles.']
+      },
+      {
+        num: 22, section: 4, tag: 'C في الهاردوير', tagStyle: 'cyan',
+        enTitle: 'const, volatile, and both together',
+        translator: `
+          <p>تلات كلمات مفتاحية لازم تفرق بينهم بدقة:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-1.5">
+            <li><strong><span class="ltr">const uint8_t x</span>:</strong> وعد منك إنك مش هتكتب فيه (الكومبايلر ممكن يحطه في الـ Flash ويوفر RAM).</li>
+            <li><strong><span class="ltr">volatile uint8_t x</span>:</strong> تحذير للكومبايلر: «القيمة دي ممكن تتغير من وراك (بهاردوير أو ISR)، ممنوع تخبيها في ريجستر، روح اقرأها من عنوانها الحقيقي كل مرة!».</li>
+            <li><strong><span class="ltr">const volatile uint8_t x</span>:</strong> مش تناقض خالص! ده أدق وصف لـ <strong>ريجستر حالة هاردوير للقراءة فقط</strong> (أنت ما بتكتبش فيه <span class="ltr">const</span>، بس الهاردوير بيغيره <span class="ltr">volatile</span>).</li>
+          </ul>
+        `,
+        whyHere: `بتمهّد لـ <span class="ltr">PORTD</span> وللـ Interrupts، وبترمي تلميح خطير: <span class="ltr">volatile</span> لوحدها مش هتنقذك من الـ Race Condition!`
+      },
+
+      // ==================== SECTION 5: الريجسترات والبيتس (23-34) ====================
+      {
+        num: 23, section: 5, tag: 'فاصل قسم', tagStyle: 'amber', isDivider: true,
+        enTitle: 'Registers and bits: touching the world',
+        translator: `
+          <p><strong>بوابة القسم الخامس:</strong> ده قلب سؤال <strong>Register Trace (Q4)</strong> في الامتحان! هتفهم إزاي سطر C بيلمس العالم الفيزيائي، وإزاي تغير بت واحدة بس من غير ما تبوّظ الـ 7 بتات التانيين.</p>
+        `,
+        whyHere: `أي مسألة تتبع ريجسترات (<span class="ltr">DDR/PORT/PIN</span>) بالـ Hex هتتحل من الـ 11 سلايد الجايين.`
+      },
+      {
+        num: 24, section: 5, tag: 'كشف السر', tagStyle: 'emerald',
+        enTitle: 'The reveal',
+        translator: `
+          <p>طول عمرك بتسمع إن <span class="ltr">PORTD</span> «ريجستر». في لغة C هو حرفياً السطر ده:</p>
+          <div class="code-block">#define PORTD (*(volatile uint8_t *) 0x2B)</div>
+          <p class="mt-1.5">فكّها حتة حتة: <span class="ltr">0x2B</span> ده رقم عنوان في الذاكرة ← <span class="ltr">(volatile uint8_t *)</span> بنقول للكومبايلر ده Pointer لبايت متغير بهاردوير عند العنوان ده ← النجمة <span class="ltr">*</span> اللي بره بتخلينا نقرأ ونكتب فيه كأنه متغير عادي!</p>
+          <p class="mt-1.5">لما تكتب <span class="ltr">PORTD = 0x20;</span> أنت بتطلع <span class="ltr">5 V</span> على نحاس حقيقي. مفيش Driver API تحته — مجرد عنوان في الـ Datasheet.</p>
+        `,
+        whyHere: `السؤال 13 في المراجعة بيسأل نصاً: «ما هو PORTD بالضبط في لغة C؟».`
+      },
+      {
+        num: 25, section: 5, tag: 'هاردوير', tagStyle: 'cyan',
+        enTitle: 'What one store instruction does to the world',
+        translator: `
+          <p>بص على رحلة أمر <span class="ltr">sbi 0x05, 5</span> جوه الشريحة: المعالج بيبعت العنوان <span class="ltr">0x25</span> على الـ Address Bus. وحدة الـ <strong>Address Decoder</strong> بتسأل: «مين صاحب العنوان 0x25؟».</p>
+          <p class="mt-1.5">بما إنه في النطاق <span class="ltr">0x0020 – 0x005F</span> (نطاق الـ I/O Registers مش الـ SRAM)، بيدخل على الـ 8 Flip-Flops بتوع <span class="ltr">PORTB</span> ويخلي بت 5 بـ <span class="ltr">1</span> (والـ 7 التانيين ما يتلمسوش)، فبن <span class="ltr">PB5 (D13)</span> يطلع <span class="ltr">5 V</span> واللمبة تنوّر!</p>
+          <p class="mt-1.5"><strong>بالنسبة للمعالج، تنوير لمبة وتغيير متغير هما نفس الأمر؛ العنوان بس هو اللي بيفرق.</strong></p>
+        `,
+        whyHere: `بتقفل الفجوة الذهنية تماماً بين السوفتوير والكهرباء.`
+      },
+      {
+        num: 26, section: 5, tag: 'مصطلح · Vocabulary', tagStyle: 'cyan',
+        enTitle: 'Memory-mapped I/O',
+        translator: `
+          <p><strong>التعريف:</strong> التحكم في الهاردوير عن طريق القراءة والكتابة في عناوين ذاكرة عادية؛ الطرفية بتراقب الـ Bus وأول ما تلاقي كتابة على عنوانها بتنفّذ.</p>
+          <p class="mt-1.5"><strong>التشبيه:</strong> API معمول كله من عناوين ذاكرة. <strong>فين بينهار؟</strong> مفيش Function Call ومفيش Error Return — لو كتبت في عنوان غلط هيتنفذ وخلاص.</p>
+        `,
+        whyHere: `تسمية المفهوم اللي شفناه في السلايدين اللي فاتوا باسمه الهندسي الرسمي.`
+      },
+      {
+        num: 27, section: 5, tag: 'عمليات البت', tagStyle: 'cyan',
+        enTitle: 'A register is eight switches. Change one.',
+        translator: `
+          <p>ريجستر البورت فيه 8 بنات مع بعض. لو كتبت <span class="ltr">PORTB = 0b00100000;</span> أنت نورت اللمبة بتاعتك، بس <strong>طفيت الـ 7 بنات التانيين</strong> (موتور أو حساس أو بازر راكب على نفس البورت!).</p>
+          <p class="mt-1.5">عشان نغيّر بت واحدة ونسيب الـ 7 في حالهم، بنستخدم 3 قواعد منطقية مع <strong>Mask</strong>:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1">
+            <li><strong>Set (خليها 1):</strong> <span class="ltr">OR</span> مع <span class="ltr">1</span> (الـ 0 ما يغيرش حاجة) → <span class="ltr">x |= mask;</span></li>
+            <li><strong>Clear (خليها 0):</strong> <span class="ltr">AND</span> مع <span class="ltr">0</span> (الـ 1 ما يغيرش حاجة) → <span class="ltr">x &amp;= ~mask;</span></li>
+            <li><strong>Test (اقرأها):</strong> <span class="ltr">if (x &amp; mask)</span> (بترجع غير صفر لو البت بـ 1).</li>
+          </ul>
+        `,
+        whyHere: `الأساس الرياضي لكل سطر هتكتبه أو تتتبعه في سؤال Q4.`
+      },
+      {
+        num: 28, section: 5, tag: 'عمليات البت', tagStyle: 'emerald',
+        enTitle: 'Building the mask without counting zeros',
+        translator: `
+          <p>بدل ما تقعد تعد أصفار وتكتب <span class="ltr">0b00100000</span> أو <span class="ltr">0b11011111</span> وتغلط، بنبني الـ Mask بالـ Shift:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><span class="ltr">(1 &lt;&lt; n)</span>: بيحط <span class="ltr">1</span> واحد في المكان <span class="ltr">n</span> والباقي أصفار (الترقيم من اليمين <span class="ltr">0</span> للشمال <span class="ltr">7</span>).</li>
+            <li><span class="ltr">~(1 &lt;&lt; n)</span>: علامة <span class="ltr">~</span> بتقلب كل بت، فيبقى <span class="ltr">0</span> في المكان <span class="ltr">n</span> والباقي وحايد.</li>
+            <li>وبدل ما تكتب الرقم <span class="ltr">5</span>، ملف <span class="ltr">&lt;avr/io.h&gt;</span> معرّف <span class="ltr">PB5 = 5</span> عشان الكود يتقري بوضوح.</li>
+          </ul>
+        `,
+        whyHere: `دي الصيغة القياسية اللي الدكتور بيكتب بيها كل أسئلة التتبع (<span class="ltr">1 &lt;&lt; 5</span>).`
+      },
+      {
+        num: 29, section: 5, tag: 'تتبع مثال', tagStyle: 'cyan',
+        enTitle: 'Setting a bit, one bit at a time',
+        translator: `
+          <p>مثال عملي على <strong>SET</strong>: <span class="ltr">PORTB |= (1 &lt;&lt; 5);</span></p>
+          <div class="code-block">PORTB : 1 0 0 1 0 0 1 0  (0x92)
+mask  : 0 0 1 0 0 0 0 0  (0x20)
+result: 1 0 1 1 0 0 1 0  (0xB2)  ← bit 5 became 1, others untouched!</div>
+          <p class="mt-1">لاحظ إن الـ 7 بتات التانيين نزلوا زي ما هما بالملّي.</p>
+        `,
+        whyHere: `تدريب بصري مباشر على تحويل الـ Binary لـ Hex في سؤال Q4.`
+      },
+      {
+        num: 30, section: 5, tag: 'تتبع مثال ومطب', tagStyle: 'rose',
+        enTitle: 'Clearing a bit: &= ~mask',
+        translator: `
+          <p>مثال عملي على <strong>CLEAR</strong>: <span class="ltr">PORTB &amp;= ~(1 &lt;&lt; 5);</span></p>
+          <div class="code-block">PORTB : 1 0 1 1 0 0 1 0  (0xB2)
+~mask : 1 1 0 1 1 1 1 1  (0xDF)
+result: 1 0 0 1 0 0 1 0  (0x92)  ← bit 5 became 0, others untouched!</div>
+          <p class="mt-1"><strong>المطب الأشهر في الامتحان:</strong> لو نسيت علامة <span class="ltr">~</span> وكتبت <span class="ltr">PORTB &amp;= (1 &lt;&lt; 5);</span>، أنت كده بتصفّر الـ 7 بتات التانيين وبتسيب بت 5 بس!</p>
+        `,
+        whyHere: `جه نصاً في Trace B (الفقرة c) في شيت الميد ترم!`,
+        traps: ['نسيان ~ في &= بيمسح كل البنات التانية في البورت (خطر جداً على الهاردوير المتوصل).']
+      },
+      {
+        num: 31, section: 5, tag: 'تتبع مثال ومطب', tagStyle: 'rose',
+        enTitle: 'Reading a bit: is the button pressed?',
+        translator: `
+          <p>مثال عملي على <strong>READ</strong>: <span class="ltr">if (PIND &amp; (1 &lt;&lt; 2))</span></p>
+          <div class="code-block">PIND  : 0 1 0 0 0 1 0 1  (0x45)
+mask  : 0 0 0 0 0 1 0 0  (0x04)
+result: 0 0 0 0 0 1 0 0  (0x04 ≠ 0 → true, pin is HIGH)</div>
+          <p class="mt-1">بنستخدم <span class="ltr">&amp;</span> بس من غير <span class="ltr">=</span> عشان ما نعدلش الريجستر.</p>
+        `,
+        whyHere: `بص على النتيجة: <span class="ltr">0x04</span> (يعني الرقم <strong>4</strong> مش 1!). عشان كده لو طالب كتب <span class="ltr">if ((PIND &amp; (1&lt;&lt;2)) == 1)</span> الشرط <strong>عمره ما هيتحقق</strong> (جه سؤال مباشر في شيت الميد ترم!).`,
+        traps: ['(PIND & (1<<2)) بتطلع 4 (0x04) أو 0 — عمرها ما تطلع 1! اختبرها بـ != 0 أو !(PIND & (1<<2)).']
+      },
+      {
+        num: 32, section: 5, tag: 'الريجسترات الـ 3', tagStyle: 'emerald',
+        enTitle: 'One pin, three registers',
+        translator: `
+          <p>كل بن ليه بت في 3 ريجسترات، كل واحد بيجاوب على سؤال:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><strong><span class="ltr">DDRx</span> (الاتجاه):</strong> البن بيتكلم (<span class="ltr">1 = Output</span>) ولا بيسمع (<span class="ltr">0 = Input</span>)؟</li>
+            <li><strong><span class="ltr">PORTx</span> (يقول إيه):</strong> لو Output بيطلع <span class="ltr">5V/0V</span>. <strong>المفاجأة:</strong> لو Input (<span class="ltr">DDR=0</span>)، وضع <span class="ltr">1</span> هنا بيشغّل مقاومة الـ <strong><span class="ltr">Internal Pull-up</span></strong>!</li>
+            <li><strong><span class="ltr">PINx</span> (إيه اللي مسموع):</strong> للقراءة فقط؛ بيقولك الفولت الحقيقي اللي على السلك دلوقتي.</li>
+          </ul>
+          <div class="code-block">// Recipe 1: Pin 13 LED ON
+DDRB  |= (1 << PB5);
+PORTB |= (1 << PB5);
+
+// Recipe 2: Pin 2 Button (pull-up on, button to GND)
+DDRD  &= ~(1 << PD2);   // input
+PORTD |=  (1 << PD2);   // pull-up ON
+if (!(PIND & (1 << PD2))) { /* pressed = 0! */ }</div>
+        `,
+        whyHere: `مع الـ Pull-up والزرار متوصل بالـ GND، المنطق مقلوب (<span class="ltr">Active-Low</span>): مضغوط = <span class="ltr">0</span>، سايب = <span class="ltr">1</span>.`,
+        traps: ['Pull-up + Button to GND → Pressed = 0, Released = 1 (جه سؤال 4 في شيت الميد ترم).']
+      },
+      {
+        num: 33, section: 5, tag: 'هاردوير', tagStyle: 'cyan',
+        enTitle: 'One pin, four modes',
+        translator: `
+          <p>الدائرة الداخلية للبن فيها Output Driver ومفتاح لمقاومة الـ Pull-up و Input Buffer، ودول الحالات الأربعة الممكنة للبن:</p>
+          <table class="mini-table">
+            <thead><tr><th><span class="ltr">DDR</span></th><th><span class="ltr">PORT</span></th><th>حالة البن الفعلية</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ltr">0</span></td><td><span class="ltr">0</span></td><td><strong>Input, floating</strong> (سايب وعشوائي!)</td></tr>
+              <tr><td><span class="ltr">0</span></td><td><span class="ltr">1</span></td><td><strong>Input, pull-up ON</strong> (مشدود لـ 5V)</td></tr>
+              <tr><td><span class="ltr">1</span></td><td><span class="ltr">0</span></td><td><strong>Output, driven LOW</strong> (0 V)</td></tr>
+              <tr><td><span class="ltr">1</span></td><td><span class="ltr">1</span></td><td><strong>Output, driven HIGH</strong> (5 V)</td></tr>
+            </tbody>
+          </table>
+          <p class="mt-1.5 text-xs text-textMuted">لاحظ إن <span class="ltr">PINx</span> دايماً بيقرأ السلك سواء البن Input أو Output.</p>
+        `,
+        whyHere: `الجدول ده هو اللي بتجاوب منه على الفقرة (b) في سؤال Q4: «بعد السطر 4، البن ده بيعمل إيه؟».`
+      },
+      {
+        num: 34, section: 5, tag: 'أداء وأرقام', tagStyle: 'emerald',
+        enTitle: 'digitalWrite(13, HIGH), translated',
+        translator: `
+          <p>إيه اللي بيحصل من ورا ضهرك لما تنادي <span class="ltr">digitalWrite(13, HIGH)</span>؟ بتعمل 7 خطوات كاملة: تدوّر على بن 13 في جدول Flash، تقفل الـ PWM لو شغال، تجيب البورت، تجيب الـ Mask، تقرأ <span class="ltr">SREG</span> وتقفل الـ Interrupts، تعدّل الريجستر، وترجع الـ <span class="ltr">SREG</span>!</p>
+          <p class="mt-2"><strong>التكلفة:</strong> <span class="ltr">digitalWrite</span> بتاخد <strong><span class="ltr">~50–60 cycles (~3.5 µs)</span></strong>، بينما <span class="ltr">PORTB |= (1 &lt;&lt; PB5);</span> بتاخد <strong><span class="ltr">2 cycles (0.125 µs)</span></strong> — يعني فرق حوالي <strong><span class="ltr">25×</span></strong>!</p>
+          <p class="mt-1.5">هل <span class="ltr">digitalWrite</span> وحشة؟ لأ؛ هي محمولة (Portable)، بتقفل الـ PWM، و Atomic. بس لازم تبقى عارف تمنها.</p>
+        `,
+        whyHere: `دي التجربة الأولى في المعمل (Experiment 1): هتقيس الفرق ده بنفسك على الـ Logic Analyser.`,
+        traps: ['digitalWrite: ~50–60 cycles (~3.5 µs) vs PORTB |=: 2 cycles (0.125 µs) → فرق ~25×.']
+      },
+
+      // ==================== SECTION 6: الوقت والذاكرة والمقاطعات (35-48) ====================
+      {
+        num: 35, section: 6, tag: 'فاصل قسم', tagStyle: 'amber', isDivider: true,
+        enTitle: 'Time, memory, and interruption',
+        translator: `
+          <p><strong>بوابة القسم السادس:</strong> وصلنا لأخطر وأمتع جزء في المحاضرة: إزاي الـ 2 KB RAM بتنهار مع <span class="ltr">malloc</span>، إزاي الـ Interrupts بتعمل Race Condition وتخترع الرقم <span class="ltr">511</span>، وإزاي تكتب كود Non-blocking بالـ <span class="ltr">millis()</span> والـ <span class="ltr">State Machine</span>.</p>
+        `,
+        whyHere: `ده القسم اللي بيحولك من «بتشغّل لمبة» لـ «بتبني Firmware حقيقي يشتغل سنة من غير ما يهنّج».`
+      },
+      {
+        num: 36, section: 6, tag: 'ذاكرة', tagStyle: 'rose',
+        enTitle: '2 KB, drawn to scale',
+        translator: `
+          <p>خريطة الـ <span class="ltr">2 KB SRAM</span> من تحت (<span class="ltr">0x0100</span>) لفوق (<span class="ltr">0x0900</span>):</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>في القاع: <span class="ltr">.data</span> وبعدين <span class="ltr">.bss</span>.</li>
+            <li>فوقهم الـ <strong>Heap</strong> (بتاع <span class="ltr">malloc</span>) بيكبر <strong>لفوق ↑</strong>.</li>
+            <li>من السقف (<span class="ltr">0x0900</span>): الـ <strong>Stack</strong> (المتغيرات المحلية + عناوين الرجوع + كل ISR Frame) بيكبر <strong>لتحت ↓</strong>.</li>
+          </ul>
+          <p class="mt-2"><strong>لما يتقابلوا في النص:</strong> مفيش حماية! الـ Stack يكتب فوق الـ Heap، متغيراتك تتغيّر قيمتها لوحدها، والبوردة تدخل في Reboot Loop.</p>
+        `,
+        whyHere: `دي الصورة الذهنية اللي بتشرحلك ليه ممنوع الـ <span class="ltr">malloc</span> على الـ Uno.`
+      },
+      {
+        num: 37, section: 6, tag: 'مغالطة شائعة', tagStyle: 'rose',
+        enTitle: 'A COMMON BELIEF: "malloc is fine, I have 2 KB."',
+        translator: `
+          <p><strong>المغالطة:</strong> «عادي أستخدم <span class="ltr">malloc</span>، معايا 2 KB».</p>
+          <p class="mt-1.5"><strong>الرد بسببيْن قاطعين:</strong> (1) الـ 2 KB متقسمين بين Heap و Stack و ISR بدون أي حماية، (2) تكرار <span class="ltr">malloc/free</span> بأحجام مختلفة بيعمل <strong>تفتيت للذاكرة (<span class="ltr">Heap Fragmentation</span>)</strong> لحد ما يرجع <span class="ltr">NULL</span> والكود يكتب في العنوان 0!</p>
+          <p class="mt-1.5"><strong>البديل الصح:</strong> الحجز الثابت وقت الكومبايل (<span class="ltr">Static Allocation</span>) زي <span class="ltr">static uint8_t buf[64];</span> عشان الـ Linker يقولك قبل الرفع هل المساحة تكفي ولا لأ.</p>
+        `,
+        whyHere: `جه نصاً في شيت الميد ترم (Question 2e): «اذكر سببين ليه malloc اختيار وحش على الـ Uno، وإيه البديل؟».`
+      },
+      {
+        num: 38, section: 6, tag: 'مصطلح · Vocabulary', tagStyle: 'cyan',
+        enTitle: 'Interrupt / ISR',
+        translator: `
+          <p><strong>التعريف:</strong> حدث هاردوير (زي ضغطة زرار أو تايمر) بيوقف برنامجك فجأة، يحفظ عنوان المكان اللي كنت واقف فيه (<span class="ltr">PC</span>)، ينط عن طريق الـ <strong>Vector Table</strong> في أسفل الـ Flash لدالة اسمها <strong><span class="ltr">ISR</span></strong> (Interrupt Service Routine)، ينفذها، ويرجع يكمل بالضبط من مطرح ما وقف.</p>
+        `,
+        whyHere: `تأسيس مفهوم المقاطعات اللي بيخلينا نلقط الأحداث السريعة من غير ما نضيعها.`
+      },
+      {
+        num: 39, section: 6, tag: 'قواعد الـ ISR', tagStyle: 'emerald',
+        enTitle: 'What actually happens when an interrupt fires',
+        translator: `
+          <p>الخط الزمني لما المقاطعة تحصل: المعالج يكمل الأمر الحالي ← يحفظ الـ Context (أقل حاجة <strong><span class="ltr">4 cycles</span></strong>) ← ينفذ الـ ISR ← يرجع الـ Context ← يكمل الـ main loop (والـ loop ما حسّتش بحاجة!).</p>
+          <p class="mt-2"><strong>الـ 4 قواعد الذهبية لأي ISR:</strong></p>
+          <ol class="list-decimal list-inside space-y-1 mt-1">
+            <li><strong>قصيرة جداً (Short):</strong> كل Cycle جوه الـ ISR بتعمي الـ main loop.</li>
+            <li><strong>المس أقل حاجة (Touch little):</strong> ارفع <span class="ltr">volatile flag</span> أو زود عداد واطلع فوراً.</li>
+            <li><strong>ممنوع أي Blocking:</strong> لا <span class="ltr">delay()</span> ولا <span class="ltr">Serial.print()</span> ولا استني Bus.</li>
+            <li><strong>الـ Jitter حقيقي:</strong> وقت الاستجابة بيتغير حسب الأمر اللي كان شغال لحظة المقاطعة.</li>
+          </ol>
+        `,
+        whyHere: `القواعد دي هي اللي بتمنع الكود بتاعك يهنّج في المعمل (Experiment 2).`
+      },
+      {
+        num: 40, section: 6, tag: 'مصطلح · Vocabulary', tagStyle: 'rose',
+        enTitle: 'Atomic',
+        translator: `
+          <p><strong>التعريف:</strong> عملية غير قابلة للتجزئة — مستحيل المقاطعة تقطعها في النص.</p>
+          <p class="mt-1.5"><strong>على معالج AVR (8-bit):</strong></p>
+          <ul class="list-disc list-inside space-y-1 mt-1">
+            <li>قراءة أو كتابة <span class="ltr">uint8_t</span> = <strong>Atomic</strong> (أمر واحد).</li>
+            <li>قراءة أو كتابة <span class="ltr">uint16_t, uint32_t, float, struct</span> أو أي <span class="ltr">x++, |=, &amp;=</span> = <strong>ليست Atomic!</strong> لأنها بتحتاج أمرين أو أكتر.</li>
+          </ul>
+        `,
+        whyHere: `جه سؤال رقم 3 في شيت الميد ترم! ركز إن حتى <span class="ltr">x++</span> على <span class="ltr">uint8_t</span> مش Atomic لأنها Read-Modify-Write.`
+      },
+      {
+        num: 41, section: 6, tag: 'مطب الـ 511 الأسطوري', tagStyle: 'rose',
+        enTitle: 'The race, step by step',
+        translator: `
+          <p>إزاي عداد <span class="ltr">volatile uint16_t count</span> بيزيد من <span class="ltr">255</span> لـ <span class="ltr">256</span> والـ <span class="ltr">main()</span> تقراه <strong><span class="ltr">511</span></strong>؟</p>
+          <p class="mt-1.5">على معالج 8-bit، سطر <span class="ltr">uint16_t n = count;</span> بيتقسم لأمرين (<span class="ltr">lds</span> للبايت الواطي + <span class="ltr">lds</span> للبايت العالي):</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><span class="ltr">count</span> حالياً <span class="ltr">0x00FF</span> (255). الـ <span class="ltr">main</span> تقرأ البايت الواطي فتأخد <strong><span class="ltr">0xFF</span></strong>.</li>
+            <li>فجأة الزرار يضرب! الـ ISR يشتغل ويزوّد <span class="ltr">count++</span> فيبقى <strong><span class="ltr">0x0100</span></strong> (256).</li>
+            <li>الـ <span class="ltr">main</span> ترجع تكمل وتقرأ البايت العالي فتأخد <strong><span class="ltr">0x01</span></strong>!</li>
+          </ol>
+          <p class="mt-2">النتيجة؟ <span class="ltr">main</span> لزقت نص الرقم القديم في نص الجديد: <span class="ltr">0x01FF = 511</span> (رقم عمره ما حصل!).</p>
+          <div class="code-block">// THE FIX: disable interrupts during the 2-byte copy
+cli();
+uint16_t n = count;
+sei();</div>
+        `,
+        whyHere: `أشهر سؤال في الكورس (جه في شيت الميد ترم Q2c ومراجعة Q19)!`,
+        traps: ['255 (0x00FF) → 256 (0x0100) تتقرأ 0x01FF = 511! الحل: cli(); n = count; sei();']
+      },
+      {
+        num: 42, section: 6, tag: 'مغالطة شائعة', tagStyle: 'rose',
+        enTitle: 'A COMMON BELIEF: "volatile makes it thread-safe."',
+        translator: `
+          <p><strong>المغالطة:</strong> «طالما كتبت <span class="ltr">volatile</span> يبقى المتغير آمن مع الـ ISR».</p>
+          <p class="mt-1.5"><strong>الحقيقة:</strong> <span class="ltr">volatile</span> <strong>ضرورية</strong> (عشان الكومبايلر ما يخبيش القيمة في ريجستر ويدخلك في Infinite loop في <span class="ltr">while(!flag)</span>)، لكنها <strong>غير كافية</strong> لأنها ما بتمنعش المقاطعة تيجي بين البايتين بتوع قراءة 16-bit أو 32-bit! لازم برضه <span class="ltr">cli() ... sei()</span>.</p>
+        `,
+        whyHere: `بيفصل تماماً بين مشكلة الـ Compiler Optimization (حلها <span class="ltr">volatile</span>) ومشكلة الـ Atomicity (حلها <span class="ltr">cli/sei</span>).`
+      },
+      {
+        num: 43, section: 6, tag: 'معمارية كود', tagStyle: 'cyan',
+        enTitle: 'Three ways to structure firmware',
+        translator: `
+          <p>تلات مستويات لتنظيم الـ Firmware بتاعك:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li><strong><span class="ltr">Super-loop</span>:</strong> <span class="ltr">while(1) { read(); decide(); act(); }</span> — مجاني وبسيط، شرط إن كل دالة تكون سريعة. ده اختيارك الافتراضي طول الترم.</li>
+            <li><strong><span class="ltr">Time-triggered scheduler</span>:</strong> تايمر ISR يرفع Flags واللوب تشغل المهمة اللي جه ميعادها (لما يكون عندك مهام بترددات مختلفة 1Hz, 10Hz, 100Hz).</li>
+            <li><strong><span class="ltr">Preemptive RTOS</span> (زي <span class="ltr">FreeRTOS</span> على ESP32):</strong> مهام وأولويات حقيقية، بس تمنها Stack لكل Task ونوع جديد من الـ Bugs.</li>
+          </ol>
+          <p class="mt-2"><strong>القاعدة:</strong> ابدأ بـ 1، واطلع بس لما Deadline حقيقي يجبرك. كل درجة لفوق بتكلفك <span class="ltr">Determinism</span>.</p>
+        `,
+        whyHere: `نفس فلسفة اختيار البوردات في L1: اختار أبسط هيكل يؤدي الغرض.`
+      },
+      {
+        num: 44, section: 6, tag: 'مطب الـ delay', tagStyle: 'rose',
+        enTitle: '"I\'ll just use delay()": why it is a trap',
+        translator: `
+          <p><span class="ltr">delay(1000)</span> مش «بطيئة» — دي بتخلي جهازك <strong>أصم وأعمى وأخرس</strong> ثانية كاملة! لا يقدر يقرأ زرار، ولا حساس، ولا يرد على الشبكة.</p>
+          <div class="code-block">// Non-blocking pattern using millis()
+if (millis() - last >= 500) {
+    last += 500;                  // NOT last = millis()!
+    PORTB ^= (1 << PB5);
+}</div>
+          <p class="mt-1.5"><strong>تفصيلة ذكية جداً:</strong> ليه <span class="ltr">last += 500</span> ومش <span class="ltr">last = millis()</span>؟ لأن التانية بتضيع كسور التأخير كل دورة فتعمل <strong>ترحيل في الوقت (<span class="ltr">Drift</span>)</strong> يوصل لدقايق في اليوم!</p>
+        `,
+        whyHere: `ممنوع <span class="ltr">delay()</span> في مشروع الكورس بالكامل، وجت سؤال مباشر في الميد ترم (Q2c).`,
+        traps: ['استخدم last += 500 مش last = millis() عشان تمنع الـ Drift.']
+      },
+      {
+        num: 45, section: 6, tag: 'مقارنة بصرية', tagStyle: 'cyan',
+        enTitle: 'Two seconds, seen from the button',
+        translator: `
+          <p>رسمة واضحة لثانيتين من وجهة نظر زرار الباب: فوق مع <span class="ltr">delay(500)</span> الـ 4 ضغطات اختفوا لأن المعالج كان مشغول بيعد لـ 500. تحت مع <span class="ltr">millis()</span> اللوب بتلف كل كام ميكروثانية فبتلقط الـ 4 ضغطات كلهم في ساعتها.</p>
+        `,
+        whyHere: `ده بالضبط السيناريو اللي جه في الميد ترم (Q2c): «الموظفين بيشتكوا إن زرار الباب بايظ وبيفوّت ضغطات».`
+      },
+      {
+        num: 46, section: 6, tag: 'State Machine', tagStyle: 'emerald',
+        enTitle: 'The fridge node as four boxes',
+        translator: `
+          <p>بدل كود سباجيتي مليان <span class="ltr">while</span> و <span class="ltr">delay</span>، ثلاجة اللقاحات كلها بتترسم في 4 حالات بس:</p>
+          <p class="mt-1.5 ltr-plain text-xs text-accentCyan bg-canvas p-2.5 rounded-lg border border-borderCol text-center">IDLE → (due) → SAMPLING → (conv_done) → SENDING → (ack) → IDLE</p>
+          <p class="mt-1.5">ولو الإرسال أخد وقت زيادة (<span class="ltr">timed_out()</span>)، بنروح لحالة <strong><span class="ltr">FAULT</span></strong> تعمل <span class="ltr">recover()</span> وترجع لـ <span class="ltr">IDLE</span>. ولا الجهاز هنّج، ولا عمل Reboot، والحالة كلها عبارة عن 1 بايت تقدر تطبعه!</p>
+        `,
+        whyHere: `الـ Timeout هنا هو «انتقال لحالة FAULT» مش <span class="ltr">while</span> loop توقف الجهاز.`
+      },
+      {
+        num: 47, section: 6, tag: 'كود FSM', tagStyle: 'emerald',
+        enTitle: 'The finite-state machine, your default structure',
+        translator: `
+          <p>ترجمة الـ 4 صناديق لكود C نظيف جوه دالة <span class="ltr">tick_1ms()</span> بتتنادى من اللوب:</p>
+          <div class="code-block">typedef enum { IDLE, SAMPLING, SENDING, FAULT } state_t;
+static state_t state = IDLE;
+
+void tick_1ms(void) {
+  switch (state) {
+    case IDLE:     if (due())       { start_conv(); state = SAMPLING; } break;
+    case SAMPLING: if (conv_done()) { publish();    state = SENDING;  } break;
+    case SENDING:  if (ack()) state = IDLE;
+                   else if (timed_out()) state = FAULT; break;
+    case FAULT:    recover(); state = IDLE; break;
+  }
+}</div>
+          <p class="mt-1.5"><strong>الاختبار الحاسم:</strong> لو أي دالة في الـ Firmware بتاعك ممكن تاخد أكتر من <span class="ltr">1 ms</span>، يبقى أنت لسه ما عملتش State Machine بجد.</p>
+        `,
+        whyHere: `الهيكل ده هو اللي هتركّب عليه حساس L3 وكلاينت MQTT في L7.`
+      },
+      {
+        num: 48, section: 6, tag: 'تطبيق شامل', tagStyle: 'emerald',
+        enTitle: 'Putting it together: the fridge node, today',
+        translator: `
+          <p>كود أردوينو كامل بيعدّ مرات فتح باب الثلاجة (بن 2) ويشغّل إنذار اللمبة (بن 13) لو اتفتح <span class="ltr">≥ 10</span> مرات — وكل سطر فيه مترجم لريجستره الحقيقي:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><span class="ltr">volatile uint16_t openings = 0;</span> → متغير مشترك مع الـ ISR.</li>
+            <li><span class="ltr">pinMode(LED, OUTPUT);</span> → <span class="ltr">DDRB |= (1 &lt;&lt; PB5)</span>.</li>
+            <li><span class="ltr">pinMode(DOOR, INPUT_PULLUP);</span> → <span class="ltr">DDRD &amp;= ~(1&lt;&lt;PD2); PORTD |= (1&lt;&lt;PD2);</span></li>
+            <li><span class="ltr">attachInterrupt(..., onDoor, FALLING);</span> → مقاطعة <span class="ltr">INT0</span> عند نزول الفولت من 1 لـ 0.</li>
+            <li><span class="ltr">noInterrupts(); uint16_t n = openings; interrupts();</span> → <span class="ltr">cli() ... sei()</span> لحماية قراءة الـ 16-bit!</li>
+          </ul>
+        `,
+        whyHere: `السلايد دي بتجمع كل أفكار المحاضرة الـ 6 في 15 سطر كود واحد.`
+      },
+
+      // ==================== SECTION 7: المراجعة والـ Lab (49-56) ====================
+      {
+        num: 49, section: 7, tag: 'خريطة الكورس', tagStyle: 'cyan',
+        enTitle: 'Where we are now',
+        translator: `
+          <p>دلوقتي أنت بقيت تقدر تخلي الشريحة تشتغل على جدول زمني من غير ما تعمل Blocking، وعارف ليه الطرق «السهلة» غلط. بس لسه ما نقدرش نقيس حاجة من العالم الفيزيائي — الأسبوع الجاي (L3) العالم هيدخل البوردة!</p>
+        `,
+        whyHere: `إجابة السؤال المتكرر في آخر كل محاضرة: «إيه اللي بقينا نقدر نبنيه دلوقتي؟».`
+      },
+      {
+        num: 50, section: 7, tag: 'المعمل', tagStyle: 'cyan',
+        enTitle: 'Bridge to the Bench: Experiments 1 and 2',
+        translator: `
+          <p>اللي هتعمله بإيدك في المعمل عشان تتأكد إن كلام المحاضرة حقيقي:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><strong>Experiment 1 (الأسبوع ده):</strong> قيس تكلفة <span class="ltr">digitalWrite()</span> ضد <span class="ltr">PORTB</span> على الـ Logic Analyser، وتأكد من توقعات <span class="ltr">sizeof()</span>.</li>
+            <li><strong>Experiment 2 (الأسبوع الجاي):</strong> قيس الـ ISR latency والـ jitter، واعمِل مطب الـ <strong>16-bit race (511)</strong> بإيدك وبعدين صلّحه!</li>
+          </ul>
+        `,
+        whyHere: `بتربط المحاضرة النظري مباشرة بالتجارب اللي عليها درجات.`
+      },
+      {
+        num: 51, section: 7, tag: 'مراجعة 1/4', tagStyle: 'emerald',
+        enTitle: 'Review 1 of 4: The operating system is gone (Q1–Q6)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 1 لـ 6 قبل ما تفتح الإجابة النموذجية.</p>`,
+        whyHere: `أسئلة الـ Review في آخر سلايدات الدكتور هي أقرب مصدر مباشر لأسئلة الامتحان.`,
+        qa: [
+          { q: 'Q1: Name three things the OS did for your laptop program that you now do yourself.', a: 'Any three of: memory protection, a real allocator, I/O drivers, scheduling, isolation, cleanup after a crash.', tip: 'حماية الذاكرة، الجدولة، التعريفات، العزل، والتنضيف بعد الـ Crash.' },
+          { q: 'Q2: Put in order, and name the file each one produces: linker, preprocessor, objcopy, compiler, assembler.', a: 'preprocessor → .i, compiler → .s, assembler → .o, linker → .elf + .map, objcopy → .hex', tip: 'ترتيب الـ Build الخماسي لازم يتحفظ صم.' },
+          { q: 'Q3: PORTB |= (1<<PB5); became sbi 0x05, 5. How many bytes of flash, and which tool chose its address?', a: 'Two bytes (2D 9A). The linker chose the address; the assembler left it open.', tip: 'بايتين (2D 9A) والـ Linker هو اللي يحدد العنوان النهائي.' },
+          { q: 'Q4: During an upload your laptop never talks to the ATmega328P. What does it talk to, and how does the bootloader start?', a: 'The ATmega16U2 USB bridge. DTR pulses RESET through a 100 nF capacitor, the 328P restarts, and the bootloader runs first.', tip: 'ATmega16U2 + نبضة DTR عبر مكثف 100 nF على RESET.' },
+          { q: 'Q5: Where does the 800 in int limit = 800; live while the board is unplugged, and who copies it into RAM?', a: 'In flash, as the initial value of .data. The start-up code (crt0) copies it to SRAM at every boot, before main().', tip: 'بتتخزن في الـ Flash وتُنسخ للـ SRAM مع كل Boot.' },
+          { q: 'Q6: What happens if main() returns?', a: 'Start-up code turns interrupts off and spins forever: cli; rjmp .-2. Alive, doing nothing.', tip: 'بيقفل المقاطعات ويدخل في حلقة ميتة للأبد.' }
+        ]
+      },
+      {
+        num: 52, section: 7, tag: 'مراجعة 2/4', tagStyle: 'emerald',
+        enTitle: 'Review 2 of 4: Representing data (Q7–Q12)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 7 لـ 12 على أنواع البيانات والـ Overflow والـ SRAM.</p>`,
+        whyHere: `لو فيه سؤال واحد من دول مش واضح في دماغك، ارجع للسلايد بتاعته في القسم 4.`,
+        qa: [
+          { q: 'Q7: int x = 40000; prints -25536 on the Uno and 40000 on your laptop. Why, and what type fixes it?', a: 'int is 16 bits on the AVR: 40000 - 65536 = -25536. Use uint16_t or int32_t (same width everywhere).', tip: 'على الـ Uno الـ int = 2 bytes.' },
+          { q: 'Q8: int a = 30000, b = 30000; long t = a + b; on the Uno: is t 60000? If not, fix it.', a: 'No. The sum overflows in 16-bit int before it is widened. Fix: int32_t t = (int32_t)a + b;', tip: 'وسّع النوع قبل الجمع مش بعده.' },
+          { q: 'Q9: int count is tested with if (count > 40000). What happens on the Uno?', a: 'It tops out at 32,767, so the branch is dead code, and count++ past it is signed overflow (undefined behaviour). -Wall warns.', tip: 'الشرط عمره ما هيتحقق (Dead Code) + Signed Overflow.' },
+          { q: 'Q10: What does const volatile uint8_t describe, and why is it not a contradiction?', a: 'A read-only hardware status register: your code never writes it (const), while the hardware changes it (volatile).', tip: 'ريجستر حالة هاردوير للقراءة فقط.' },
+          { q: 'Q11: Why store temperature as centidegrees in an int16_t instead of a float on the Uno? Give a number.', a: 'No FPU: a float add is ~110 cycles vs 2 cycles for an integer add. Floats are for the dashboard, integers for the device.', tip: '~110 cycles للـ float ضد 2 cycles للـ integer.' },
+          { q: 'Q12: The size report says global variables use 220 bytes (10%). Why is that number optimistic?', a: 'It counts only globals/statics at link time. The stack, locals and every interrupt frame share the rest. Past ~75% you are in danger.', tip: 'ما بيحسبش الـ Stack والـ Locals والـ ISR؛ فوق 75% خطر.' }
+        ]
+      },
+      {
+        num: 53, section: 7, tag: 'مراجعة 3/4', tagStyle: 'emerald',
+        enTitle: 'Review 3 of 4: Registers and bits (Q13–Q18)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 13 لـ 18 على الريجسترات وعمليات البت.</p>`,
+        whyHere: `مراجعة سريعة لقواعد سؤال Q4 في الامتحان.`,
+        qa: [
+          { q: 'Q13: What is PORTD, precisely, in C?', a: '(*(volatile uint8_t *) 0x2B): a volatile byte at a fixed hardware address. Writing it changes the pins.', tip: 'Pointer لبايت volatile عند عنوان 0x2B.' },
+          { q: 'Q14: Write one line each to set, clear and test bit 3 of x. What happens if you forget the ~?', a: 'x |= (1<<3); | x &= ~(1<<3); | if (x & (1<<3)). Without ~, AND keeps only bit 3 and clears the other seven.', tip: 'نسيان ~ بيمسح الـ 7 بتات التانيين!' },
+          { q: 'Q15: Arduino pin 13: which port, which bit? And pin 2?', a: 'Pin 13 is PB5 (Port B, bit 5). Pin 2 is PD2 (Port D, bit 2).', tip: '13 = PB5 | 2 = PD2.' },
+          { q: 'Q16: Make pin 2 an input with the pull-up on, and read it. Which register does each step use?', a: 'Clear bit 2 of DDRD (input), set bit 2 of PORTD (pull-up on), then test bit 2 of PIND (read wire).', tip: 'DDRD = 0 → PORTD = 1 → اقرأ PIND.' },
+          { q: 'Q17: Pull-up on, button to GND. What does PIN read when the button is pressed? Released?', a: 'Pressed: 0 (pulled to GND). Released: 1 (pulled up to 5 V). Active-low / inverted logic.', tip: 'مضغوط = 0 | سايب = 1.' },
+          { q: 'Q18: digitalWrite() against PORTB |= (1<<PB5): how much slower, and what does it give you in exchange?', a: 'About 25× slower (~50–60 cycles vs 2). In exchange: portable, turns off a running PWM, and is interrupt-safe (atomic).', tip: 'أبطأ ~25× مقابل سهولة النقل وإطفاء الـ PWM والأمان مع المقاطعات.' }
+        ]
+      },
+      {
+        num: 54, section: 7, tag: 'مراجعة 4/4', tagStyle: 'emerald',
+        enTitle: 'Review 4 of 4: Time, memory and interruption (Q19–Q25)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 19 لـ 25 على مطب الـ 511 والـ malloc والـ FSM.</p>`,
+        whyHere: `كده معاك الـ 25 سؤال مراجعة بتوع المحاضرة التانية بالكامل.`,
+        qa: [
+          { q: 'Q19: count is a uint16_t that an ISR increments. main read 511 while it went from 255 to 256. Why?', a: 'The 16-bit copy is two byte loads on an 8-bit AVR. main read the old low byte (0xFF), the ISR ran (0x0100), then main read the new high byte (0x01) → 0x01FF = 511.', tip: 'نص قديم (FF) + نص جديد (01) = 0x01FF = 511.' },
+          { q: 'Q20: How do you fix question 19, and does volatile fix it?', a: 'Disable interrupts for the copy: cli(); n = count; sei();. volatile does NOT fix it: it forces reading RAM, it cannot stop an ISR between the two loads.', tip: 'volatile ضرورية لكن غير كافية؛ لازم cli() ... sei().' },
+          { q: 'Q21: volatile uint32_t ms; is written by an ISR. Is if (ms > 1000) in the main loop safe?', a: 'No. A 32-bit read is four byte loads on the AVR. Same fix: disable interrupts while copying it.', tip: 'قراءة 32-bit هي 4 خطوات — نفس الحل.' },
+          { q: 'Q22: An interrupt arrives. What happens before the first line of your ISR runs?', a: 'The current instruction finishes, the PC is pushed, global interrupts are disabled, the vector jumps to the ISR, and its prologue saves registers.', tip: 'إنهاء الأمر الحالي ← حفظ PC ← قفل المقاطعات ← Vector ← حفظ الريجسترات.' },
+          { q: 'Q23: Why is malloc a bad idea on a 2 KB chip, even when it succeeds?', a: 'Heap, stack and ISR frames share 2 KB with no protection, and malloc/free fragments the heap until it returns NULL. Allocate statically instead.', tip: 'Fragmentation + تصادم Stack و Heap بدون حماية — استخدم Static.' },
+          { q: 'Q24: Super-loop or preemptive RTOS: which do you start with, and what does moving up cost you?', a: 'Start with the super-loop. Moving up costs determinism: an RTOS adds a stack per task, a scheduler, and a new class of concurrency bugs.', tip: 'ابدأ بـ Super-loop؛ كل درجة لفوق بتكلف Determinism و RAM.' },
+          { q: 'Q25: Why last += 500 and not last = millis()? And in the state machine, where does a timeout go?', a: 'last = millis() drops the remainder each cycle and drifts over time. A timeout is a transition to the FAULT state, never a blocking while loop.', tip: 'last += 500 تمنع الـ Drift | الـ Timeout يروح لحالة FAULT.' }
+        ]
+      },
+      {
+        num: 55, section: 7, tag: 'قراءات وتحذير', tagStyle: 'cyan',
+        enTitle: 'Reading, and before the lab',
+        translator: `
+          <p>الدكتور بيرشح 3 مراجع قصيرة: كتاب <strong>K&amp;R</strong> (شابتر Pointers و Bitwise)، خرائط الريجسترات في <strong>ATmega328P datasheet</strong>، ومقال <strong>Nigel Jones</strong> عن كود C الفعّال لـ 8-bit.</p>
+          <p class="mt-1.5">وقبل المعمل: جهّز الـ Toolchain يشتغل من الـ Command Line عشان تعرف تقرأ ملف الـ <span class="ltr">.map</span> اللي الـ IDE بيخبيه.</p>
+        `,
+        whyHere: `نصيحة عملية للمعمل: «لو عرفت تجاوب الـ 25 سؤال من غير السلايدات، يبقى المحاضرة نجحت».`
+      },
+      {
+        num: 56, section: 7, tag: 'المحاضرة الجاية', tagStyle: 'cyan',
+        enTitle: 'Next: Lecture 3 — Sensing the World',
+        translator: `
+          <p>تمهيد لـ <strong>Lecture 3 (Sensing the World)</strong>: الكهرباء، الـ GPIO، والـ ADC — الفولت، التيار، الـ Pull-ups، الضوضاء، وليه الحساس بيقيس درجة حرارة نفسه!</p>
+        `,
+        whyHere: `عاش! كده خلّصت الـ 56 سلايد بتوع المحاضرة التانية بالكامل، وجاهز تدخل على L3.`
+      }
+    ];
+
+    // ==================== STATE & DOM ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topSlideBadge = document.getElementById('topSlideBadge');
+    const topSectionLabel = document.getElementById('topSectionLabel');
+    const progressBar = document.getElementById('progressBar');
+    const bottomSlideTitle = document.getElementById('bottomSlideTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    function getTagClasses(style) {
+      switch (style) {
+        case 'rose':
+          return 'bg-accentRose/15 text-accentRose border-accentRose/30';
+        case 'emerald':
+          return 'bg-accentEmerald/15 text-accentEmerald border-accentEmerald/30';
+        case 'amber':
+          return 'bg-accentAmber/15 text-accentAmber border-accentAmber/30';
+        default:
+          return 'bg-accentCyan/15 text-accentCyan border-accentCyan/30';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.add('hidden'), 2600);
+    }
+
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(x => x.id === s.section);
+
+      // Update header & footer
+      topSlideBadge.textContent = `${s.num} / 56`;
+      topSectionLabel.textContent = sec ? sec.name : '';
+      bottomSlideTitle.textContent = s.enTitle;
+      progressBar.style.width = `${((index + 1) / SLIDES.length) * 100}%`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === SLIDES.length - 1;
+
+      // Optional Section 3: Numbers & Traps
+      let trapsHTML = '';
+      if (s.traps && s.traps.length > 0) {
+        const isDanger = s.tagStyle === 'rose';
+        const boxCls = isDanger
+          ? 'border-accentRose/35 bg-accentRose/[0.07]'
+          : 'border-accentAmber/35 bg-accentAmber/[0.07]';
+        const titleCls = isDanger ? 'text-accentRose' : 'text-accentAmber';
+        const dotCls = isDanger ? 'bg-accentRose' : 'bg-accentAmber';
+        trapsHTML = `
+          <section class="rounded-2xl border ${boxCls} p-3.5 sm:p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2 h-2 rounded-full ${dotCls}"></span>
+              <h3 class="text-xs sm:text-sm font-bold ${titleCls}">أرقام ومطبّات عينك عليها</h3>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-textMain/95 leading-relaxed">
+              ${s.traps.map(t => `<li class="flex items-start gap-2"><span class="${titleCls} font-bold">•</span><span style="font-family: 'IBM Plex Sans Arabic', 'JetBrains Mono', sans-serif;">${t}</span></li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      // Interactive Q&A Accordion for Review Slides (51–54)
+      let qaHTML = '';
+      if (s.qa && s.qa.length > 0) {
+        qaHTML = `
+          <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-borderCol/80">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-accentEmerald"></span>
+                <h3 class="text-xs sm:text-sm font-bold text-accentEmerald">اختبر نفسك (اضغط على السؤال للإجابة)</h3>
+              </div>
+              <button
+                id="toggleAllQaBtn"
+                type="button"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-canvas hover:bg-surfaceHover border border-borderCol text-accentCyan transition-colors"
+              >
+                إظهار الكل
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${s.qa.map(item => `
+                <div class="qa-card rounded-xl bg-canvas border border-borderCol overflow-hidden">
+                  <button
+                    type="button"
+                    class="qa-toggle w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface/60 transition-colors"
+                    dir="ltr"
+                  >
+                    <span class="ltr-plain text-xs sm:text-[13px] font-semibold text-textMain leading-relaxed">${item.q}</span>
+                    <svg class="qa-chevron w-4 h-4 text-accentCyan flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="qa-answer hidden px-3.5 pb-3 pt-2 border-t border-borderCol/60 bg-accentEmerald/[0.05] space-y-1.5">
+                    <p class="ltr-plain text-xs sm:text-[13px] text-accentEmerald leading-relaxed text-left" dir="ltr">${item.a}</p>
+                    ${item.tip ? `<p class="text-[11px] sm:text-xs text-accentAmber/90 pt-1 border-t border-borderCol/40">💡 ${item.tip}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const card1Title = s.isDivider
+        ? 'بوابة قسم جديد — خريطة المرشد'
+        : 'المترجم (إيه اللي بيحصل فعلياً؟)';
+      const card1Color = s.isDivider ? 'text-accentAmber' : 'text-accentCyan';
+      const card1Dot = s.isDivider ? 'bg-accentAmber' : 'bg-accentCyan';
+
+      // Smooth re-trigger animation
+      slideContainer.classList.remove('animate-slide');
+      void slideContainer.offsetWidth;
+      slideContainer.classList.add('animate-slide');
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header -->
+        <div class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getTagClasses(s.tagStyle)}">
+                ${s.tag}
+              </span>
+              <span class="text-[11px] text-textMuted bg-canvas px-2 py-0.5 rounded-md border border-borderCol">
+                ${sec ? sec.name : ''}
+              </span>
+            </div>
+            <span class="text-xs font-bold text-accentCyan bg-accentCyan/10 px-2.5 py-0.5 rounded-md border border-accentCyan/20">
+              سلايد <span class="ltr-plain">${s.num} / 56</span>
+            </span>
+          </div>
+          <h1 class="ltr-plain text-base sm:text-lg font-semibold text-white leading-snug text-left" dir="ltr">
+            ${s.enTitle}
+          </h1>
+        </div>
+
+        <!-- Section 1: Translator -->
+        <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b border-borderCol/80">
+            <span class="w-2 h-2 rounded-full ${card1Dot}"></span>
+            <h2 class="text-xs sm:text-sm font-bold ${card1Color}">${card1Title}</h2>
+          </div>
+          <div class="text-sm sm:text-[15px] text-textMain/95 leading-[1.85]">
+            ${s.translator}
+          </div>
+        </section>
+
+        ${qaHTML}
+
+        <!-- Section 2: Why Dr. Ahmed Said put this slide here -->
+        <section class="rounded-2xl bg-surface border border-accentAmber/25 p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-accentAmber"></span>
+            <h2 class="text-xs sm:text-sm font-bold text-accentAmber">ليه الدكتور حط السلايد دي هنا؟</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-textMain/90 leading-[1.8]">
+            ${s.whyHere}
+          </p>
+        </section>
+
+        ${trapsHTML}
+      `;
+
+      // Bind Q&A accordion listeners if present
+      if (s.qa && s.qa.length > 0) {
+        const qaButtons = slideContainer.querySelectorAll('.qa-toggle');
+        const toggleAllBtn = document.getElementById('toggleAllQaBtn');
+        let allOpen = false;
+
+        qaButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.qa-card');
+            card.querySelector('.qa-answer').classList.toggle('hidden');
+            card.querySelector('.qa-chevron').classList.toggle('rotate-180');
+          });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+          allOpen = !allOpen;
+          slideContainer.querySelectorAll('.qa-answer').forEach(ans => ans.classList.toggle('hidden', !allOpen));
+          slideContainer.querySelectorAll('.qa-chevron').forEach(ch => ch.classList.toggle('rotate-180', allOpen));
+          toggleAllBtn.textContent = allOpen ? 'إخفاء الكل' : 'إظهار الكل';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        localStorage.setItem('ai345_l2_slide', String(s.num));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== TOC DRAWER ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const matches = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const plainTranslator = s.translator.replace(/<[^>]+>/g, ' ').toLowerCase();
+          const qaBlob = s.qa ? s.qa.map(item => item.q + ' ' + item.a + ' ' + (item.tip || '')).join(' ').toLowerCase() : '';
+          return (
+            String(s.num).includes(q) ||
+            s.enTitle.toLowerCase().includes(q) ||
+            s.tag.toLowerCase().includes(q) ||
+            plainTranslator.includes(q) ||
+            qaBlob.includes(q) ||
+            (s.traps && s.traps.join(' ').toLowerCase().includes(q))
+          );
+        });
+
+        if (matches.length === 0) return;
+
+        const group = document.createElement('div');
+        group.className = 'space-y-1.5';
+
+        const heading = document.createElement('div');
+        heading.className = 'text-[11px] font-bold text-accentCyan/90 px-2 pt-1 pb-0.5 sticky top-0 bg-canvas/95 backdrop-blur-xs';
+        heading.textContent = sec.name;
+        group.appendChild(heading);
+
+        matches.forEach(s => {
+          const idx = s.num - 1;
+          const isActive = idx === currentIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-accentCyan/15 border-accentCyan/40 text-white'
+              : 'bg-surface/70 hover:bg-surfaceHover border-borderCol/70 text-textMain/85'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="ltr-plain text-xs font-medium truncate text-left" dir="ltr">${s.enTitle}</div>
+              <div class="text-[10px] text-textMuted mt-0.5">${s.tag}</div>
+            </div>
+            <span class="ltr-plain text-[11px] font-semibold px-2 py-0.5 rounded-md flex-shrink-0 ${
+              isActive ? 'bg-accentCyan text-canvas' : 'bg-canvas text-textMuted border border-borderCol'
+            }">
+              ${s.num}
+            </span>
+          `;
+
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+
+          group.appendChild(btn);
+        });
+
+        tocList.appendChild(group);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p class="text-xs text-textMuted text-center py-8">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.remove('hidden');
+      tocDrawer.classList.remove('translate-x-full');
+      tocSearch.focus();
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.add('hidden');
+      tocDrawer.classList.add('translate-x-full');
+    }
+
+    // ==================== EVENTS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      if (val >= 1 && val <= SLIDES.length) {
+        renderSlide(val - 1);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else {
+        showToast('اكتب رقم سلايد صحيح من 1 لـ 56.');
+      }
+    });
+
+    // Keyboard shortcuts (RTL natural: ArrowLeft = Next, ArrowRight = Prev, '/' = Search)
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === jumpInput || document.activeElement === tocSearch) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const savedSlide = parseInt(localStorage.getItem('ai345_l2_slide'), 10);
+        if (!isNaN(savedSlide) && savedSlide >= 1 && savedSlide <= SLIDES.length) {
+          startIdx = savedSlide - 1;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>

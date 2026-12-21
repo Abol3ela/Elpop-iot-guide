@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L08 CoAP &amp; AMQP — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #0B0F17;
+      --bg-darker: #0E141F;
+      --bg-card: #131A26;
+      --bg-card-hover: #192233;
+      --border: #1F2A3D;
+      --border-soft: #1F2A3D;
+      --text-main: #E6EDF7;
+      --text-muted: #94A3B8;
+      --cyan: #38BDF8;
+      --cyan-bright: #38BDF8;
+      --amber: #FBBF24;
+      --amber-deep: #FBBF24;
+      --emerald: #34D399;
+      --rose: #FB7185;
+      --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Inline LTR technical chips (exact L1 style) */
+    .ltr, code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #152433;
+      color: #bae6fd;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: inline-block;
+      line-height: 1.38;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+    }
+
+    /* ==================== TOP STICKY BAR (Exact L1 Layout) ==================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 20, 28, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .top-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0.55rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .btn-hamburger {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: #151e29;
+      border: 1px solid #243242;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-hamburger:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--text-main);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      background: #151e29;
+      border: 1px solid #243242;
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+
+    .header-titles {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lec-title-mono {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .lec-sub-ar {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .counter-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(34, 211, 238, 0.08);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .jump-form {
+      display: flex;
+      align-items: center;
+      background: #121a24;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .jump-form:focus-within {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .jump-input {
+      width: 4.1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      font-size: 0.76rem;
+      padding: 0.32rem 0.35rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .jump-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .jump-submit {
+      background: #1a2433;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-ar);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.32rem 0.6rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .jump-submit:hover {
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+    }
+
+    /* 3px Teal/Cyan progress bar growing RTL from right to left */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: #16202c;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 1.88%;
+      background: linear-gradient(to left, #14b8a6, #22d3ee);
+      transition: width 0.25s ease-out;
+    }
+
+    /* ==================== INLINE TOAST ==================== */
+    .toast {
+      position: fixed;
+      top: 4.3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+      padding: 0.48rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+
+    .toast.show { display: block; }
+
+    /* ==================== MAIN VIEWPORT ==================== */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 1rem 0.9rem 5.75rem 0.9rem;
+    }
+
+    .slide-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .card-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .meta-badges-left {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.78rem;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: var(--cyan);
+    }
+
+    .pill-amber { background: rgba(245, 158, 11, 0.09); border-color: rgba(245, 158, 11, 0.35); color: var(--amber); }
+    .pill-emerald { background: rgba(52, 211, 153, 0.09); border-color: rgba(52, 211, 153, 0.32); color: var(--emerald); }
+    .pill-rose { background: rgba(251, 113, 133, 0.09); border-color: rgba(251, 113, 133, 0.35); color: var(--rose); }
+
+    .slide-num-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 0.2rem 0.65rem;
+      border-radius: 7px;
+    }
+
+    .pdf-page-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-darker);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.62rem;
+      border-radius: 7px;
+    }
+
+    .en-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.45;
+      text-align: left;
+      direction: ltr;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .sec-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .dot-cyan { background: var(--cyan-bright); box-shadow: 0 0 8px rgba(34, 211, 238, 0.55); }
+    .dot-amber { background: var(--amber); box-shadow: 0 0 8px rgba(251, 191, 36, 0.45); }
+    .dot-emerald { background: var(--emerald); }
+    .dot-rose { background: var(--rose); }
+
+    .sec-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .t-cyan { color: var(--cyan-bright); }
+    .t-amber { color: var(--amber); }
+    .t-emerald { color: var(--emerald); }
+    .t-rose { color: var(--rose); }
+
+    .prose {
+      font-size: 0.97rem;
+      line-height: 1.88;
+      color: var(--text-main);
+    }
+
+    .prose strong { color: #ffffff; }
+    .prose p { margin: 0 0 0.65rem 0; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose ul, .prose ol { margin: 0.45rem 0 0.65rem 0; padding-right: 1.35rem; }
+    .prose li { margin-bottom: 0.42rem; }
+    .prose li:last-child { margin-bottom: 0; }
+
+    /* Code / Math / Diagram LTR Blocks */
+    .code-box {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      background: var(--bg-darker);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+      max-width: 100%;
+    }
+
+    .math-box {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      background: rgba(52, 211, 153, 0.06);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+      max-width: 100%;
+    }
+
+    /* Responsive Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    .mini-table.ltr-table th, .mini-table.ltr-table td {
+      text-align: left;
+      direction: ltr;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .mini-table th {
+      background: var(--bg-darker);
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .mini-table tr:last-child td { border-bottom: none; }
+
+    /* Myth Contrast Boxes */
+    .myth-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .myth-card {
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    .myth-bad {
+      background: rgba(251, 113, 133, 0.07);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+
+    .myth-good {
+      background: rgba(52, 211, 153, 0.07);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    /* Exact L1 Warm Amber "Why" Card */
+    .card-why {
+      background: linear-gradient(0deg, rgba(245, 158, 11, 0.045), rgba(245, 158, 11, 0.045)), #121a24;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 14px;
+    }
+
+    .card-why .prose {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .card-traps {
+      background: rgba(251, 113, 133, 0.06);
+      border-color: rgba(251, 113, 133, 0.3);
+    }
+
+    .trap-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    .trap-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+
+    /* Interactive Review Q&A Accordion */
+    .qa-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .qa-item {
+      background: var(--bg-darker);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .qa-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 0.72rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      cursor: pointer;
+      text-align: left;
+      direction: ltr;
+      transition: background 0.15s;
+    }
+
+    .qa-btn:hover { background: rgba(24, 35, 48, 0.75); }
+
+    .qa-q {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .qa-arrow {
+      color: var(--cyan);
+      font-size: 0.74rem;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .qa-item.open .qa-arrow { transform: rotate(180deg); }
+
+    .qa-body {
+      display: none;
+      padding: 0.7rem 0.9rem 0.85rem 0.9rem;
+      border-top: 1px solid var(--border);
+      background: rgba(52, 211, 153, 0.05);
+    }
+
+    .qa-item.open .qa-body { display: block; }
+
+    .qa-en {
+      margin: 0;
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--emerald);
+      line-height: 1.65;
+    }
+
+    .qa-ar {
+      margin: 0.45rem 0 0 0;
+      padding-top: 0.42rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.82rem;
+      color: var(--amber);
+      line-height: 1.65;
+    }
+
+    .btn-toggle-all {
+      background: var(--bg-darker);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-family: var(--font-ar);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-toggle-all:hover { background: var(--bg-card-hover); }
+
+    /* ==================== STICKY BOTTOM NAV (Exact L1 Style) ==================== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(13, 20, 28, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .bottom-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.52rem 1rem;
+      border-radius: 10px;
+      font-family: var(--font-ar);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav-prev {
+      background: #151e29;
+      border: 1px solid #263344;
+      color: #e2e8f0;
+    }
+
+    .nav-prev:hover:not(:disabled) { background: var(--bg-card-hover); }
+
+    .nav-next {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      color: var(--cyan);
+    }
+
+    .nav-next:hover:not(:disabled) { background: rgba(34, 211, 238, 0.2); }
+
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .bottom-mid {
+      min-width: 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bottom-title {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .bottom-hint {
+      font-size: 0.68rem;
+      color: rgba(148, 163, 184, 0.65);
+      margin-top: 0.12rem;
+    }
+
+    /* ==================== INDEX & SEARCH DRAWER ==================== */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+    }
+
+    .drawer-overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 50;
+      height: 100%;
+      width: 88vw;
+      max-width: 360px;
+      background: var(--bg-canvas);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.65);
+      transform: translateX(100%);
+      transition: transform 0.2s ease-out;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-search-box {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-search {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.8rem;
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .drawer-search:focus { border-color: var(--cyan); }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.65rem 0.75rem 1.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .toc-sec {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--cyan);
+      padding: 0.25rem 0.35rem;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 17, 23, 0.96);
+    }
+
+    .toc-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .toc-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.68rem;
+      border-radius: 9px;
+      background: rgba(18, 26, 36, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .toc-btn:hover { background: var(--bg-card-hover); }
+
+    .toc-btn.active {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #ffffff;
+    }
+
+    .toc-btn-left { min-width: 0; flex: 1; }
+
+    .toc-en {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .toc-tag {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 6px;
+      background: var(--bg-darker);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .toc-btn.active .toc-num {
+      background: var(--cyan);
+      color: var(--bg-canvas);
+      border-color: var(--cyan);
+    }
+
+    @media (max-width: 520px) {
+      .bottom-hint, .pdf-page-tag { display: none; }
+      .lec-sub-ar { max-width: 140px; }
+      .bottom-title { max-width: 125px; }
+      .card { padding: 0.9rem 1rem; }
+      .en-title { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY COMPACT TOP BAR (Exact L1 Layout) ==================== -->
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="top-group">
+        <a href="index.html" class="btn-hamburger" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" style="text-decoration:none;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button id="openDrawerBtn" type="button" class="btn-hamburger" aria-label="فتح فهرس السلايدات" title="فهرس السلايدات (اختصار /)">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+        <div class="header-titles">
+          <div class="lec-title-mono">AI345 • L8 CoAP &amp; AMQP</div>
+          <div id="topSectionSub" class="lec-sub-ar">القسم 1: المقدمة ومراجعة MQTT QoS</div>
+        </div>
+      </div>
+
+      <div class="top-group">
+        <span id="topCounter" class="counter-pill">1 / 53</span>
+        <form id="jumpForm" class="jump-form">
+          <input id="jumpInput" type="number" min="1" max="53" placeholder="سلايد #" aria-label="انتقال سريع لرقم السلايد" class="jump-input" />
+          <button type="submit" class="jump-submit">روح</button>
+        </form>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- Inline Toast (Replaces alert) -->
+  <div id="toastMsg" class="toast"></div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="main-wrap">
+    <article id="slideContainer" class="slide-stack"></article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAV BAR (Exact L1 Style) ==================== -->
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <button id="prevBtn" type="button" class="nav-btn nav-prev">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+        <span>السابق</span>
+      </button>
+      <div class="bottom-mid">
+        <span id="bottomTitle" class="bottom-title">CoAP and AMQP</span>
+        <span class="bottom-hint">← التالي &nbsp;|&nbsp; السابق →</span>
+      </div>
+      <button id="nextBtn" type="button" class="nav-btn nav-next">
+        <span>التالي</span>
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== INDEX & INSTANT SEARCH DRAWER ==================== -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="tocDrawer" class="drawer" aria-label="فهرس المحاضرة الثامنة">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:0.9rem;font-weight:800;">فهرس المحاضرة الثامنة (L08)</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">53 سلايد · مطابقة 1-لـ-1 مع الـ PDF</div>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="btn-ghost" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="drawer-search-box">
+      <input id="tocSearch" type="text" class="drawer-search" placeholder="ابحث (CoAP, AMQP, OSCORE, DTLS, 0x62, CON, DLX, prefetch, 93, Kafka...)" />
+    </div>
+    <div id="tocList" class="drawer-list"></div>
+  </aside>
+
+  <!-- ==================== COMPLETE 53-SLIDE DATA & APP LOGIC ==================== -->
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'المقدمة ومراجعة MQTT QoS' },
+      { id: 2, name: 'بروتوكول CoAP الأساسي' },
+      { id: 3, name: 'إضافات CoAP والأمان (DTLS/OSCORE)' },
+      { id: 4, name: 'بروتوكول AMQP للشركات' },
+      { id: 5, name: 'المقارنة الشاملة واختيار البروتوكول' },
+      { id: 6, name: 'أسئلة المراجعة (Q1–Q27)' },
+      { id: 7, name: 'المسائل المحلولة (Exercises 1–4) والخاتمة' }
+    ];
+
+    const SLIDES = [
+      // ==================== 1. المقدمة ومراجعة MQTT QoS (1-6) ====================
+      {
+        num: 1, section: 1, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'CoAP and AMQP — The tiny and the industrial',
+        explain: `
+          <p>أهلاً بيك في آخر محاضرة في السبع ملفات بتوعنا: <strong><span class="ltr">L08 · CoAP and AMQP</span></strong> (بروتوكول خفيف للأجهزة المحدودة، وبروتوكول تقيل لأنظمة الشركات).</p>
+          <p>الأسبوع اللي فات أخدنا MQTT كحل ممتاز في النص؛ النهارده بناخد الطرفين اللي على يمينه وشماله: <strong><span class="ltr">CoAP</span></strong> للأجهزة الصغيرة أوي (اللي فيها <span class="ltr">10 KB RAM</span> وما تقدرش تشيل TCP)، و <strong><span class="ltr">AMQP</span></strong> لسيرفرات الشركات والبنوك والـ ERP اللي عايزة ضمانات صارمة على الهارد ديسك.</p>
+        `,
+        why: `بتقفل مثلث بروتوكولات الـ IoT (مع HTTP و MQTT) عشان تقدر تختار البروتوكول الصح لكل طبقة في النظام بالدليل.`
+      },
+      {
+        num: 2, section: 1, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'Too heavy for the device, too light for the enterprise',
+        explain: `
+          <p>السؤال المحوري للمحاضرة: <strong>«تستخدم إيه لما MQTT يبقى تقيل زيادة على الجهاز، أو خفيف زيادة على أنظمة الشركات؟»</strong></p>
+          <p>مفيش بروتوكول واحد ينفع لكل حاجة في الدنيا؛ الحساس اللي على بطارية غير سيرفر الحسابات في المستشفى.</p>
+        `,
+        why: `بيحددلك من أول دقيقة ليه MQTT مش هو الإجابة الوحيدة في الكورس.`
+      },
+      {
+        num: 3, section: 1, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'Where we are',
+        explain: `
+          <p>إحنا في آخر محاضرة في بلوك <strong><span class="ltr">Connect (L6, L7, L8)</span></strong>. بعد ما نخلص النهاردة هيبقى معاك <strong>جدول المقارنة بين البروتوكولات الأربعة</strong> (<span class="ltr">HTTP, MQTT, CoAP, AMQP</span>) اللي هتبرر بيه اختيارك في مشروع الكورس وفي سؤال Q3 في الامتحان.</p>
+        `,
+        why: `ربط خريطة الكورس وتمهيد لبوابة العيادة (Gateway) في L9.`
+      },
+      {
+        num: 4, section: 1, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: "Recap: MQTT's delivery guarantees",
+        explain: `<p>وقفة مراجعة سريعة على مستويات <span class="ltr">QoS</span> في MQTT قبل ما نقارنها بـ CoAP و AMQP.</p>`,
+        why: `عشان تفتكر إن MQTT بيشتغل Hop-by-Hop وتقدر تفهم الفرق بينه وبين ضمانات AMQP.`
+      },
+      {
+        num: 5, section: 1, cat: 'مقارنة', tone: 'amber',
+        enTitle: 'The three QoS levels, as packets',
+        explain: `
+          <p>تذكير سريع بالـ 3 مستويات: <span class="ltr">QoS 0</span> باكت واحد (ابعت وانسى)، <span class="ltr">QoS 1</span> باكتين (<span class="ltr">PUBLISH + PUBACK</span>، ممكن يتكرر فلازم المستهلك يبقى Idempotent)، و <span class="ltr">QoS 2</span> أربعة باكتات (<span class="ltr">PUBLISH/PUBREC/PUBREL/PUBCOMP</span> ورحلتين و State على الطرفين).</p>
+          <p><strong>التحذير الأهم:</strong> الـ QoS شغال <strong><span class="ltr">Hop-by-Hop</span></strong> مش End-to-End؛ الـ Broker بينزّل المستوى للحد الأدنى <span class="ltr">min(pub, sub)</span>.</p>
+        `,
+        why: `مراجعة سريعة بتمهّد لـ Exercise 4 (حساب تكلفة QoS 2 عند 50 رسالة/ثانية).`
+      },
+      {
+        num: 6, section: 1, cat: 'مقارنة', tone: 'emerald',
+        enTitle: 'Which QoS for which message?',
+        explain: `
+          <p>تطبيق عملي لاختيار الـ QoS حسب العاقبة. <strong>التريكة الهندسية الذهبية:</strong> قبل ما تدفع تمن QoS 2 في أمر زي «زود 50 kWh رصيد»، حوّله لأمر Idempotent زي <strong>«خلّي الرصيد = 150 kWh»</strong> وساعتها QoS 1 يكفي ويوفي!</p>
+        `,
+        why: `بتدربك على تحويل الأوامر غير الـ Idempotent لأوامر Idempotent عشان توفر باكتات وبطارية.`,
+        table: {
+          title: 'أمثلة عملية لكل مستوى QoS',
+          headers: ['QoS 0 (ضياعها عادي)', 'QoS 1 (مهمة + Idempotent)', 'QoS 2 (التكرار مصيبة)'],
+          rows: [
+            ['حرارة الغرفة كل 10 ثواني', 'إنذار حريق (اتنين أحسن من صفر)', '«اصرف قرص دواء» (جرعة زائدة!)'],
+            ['موقع GPS أتوبيس', '«شغّل المروحة ON» (مرتين = ON)', '«أضف 50 kWh رصيد» (كهرباء ببلاش)'],
+            ['اهتزاز ماكينة 100 Hz', 'سجل ثلاجة اللقاحات مع ID', '«اخصم 10 جنيه في الكارتة» (خصم مرتين)']
+          ]
+        }
+      },
+
+      // ==================== 2. بروتوكول CoAP الأساسي (7-17) ====================
+      {
+        num: 7, section: 2, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'CoAP, REST that fits in a radio frame',
+        explain: `<p><strong>بوابة CoAP:</strong> إزاي ناخد نفس فكرة REST بتاعة الويب ونضغطها فوق UDP عشان تدخل في فريم راديو واحد!</p>`,
+        whyHere: `مدخل لأول بروتوكول في المحاضرة.`
+      },
+      {
+        num: 8, section: 2, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'VOCABULARY: CoAP (RFC 7252)',
+        explain: `
+          <p><strong><span class="ltr">Constrained Application Protocol</span>:</strong> نفس أوامر REST (<span class="ltr">GET, POST, PUT, DELETE</span>) بس فوق <strong><span class="ltr">UDP</span></strong> وبـ <strong>هيدر Binary ثابت حجمه <span class="ltr">4 bytes</span> فقط</strong>! اتبنى لأجهزة Class-1 (<span class="ltr">~10 KB RAM, 100 KB Flash</span>) اللي ما تقدرش تشيل TCP.</p>
+          <p><strong>التشبيه:</strong> HTTP مضغوط فوق UDP. <strong>فين بيتكسر؟</strong> لأن UDP مفيهوش اعتمادية، CoAP شايل طبقة اعتمادية خفيفة بتاعته هو.</p>
+        `,
+        why: `تأسيس التعريف الرسمي لـ CoAP وحجم الأجهزة اللي اتصمم لها.`
+      },
+      {
+        num: 9, section: 2, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'How CoAP works, in one picture',
+        explain: `
+          <p>CoAP بيتكون من طبقتين رفيعين فوق UDP (بورت <strong><span class="ltr">5683</span></strong>، أو <strong><span class="ltr">5684</span></strong> مع DTLS): طبقة للـ <span class="ltr">Request/Response</span> (<span class="ltr">GET/PUT/2.05/4.04</span>) وطبقة للـ <span class="ltr">Messages</span> (<span class="ltr">CON/NON/ACK/RST</span>).</p>
+          <p><strong>المفاجأة اللي بتلخبط الناس:</strong> مين الـ Server هنا؟ <strong>جهاز الحساس الصغير هو عادةً الـ <span class="ltr">CoAP Server</span></strong> (لأنه بيستضيف الموارد زي <span class="ltr">/s/temp</span>)، والـ <strong>Gateway هو الـ Client</strong> اللي بيطلب منه! ومفيش Broker ولا اتصال مفتوح.</p>
+        `,
+        why: `قلب الأدوار ده سؤال مباشر في Review Q2!`,
+        code: `Stack: App (/s/temp) -> CoAP Req/Res -> CoAP Msg (CON/NON/ACK/RST)
+       -> UDP (5683 / 5684 DTLS) -> IPv6/6LoWPAN -> 802.15.4 (127 B)
+
+URI  : coap://[fd00::1]:5683/s/temp
+Role : Gateway (Client) --request--> Sensor Node (Server)`
+      },
+      {
+        num: 10, section: 2, cat: 'مقارنة', tone: 'emerald',
+        enTitle: 'The same request, two ways',
+        explain: `
+          <p>نفس الطلب بالضبط: في <strong>HTTP/1.1</strong> الهيدر النصي (ASCII) بياكل <strong><span class="ltr">210 B</span></strong>، بينما في <strong>CoAP</strong> الهيدر الـ Binary بياكل <strong><span class="ltr">12 B</span> فقط</strong> (4 هيدر + 2 Token + 6 Uri-Path) — يعني أقل <strong>~18 ضعف!</strong></p>
+          <p>الرقم اللي يفرق: رسالة CoAP كلها (<span class="ltr">12 + 12 = 24 B</span>) بتدخل في <strong>فريم 802.15.4 واحد</strong> ومرتاح، بينما HTTP بتتكسر لـ 3 أجزاء على الأقل (Fragmentation = ضياع وطاقة!).</p>
+        `,
+        why: `مقدمة مباشرة لـ Review Q1 و Exercise 1 (سلايد 49).`,
+        traps: ['HTTP header = 210 B ASCII vs CoAP = 12 B binary (~18× smaller) -> fits in ONE 127 B frame!']
+      },
+      {
+        num: 11, section: 2, cat: 'مفهوم', tone: 'amber',
+        enTitle: 'The CoAP message, field by field',
+        explain: `
+          <p>تشريح رسالة CoAP بايت ببايت: هيدر ثابت 4 بايت (<span class="ltr">Ver: 2b=1</span>، <span class="ltr">T: 2b</span> نوع الرسالة، <span class="ltr">TKL: 4b</span> طول الـ Token من 0 لـ 8، <span class="ltr">Code: 8b</span>، <span class="ltr">Message ID: 16b</span>) + الـ Token + الـ Options (مترتبين بالـ delta|length) + علامة <strong><span class="ltr">0xFF</span></strong> + الـ Payload (مفيش خانة طول للـ Payload لأن UDP عارف حجم الـ Datagram).</p>
+        `,
+        why: `سؤال Review Q2 بيطلب منك تفك <span class="ltr">0x62 0x45</span> بإيدك في الامتحان!`,
+        code: `Decode 12-byte ACK for GET /s/temp:
+62        -> 01 10 0010 -> Ver=1, T=ACK (2), TKL=2 bytes
+45        -> 010 00101  -> Class 2, Detail 05 = 2.05 Content
+7D 34     -> Message ID (16-bit)
+A1 5C     -> Token (2 bytes)
+C0        -> Option: Content-Format = 0 (text/plain)
+FF        -> Payload marker
+32 33 2E 34 -> "23.4"`,
+        traps: ['0x62 = Ver 1, T=ACK(2), TKL=2 | 0x45 = 2.05 Content | 0xFF = Payload marker (no length field).']
+      },
+      {
+        num: 12, section: 2, cat: 'مفهوم', tone: 'amber',
+        enTitle: 'Four message types, and two identifiers',
+        explain: `
+          <p><strong>4 أنواع رسائل:</strong> <span class="ltr">CON</span> (يتعاد إرساله لحد ما ييجي ACK)، <span class="ltr">NON</span> (ابعت مرة واحدة بدون State)، <span class="ltr">ACK</span> (رد تأكيد وممكن يشيل الإجابة جواه)، و <span class="ltr">RST</span> («معرفش الرسالة دي»).</p>
+          <p><strong>طريقتين للرد:</strong> (1) <strong><span class="ltr">Piggybacked</span></strong>: الرد راكب جوه الـ ACK نفسه (لفة واحدة، باكتين). (2) <strong><span class="ltr">Separate</span></strong>: لو الحساس بطيء (زي DS18B20 بياخد <span class="ltr">750 ms</span>)، السيرفر يبعت <strong>ACK فاضي فوراً</strong> بنفس الـ MID عشان العميل يبطل يعيد الإرسال، وبعد 750 ms يبعت الإجابة في CON جديد بـ <strong>MID جديد لكن نفس الـ Token</strong>!</p>
+        `,
+        why: `ده بالضبط الفرق بين الـ MID والـ Token اللي بيجي في Review Q3 و Q4!`,
+        traps: ['Message ID = طبقة النقل (يربط ACK بـ CON ويرمي المكرر) | Token = طبقة التطبيق (يربط الرد بالطلب حتى في Separate response).']
+      },
+      {
+        num: 13, section: 2, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'CON: reliability that UDP does not have',
+        explain: `
+          <p>رسالة <span class="ltr">CON</span> بتتعاد بـ <strong>Exponential Backoff</strong>: أول انتظار <span class="ltr">ACK_TIMEOUT = 2 s</span> مضروب في معامل عشوائي <span class="ltr">1–1.5</span> (<strong>Jitter</strong> عشان الأجهزة ما تهجمش سوا!)، وبعدين يتضاعف (<span class="ltr">2, 4, 8, 16 s</span>) لحد <span class="ltr">MAX_RETRANSMIT = 4</span> محاولات (آخر محاولة عند <span class="ltr">~45 s</span>، والاستسلام التام بحد أقصى <span class="ltr">93 s</span>).</p>
+          <p>أما <span class="ltr">NON</span> فبتستخدمها لقراءة حرارة جاية غيرها بعد دقيقة — الاختيار هنا <strong>لكل رسالة لوحدها</strong> مش للاتصال كله.</p>
+        `,
+        why: `أرقام أساسية لـ Review Q5, Q6 ومسألة Exercise 2 (سلايد 50).`,
+        traps: ['ACK_TIMEOUT=2s | Random factor=1–1.5 (Jitter) | MAX_RETRANSMIT=4 | Last retry ~45s | Give up <= 93s.']
+      },
+      {
+        num: 14, section: 2, cat: 'مفهوم', tone: 'cyan',
+        enTitle: "Codes and options: HTTP's vocabulary, in bytes",
+        explain: `<p>خانة الـ Code (8 bits) متقسمة <span class="ltr">3-bit class . 5-bit detail</span> (<span class="ltr">c.dd</span>) عشان تدي نفس معاني HTTP بس في بايت واحد:</p>`,
+        why: `مرجع سريع لفك تشفير أي باكت CoAP في الامتحان.`,
+        table: {
+          title: 'أكواد و Options بروتوكول CoAP',
+          ltr: true,
+          headers: ['Requests (0.xx)', 'Responses', 'Key Options'],
+          rows: [
+            ['0.01 GET', '2.01 Created (≈201)', '6  Observe (reg/seq)'],
+            ['0.02 POST', '2.04 Changed (≈204)', '11 Uri-Path'],
+            ['0.03 PUT', '2.05 Content (≈200)', '12 Content-Format (0 txt, 50 JSON, 60 CBOR)'],
+            ['0.04 DELETE', '4.00/4.04/4.05 · 5.00/5.03', '14 Max-Age · 15 Uri-Query · 23 Block2']
+          ]
+        }
+      },
+      {
+        num: 15, section: 2, cat: 'اعتقاد شائع', tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "UDP means unreliable, so CoAP is unreliable."',
+        explain: `<p>التفريق بين طبقة النقل (UDP) والاعتمادية اللي CoAP بيبنيها فوقها:</p>`,
+        why: `سؤال Review Q7 مباشرة.`,
+        myth: {
+          bad: '«بما إن CoAP شغال فوق UDP يبقى مش موثوق وبيضيع رسايل!»',
+          good: 'CoAP بيبني طبقة اعتمادية بنفسه فوق UDP: رسائل CON بتتأكد بـ ACK، بتتعاد بـ Exponential Backoff، والـ MID بيرمي المكرر. <strong>بتكسب:</strong> مفيش Handshake ولا State ولا Keep-alive فالجهاز ينام براحته. <strong>بتتخلى عن:</strong> الترتيب والـ TCP congestion control.'
+        }
+      },
+      {
+        num: 16, section: 2, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'Resources, and finding them without documentation',
+        explain: `
+          <p>ميزة عبقريّة في CoAP مش موجودة في MQTT خالص: <strong>الاكتشاف التلقائي (<span class="ltr">Discovery</span>)</strong>! الـ Gateway يبعت <span class="ltr">GET /.well-known/core</span> لجهاز جديد عمره ما شافه، فيرد عليه بكتالوج مقروء للآلة (<span class="ltr">CoRE Link Format</span>) بكل موارده.</p>
+        `,
+        why: `سؤال Review Q8: إيه اللي بيرجع من <span class="ltr">/.well-known/core</span>؟`,
+        table: {
+          title: 'نتيجة GET /.well-known/core',
+          ltr: true,
+          headers: ['Resource', 'rt (type)', 'ct (format)', 'obs / sz', 'Gateway action'],
+          rows: [
+            ['/s/temp', 'temperature', '0 (text)', 'obs', 'Observe'],
+            ['/s/rh', 'humidity', '0 (text)', 'obs', 'Observe'],
+            ['/s/batt', 'voltage', '0 (text)', '-', 'Poll hourly'],
+            ['/cfg/interval', 'config', '0 (text)', '-', 'PUT on change'],
+            ['/fw', 'firmware', '42 (binary)', 'sz=2048', 'Block-wise GET']
+          ]
+        }
+      },
+      {
+        num: 17, section: 2, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'Mental Model: CoAP',
+        explain: `<p style="font-weight:700;color:var(--cyan);">«CoAP هو REST بعد ما شيلنا منه الـ ASCII، فوق UDP، شايل اعتماديته رسالة برسالة، وبتدفع بس تمن اللي بتطلبه.»</p>`,
+        why: `جملة تلخيصية تقفل القسم الأول من CoAP.`
+      },
+
+      // ==================== 3. إضافات CoAP والأمان (18-25) ====================
+      {
+        num: 18, section: 3, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: "CoAP's extensions, and its security",
+        explain: `<p><strong>بوابة إضافات CoAP:</strong> إزاي نحل 3 مشاكل الـ Core CoAP ما بيحلهمش: الـ Push، الملفات الكبيرة، والأمان.</p>`,
+        why: `تمهيد لـ Observe و Block-wise و DTLS/OSCORE.`
+      },
+      {
+        num: 19, section: 3, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'The problem: three things core CoAP cannot do',
+        explain: `
+          <ol>
+            <li><strong>«بلّغني لما الحرارة تتغير»:</strong> Core CoAP بيرد بس لما تسأله ← الحل: <strong><span class="ltr">Observe</span></strong>.</li>
+            <li><strong>«ابعتلي ملف 2 KB»:</strong> فريم الراديو ~80 B بس ← الحل: <strong><span class="ltr">Block-wise transfer</span></strong>.</li>
+            <li><strong>«ممنوع حد يقرأ أو يزوّر الداتا»:</strong> Core CoAP بيبعت على المكشوف زي كارت بوستال ← الحل: <strong><span class="ltr">DTLS</span> أو <span class="ltr">OSCORE</span></strong>.</li>
+          </ol>
+        `,
+        why: `خريطة سريعة للـ 6 سلايدات الجايين.`
+      },
+      {
+        num: 20, section: 3, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'VOCABULARY: Observe (RFC 7641)',
+        explain: `
+          <p>العميل يطلب مرة واحدة «اعمل GET وخلّيني على اطلاع»، والسيرفر يبعتله كل ما القيمة تتغير برقم تسلسلي عشان يرتبهم.</p>
+          <p><strong>التشبيه:</strong> نشرة بريدية (Newsletter). <strong>فين بيتكسر؟</strong> السيرفر (اللي هو الجهاز الصغير!) لازم يحتفظ بقائمة المشتركين في <strong>راماته المحدودة</strong>.</p>
+        `,
+        why: `تثبيت تكلفة Observe الحقيقية (ذاكرة الجهاز).`
+      },
+      {
+        num: 21, section: 3, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'Observe, step by step',
+        explain: `<p>الـ 4 خطوات بتوع Observe: تسجيل ← أول رد برقم Observe ← دفعات تلقائية مع كل تغير بنفس الـ Token ورقم أعلى ← خروج بـ <span class="ltr">RST</span> أو <span class="ltr">Observe: 1</span>.</p>`,
+        why: `بيوضح إزاي Push بيشتغل من غير اتصال مفتوح (Review Q10).`,
+        code: `1) Register : Gateway -> Sensor : GET /s/temp · Observe: 0 · tok 4F
+2) 1st reply: Sensor  -> Gateway: 2.05 · Observe: 12 · tok 4F · "22.0"  [list: 4F]
+3) Pushes   : Sensor  -> Gateway: 2.05 · Observe: 13 · tok 4F · "23.4"
+              Sensor  -> Gateway: 2.05 · Observe: 14 · tok 4F · "24.1"
+4) Leave    : Gateway -> Sensor : RST ("I am not listening any more")  (or Observe: 1)`
+      },
+      {
+        num: 22, section: 3, cat: 'مقارنة', tone: 'amber',
+        enTitle: 'Observe, against polling',
+        explain: `
+          <p>الـ Polling كل 6 ثواني كلف <strong>20 باكت</strong> (7 منهم على الفاضي)، بينما <strong>Observe</strong> كلف <strong>5 باكتات فقط</strong> (تسجيل + ACK + 3 تغييرات حقيقية).</p>
+          <p><strong>المطب المعماري الأهم (Review Q11):</strong> في Observe قائمة المشتركين عايشة <strong>جوه الجهاز</strong>؛ أما في MQTT فعايشة <strong>جوه الـ Broker</strong>. لو الجهاز ورا NAT ومحدش يقدر يوصله، <strong>استخدم MQTT مش Observe!</strong></p>
+        `,
+        why: `المقارنة الحاسمة بين CoAP Observe و MQTT Subscribe.`
+      },
+      {
+        num: 23, section: 3, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'Block-wise transfer: big things through a small hole',
+        explain: `
+          <p>نقل ملف <span class="ltr">2048 B</span> في بلوكات <span class="ltr">64 B</span> = <strong><span class="ltr">32</span> بلوك</strong> (<span class="ltr">more=1</span> لحد بلوك 31 اللي فيه <span class="ltr">more=0</span>). كل بلوك هو طلب ورد مستقل: لو بلوك واحد ضاع، <strong>بتعيد طلب البلوك ده بس</strong> (أحسن بكتير من IP Fragmentation اللي كان بيرمي كل حاجة!).</p>
+          <p>وكمان حجم البلوك ممكن يصغر ديناميكياً (<span class="ltr">64 B → 32 B</span>). <strong>التمن:</strong> لفة كاملة (1 RTT) لكل بلوك (<span class="ltr">32 × 200 ms ≈ 6 s</span> والراديو شغال).</p>
+        `,
+        why: `سؤال Review Q12 مباشرة.`
+      },
+      {
+        num: 24, section: 3, cat: 'مقارنة', tone: 'rose',
+        enTitle: 'Securing a protocol with no connection',
+        explain: `
+          <p>الفرق الجوهري بين <strong>DTLS</strong> و <strong>OSCORE</strong>:</p>
+          <ul>
+            <li><strong><span class="ltr">DTLS</span> (Hop-by-hop):</strong> بيقفل الطريق بس (زي ساعي بريد يفتح الطرد في كل مخزن!) — الـ Gateway بيفك التشفير، يقرأ <span class="ltr">23.4°C</span>، ويرجع يشفره. تمام لو واثق في الـ Gateway.</li>
+            <li><strong><span class="ltr">OSCORE</span> (End-to-End):</strong> بيقفل الرسالة نفسها كظرف مختوم (<span class="ltr">COSE object</span>) — الـ Gateway يقدر يوجّهه ويعمله Cache لكن <strong>ما يقدرش يقرأه!</strong> استخدمه لو مش واثق في الـ Gateway.</li>
+          </ul>
+          <p><strong>أحجام المفاتيح في DTLS:</strong> استخدم <strong><span class="ltr">PSK (16 B)</span></strong> أو <strong><span class="ltr">Raw Public Key (64 B)</span></strong>، واهرب من الـ <strong><span class="ltr">Certificate chain (~2.8 KB)</span></strong> لأنها ضخمة جداً على جهاز صغير!</p>
+        `,
+        why: `سؤال Review Q13 و Q14 — من أهم أسئلة الفاينل!`,
+        traps: ['Untrusted Gateway -> OSCORE | Trusted Gateway -> DTLS (PSK 16 B / RPK 64 B, NOT 2.8 KB cert chain).']
+      },
+      {
+        num: 25, section: 3, cat: 'مقارنة', tone: 'cyan',
+        enTitle: "Compare: CoAP's extensions side by side",
+        explain: `<p>الجدول الملخص لإضافات CoAP الأربعة:</p>`,
+        why: `مراجعة بصرية ممتازة تقفل بيها نص CoAP قبل ما ندخل على AMQP.`,
+        table: {
+          title: 'ملخص إضافات CoAP',
+          headers: ['الإضافة', 'المشكلة', 'الفكرة والتشبيه', 'التكلفة'],
+          rows: [
+            ['<span class="ltr">Observe</span>', 'معرفة التغير', 'سجّل مرة والسيرفر يبعت (نشرة)', 'قائمة مشتركين في RAM الجهاز'],
+            ['<span class="ltr">Block-wise</span>', 'ملف أكبر من فريم', 'طلب لكل بلوك (كتاب صفحة بصفحة)', '1 RTT لكل بلوك'],
+            ['<span class="ltr">DTLS</span>', 'أمان اللينك', 'تشفير القناة قفزة بقفزة (ساعي)', 'Handshake + كل Hop يقرأها'],
+            ['<span class="ltr">OSCORE</span>', 'Gateway غير موثوق', 'تشفير الرسالة نفسها (ظرف مختوم)', 'مفاتيح متفق عليها مسبقاً']
+          ]
+        }
+      },
+
+      // ==================== 4. بروتوكول AMQP للشركات (26-38) ====================
+      {
+        num: 26, section: 4, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'AMQP, the enterprise tier',
+        explain: `<p><strong>بوابة AMQP:</strong> طلعنا دلوقتي من الأجهزة الصغيرة لسيرفرات الشركات والبنوك والـ ERP (زي <span class="ltr">RabbitMQ</span>).</p>`,
+        why: `بداية النص التاني من المحاضرة.`
+      },
+      {
+        num: 27, section: 4, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'What AMQP is, and what it is for',
+        explain: `
+          <p><strong><span class="ltr">Advanced Message Queuing Protocol</span></strong> (اتولد في بنك JPMorgan 2003–06، معيار <span class="ltr">ISO/IEC 19464</span>). زي <strong>مكتب بريد</strong>: المرسل يرمي الرسالة ومش بيستنى المستقبل، والبروكر يحفظها على الهارد ديسك لحد ما تتعالج وتتاكد.</p>
+          <p><strong>4 ضمانات:</strong> مفيش حاجة تضيع (على الديسك)، توجيه بقواعد جوه البروكر، فك ارتباط كامل، وتوزيع شغل بين عمال كتير (<span class="ltr">Shared work</span>). أشهر البروكرز: <strong><span class="ltr">RabbitMQ</span></strong>، Azure Service Bus، ActiveMQ، Solace. <strong>وأبداً مش بيتحط على الحساس!</strong></p>
+        `,
+        why: `بيوضح مكان AMQP الحقيقي (بين السيرفرات في الـ Back-end).`
+      },
+      {
+        num: 28, section: 4, cat: 'مفهوم', tone: 'amber',
+        enTitle: 'Where this sits, and why you still need to know it',
+        explain: `
+          <p>طبقة الأجهزة بتتكلم <strong>CoAP / MQTT</strong> (أبداً مش AMQP)، وطبقة الشركات بتتكلم <strong>AMQP</strong>. أنت اللي بتبني الـ <strong>Bridge</strong> بينهم، والقاعدة القاتلة: <strong>الضمانات ما بتعدّيش الجسر أوتوماتيك إلا لو راجعت كل ناحية لوحدها!</strong></p>
+        `,
+        why: `بيبرر ليه مهندس IoT لازم يفهم AMQP رغم إنه ما بيشغّلهوش على الأردوينو.`
+      },
+      {
+        num: 29, section: 4, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'How AMQP works, in one picture',
+        explain: `
+          <p>اتصال TCP واحد طويل (بورت <strong><span class="ltr">5672</span></strong>، أو <strong><span class="ltr">5671</span></strong> مع TLS) وجواه عدة <strong><span class="ltr">Channels</span></strong> (واحدة لكل Thread). الرسالة تروح للـ <strong><span class="ltr">Exchange</span></strong> ← قواعد الـ <strong><span class="ltr">Bindings</span></strong> توزعها على الـ <strong><span class="ltr">Queues</span></strong> المناسبة ← الـ <strong><span class="ltr">Consumers</span></strong> يقرأوا ويبعتوا <span class="ltr">Ack</span> لما يخلصوا.</p>
+        `,
+        why: `الرسمة المعمارية الأساسية لـ RabbitMQ / AMQP 0-9-1.`,
+        code: `Producer -> [1 TCP conn :5672 (many channels)] -> Exchange (topic)
+  key: site.cairo.temp
+    |-- bound: site.*.temp  -> q.records  -> records svc (deliver -> ack)
+    |-- bound: *.*.alarm    -> q.alarms   (no match)
+    |-- bound: #            -> q.archive  -> archiver`
+      },
+      {
+        num: 30, section: 4, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'VOCABULARY: Exchange, queue, binding',
+        explain: `
+          <p>الناشر بيبعت للـ <strong>Exchange</strong> ومعاه <span class="ltr">Routing Key</span>، والـ <strong>Bindings</strong> بتربطه بالـ <strong>Queues</strong>، والمستهلك يقرأ من الـ Queue. أنواع الـ Exchange الأربعة: <strong><span class="ltr">direct</span></strong> (تطابق حرفي)، <strong><span class="ltr">topic</span></strong> (أنماط بـ * و #)، <strong><span class="ltr">fanout</span></strong> (انسخ للكل)، و <strong><span class="ltr">headers</span></strong> (مطابقة بخصائص الهيدر).</p>
+          <p><strong>فين التشبيه بينهار؟</strong> أنت <strong>دايماً بتنشر لـ Exchange وعمرك ما تنشر لـ Queue مباشرة</strong>، والناشر ما بيتبلغش الرسالة راحت فين.</p>
+        `,
+        why: `سؤال Review Q15 مباشرة.`
+      },
+      {
+        num: 31, section: 4, cat: 'مفهوم', tone: 'cyan',
+        enTitle: "AMQP's message types: frames and methods",
+        explain: `
+          <p>أنواع الفريمات الأربعة في AMQP: <strong><span class="ltr">METHOD</span></strong> (أمر زي <span class="ltr">Basic.Publish</span>)، <strong><span class="ltr">HEADER</span></strong> (الخصائص زي <span class="ltr">delivery_mode=2</span> و <span class="ltr">message_id</span> و <span class="ltr">expiration</span>)، <strong><span class="ltr">BODY</span></strong> (البيانات)، و <strong><span class="ltr">HEARTBEAT</span></strong>. وكل رسالة منشورة بتتكون من <strong>3 فريمات</strong> (Method + Header + Body).</p>
+        `,
+        why: `سؤال Review Q16 بيسأل عن الـ 4 فريمات وفين بتتحط <span class="ltr">delivery_mode=2</span> (في الـ Header frame!).`
+      },
+      {
+        num: 32, section: 4, cat: 'مقارنة', tone: 'emerald',
+        enTitle: 'One message, four bindings',
+        explain: `
+          <p>الـ Routing Key هو <span class="ltr">site.cairo.temp</span> (مفصول بنقط مش سلاش!). القواعد: <strong><span class="ltr">*</span></strong> = كلمة واحدة بالضبط، <strong><span class="ltr">#</span></strong> = صفر أو أكتر من الكلمات.</p>
+          <ul>
+            <li><span class="ltr">site.*.temp</span> ✓ · <span class="ltr">site.cairo.#</span> ✓ · <span class="ltr">#</span> ✓ · <span class="ltr">site.*.alarm</span> ✗.</li>
+          </ul>
+          <p><strong>مطب صامت:</strong> لو الرسالة ما طابقتش ولا Binding، <strong>بتترمي في صمت</strong> إلا لو فعلت علم <strong><span class="ltr">mandatory</span></strong> أو عملت <span class="ltr">alternate-exchange</span>!</p>
+        `,
+        why: `تمهيد مباشر لـ Review Q17 ومسألة Exercise 3 (جدول التوجيه باليد في سلايد 51).`
+      },
+      {
+        num: 33, section: 4, cat: 'مفهوم', tone: 'amber',
+        enTitle: 'What an acknowledgement actually promises',
+        explain: `
+          <p>لو Consumer A سحب رسالة 4182، كتبها في الداتابيز، و<strong>عمل Crash قبل ما يبعت Ack</strong>: البروكر بيلاحظ إن القناة اتقفلت فبيرجّع الرسالة للطابور (<span class="ltr">Requeues</span>)، و Consumer B ياخدها ويعالجها ويبعت Ack! ده مقبول <strong>فقط لو الكتابة في الداتابيز Idempotent</strong>.</p>
+          <p><strong>القاعدة:</strong> الـ Ack معناه «خلصت شغل فيها» مش «استلمتها». ابعت Ack <strong>بعد</strong> حفظ الداتابيز، واهرب من <span class="ltr">autoAck = true</span> لأنه بيضيّع الرسائل عند أول Crash!</p>
+        `,
+        why: `سؤال Review Q18 مباشرة.`
+      },
+      {
+        num: 34, section: 4, cat: 'مفهوم', tone: 'amber',
+        enTitle: 'The problem: why the fast consumer is idle',
+        explain: `
+          <p>لو عندك Consumer A بطيء (<span class="ltr">2 s/msg</span>) و Consumer B سريع (<span class="ltr">50 ms/msg</span>)، ومع Prefetch كبير البروكر بيوزع بالتساوي (Round-robin) فالمستهلك البطيء بيحجز رسائل كتير والسريع قاعد فاضي!</p>
+          <p><strong>الحل: <span class="ltr">prefetch = 1</span></strong> (توزيع عادل <span class="ltr">Fair dispatch</span>): كل مستهلك ما ياخدش رسالة جديدة غير لما يبعت Ack للي في إيده، فالشغل بيروح للي فاضي فعلاً (التمن: 1 RTT لكل رسالة).</p>
+        `,
+        why: `سؤال Review Q20 مباشرة.`
+      },
+      {
+        num: 35, section: 4, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'Three settings that keep a message safe',
+        explain: `
+          <p>المثلث الذهبي عشان رسالة تعيش بعد Restart للبروكر (لازم التلاتة مع بعض!):</p>
+          <ol>
+            <li><strong><span class="ltr">Durable queue</span> (<span class="ltr">durable=true</span>):</strong> الصندوق نفسه يفضل موجود بعد الريستارت (صندوق بريد متثبت في الحيط).</li>
+            <li><strong><span class="ltr">Persistent message</span> (<span class="ltr">delivery_mode=2</span>):</strong> الرسالة تتكتب على الديسك مش في الـ RAM بس (جواب بالحبر مش على سبورة).</li>
+            <li><strong><span class="ltr">Publisher confirm</span> (<span class="ltr">Confirm.Select + Basic.Ack</span>):</strong> إيصال استلام للناشر يقوله «الرسالة على الديسك تقدر تمسحها من عندك».</li>
+          </ol>
+          <p><strong>التمن:</strong> كل رسالة بتستنى كتابة على الديسك (Disk write latency)، فاستخدمه للرسائل المهمة بس.</p>
+        `,
+        why: `سؤال Review Q19 — من أضمن أسئلة الامتحان!`,
+        traps: ['لازم الـ 3 سوا: Durable Queue + Persistent Message (delivery_mode=2) + Publisher Confirms.']
+      },
+      {
+        num: 36, section: 4, cat: 'اعتقاد شائع', tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "A durable queue means my messages survive."',
+        explain: `<p>جدول الحقيقة يثبتلك إيه اللي بيتبقى بعد Broker Restart في كل حالة:</p>`,
+        why: `بيكسر أشهر غلطة بيقع فيها المبرمجين مع RabbitMQ.`,
+        table: {
+          title: 'ماذا يتبقى بعد إعادة تشغيل البروكر؟',
+          headers: ['Durable Q', 'Persistent', 'Confirms', 'النتيجة بعد Restart'],
+          rows: [
+            ['off', 'off', 'off', '<span class="t-rose">ولا حاجة: الطابور نفسه اتمسح!</span>'],
+            ['on', 'off', 'off', '<span class="t-rose">الطابور فاضي: كل الرسائل ضاعت!</span>'],
+            ['on', 'on', 'off', '<span class="t-amber">اللي لحق الديسك عاش، والناشر ما يعرفش إيه اللي ضاع</span>'],
+            ['on', 'on', 'on', '<span class="t-emerald" style="font-weight:700;">الرسائل محفوظة والناشر عارف بالضبط إيه وصل ✓</span>']
+          ]
+        }
+      },
+      {
+        num: 37, section: 4, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'Dead letters, and AMQP 1.0',
+        explain: `
+          <p>لو وصلت <strong>رسالة مسمومة (<span class="ltr">Poison message</span>)</strong> بتخلي المستهلك يرمي Exception؛ عشان ما تفضلش تتعاد للأبد بنحط حد محاولات (مثلاً 3 مرات) وبعدها البروكر يحولها لـ <strong><span class="ltr">Dead-Letter Exchange (DLX)</span></strong> ومنه لطابور <span class="ltr">orders.dead</span> يبص عليه إنسان (كمان بيحصل لو انتهت مدتها أو الطابور اتملى).</p>
+          <p><strong>الفرق بين الإصدارين:</strong> <strong><span class="ltr">AMQP 0-9-1</span></strong> (RabbitMQ الأصلي: الـ Exchanges/Queues جوه البروتوكول) ضد <strong><span class="ltr">AMQP 1.0</span></strong> (Azure Service Bus و ActiveMQ: روابط Peer-to-Peer ونظام Credit flow).</p>
+        `,
+        why: `سؤال Review Q21 عن الـ Poison message والـ DLX.`
+      },
+      {
+        num: 38, section: 4, cat: 'مفهوم', tone: 'rose',
+        enTitle: 'The edge-to-enterprise bridge',
+        explain: `
+          <p>المعمارية الكاملة: ESP32 (<span class="ltr">MQTT QoS 1 + TLS-PSK</span>) ← Gateway العيادة (<span class="ltr">Mosquitto</span> يخزن وقت قطع النت = <strong>متطلب المشروع #5</strong>) ← <strong>Bridge</strong> يحول السلاش لنقطة (<span class="ltr">cold/cairo/fridge-01/temp</span> → <span class="ltr">site.cairo.fridge-01.temp</span>) ← <span class="ltr">RabbitMQ</span> ← نظام السجلات.</p>
+          <p><strong>المطب القاتل (Review Q22):</strong> لو وصلت <span class="ltr">MQTT QoS 1</span> على AMQP <strong>من غير Publisher Confirms</strong>، الرسالة لسه ممكن تضيع عند ريستارت البروكر! الضمانات ما بتنتقلش لوحدها عبر الجسر.</p>
+        `,
+        why: `بتربط الكورس كله في خط واحد من الحساس للـ ERP.`
+      },
+
+      // ==================== 5. المقارنة الشاملة واختيار البروتوكول (39-43) ====================
+      {
+        num: 39, section: 5, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'Choosing between the four protocols',
+        explain: `<p><strong>بوابة القرار النهائي:</strong> جدول المقارنة الشامل بين الـ 4 بروتوكولات وتطبيقه على 3 أنظمة حقيقية.</p>`,
+        why: `دي الزتونة اللي بتحل بيها سؤال Q3 في الفاينل.`
+      },
+      {
+        num: 40, section: 5, cat: 'مقارنة', tone: 'emerald',
+        enTitle: 'Four protocols, one table',
+        explain: `<p><strong>ليه <span class="ltr">Kafka</span> مش في الجدول؟</strong> لأنه بيحل مشكلة مختلفة تماماً: سجل أحداث مقسّم وقابل لإعادة القراءة (<span class="ltr">partitioned, replayable log</span>) لما المستهلكين يحتاجوا يقرأوا التاريخ تاني، مش عشان أجهزة IoT تنشر عليه (Review Q24).</p>`,
+        why: `أهم جدول مرجعي في بلوك الشبكات كله (L6–L8)!`,
+        table: {
+          title: 'المقارنة الشاملة بين الـ 4 بروتوكولات',
+          ltr: true,
+          headers: ['Feature', 'HTTP/REST', 'MQTT', 'CoAP', 'AMQP 0-9-1'],
+          rows: [
+            ['Transport', 'TCP', 'TCP', 'UDP', 'TCP'],
+            ['Header', '~210 B ASCII', '2 B fixed', '4 B binary', '~20 B binary'],
+            ['Pattern', 'Req/Res', 'Pub/Sub', 'Req/Res + Obs', 'Exch -> Queue'],
+            ['NAT', 'Outbound only', 'Yes (long-lived)', 'Outbound only', 'Outbound only'],
+            ['Reliability', 'App job', 'QoS 0/1/2 (hop)', 'CON/NON /msg', 'Confirms+Ack+Dur'],
+            ['Queueing', 'None', 'Persist. sess', 'None', 'Durable queues'],
+            ['Discovery', 'None', 'None', '/.well-known/core', 'Mgmt API'],
+            ['Security', 'TLS', 'TLS', 'DTLS / OSCORE', 'TLS + SASL'],
+            ['Tier', 'GW -> Cloud', 'Device -> Edge', 'Tiny device', 'Enterprise']
+          ]
+        }
+      },
+      {
+        num: 41, section: 5, cat: 'مقارنة', tone: 'emerald',
+        enTitle: 'Worked example, three systems, three answers',
+        explain: `
+          <ol>
+            <li><strong>(a) حساس رطوبة تربة ببطارية على 802.15.4 + Gateway غير موثوق:</strong> القيد هو فريم 127 B وغياب TCP ← <strong><span class="ltr">CoAP NON + Observe + OSCORE</span></strong>.</li>
+            <li><strong>(b) مراقب اهتزازات مصنع (كهرباء دايمة، 50 msg/s + الشركة عايزة Durable queues):</strong> ← <strong><span class="ltr">MQTT QoS 1 → bridge → AMQP</span></strong>.</li>
+            <li><strong>(c) طلبات داخلة نظام ERP (بدون أجهزة IoT؛ ضياع أو تكرار طلب = خسارة فلوس):</strong> ← <strong><span class="ltr">AMQP (durable + persistent + confirms + DLX)</span></strong>.</li>
+          </ol>
+          <p><strong>القاعدة:</strong> اختيار البروتوكول يتبع قيود النقل وضمانات التسليم، أبداً مش «اللي متعود عليه».</p>
+        `,
+        why: `تطبيق مباشر لشكل سؤال Q3 في الامتحان (Review Q25 & Q26).`
+      },
+      {
+        num: 42, section: 5, cat: 'اعتقاد شائع', tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "I\'ll publish directly to the queue."',
+        explain: `<p>تصحيح الاعتقاد الشائع حول النشر المباشر في RabbitMQ:</p>`,
+        why: `سؤال Review Q27 مباشرة.`,
+        myth: {
+          bad: '«أنا بنشر رسائلي في RabbitMQ مباشرة على الـ Queue بتاعة الـ ERP.»',
+          good: 'في AMQP أنت <strong>دايماً بتنشر على Exchange</strong>! «النشر على Queue» هو في الحقيقة الـ <strong>Default Exchange</strong> متخفّي (Direct exchange رابط كل طابور باسمه). استخدام Exchange مسمّى (<span class="ltr">orders.x</span>) يخلي فريق التشغيل يضيف طابور <span class="ltr">orders.audit</span> بـ Binding جديد من غير ما يلمس الناشر ولا مستهلك الـ ERP!'
+        }
+      },
+      {
+        num: 43, section: 5, cat: 'مفهوم', tone: 'cyan',
+        enTitle: 'BRIDGE TO THE BENCH: Preparation 4 and Experiment 7',
+        explain: `
+          <p><strong>Preparation 4 (الأسبوع 10):</strong> تصمم نموذج موارد CoAP (إيه في <span class="ltr">/.well-known/core</span> وإيه Observable) وتوبولوجي توجيه AMQP، وتحسب <strong>جدول الحقيقة (<span class="ltr">Routing Truth Table</span>) بإيدك</strong> قبل ما تلمس البروكر.</p>
+          <p><strong>Experiment 7 (الأسبوع 11):</strong> تشغّل البروكر وتقارن سلوكه بالجدول اللي حسبته بإيدك.</p>
+        `,
+        why: `تذكير إن حساب جدول التوجيه باليد مهارة عملية وامتحانية أساسية.`
+      },
+
+      // ==================== 6. أسئلة المراجعة (44-47) ====================
+      {
+        num: 44, section: 6, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 1 of 4 · CoAP, REST in a radio frame (Q1–Q8)',
+        explain: `<p>اختبر نفسك في الـ 8 أسئلة بتوع الجزء الأول من CoAP. اضغط على أي سؤال لفتح الإجابة النموذجية.</p>`,
+        why: `أسئلة المراجعة دي هي أقرب صورة لأسئلة الفاينل.`,
+        qa: [
+          { q: 'Q1: The fridge’s reading: how many header bytes over HTTP, and over CoAP? Which one fits in an 802.15.4 frame?', a: 'About 210 bytes of ASCII against 12 bytes of binary (4 header + 2 token + 6 option), roughly 18x fewer. CoAP’s 24 bytes with payload fit in one 127-byte frame; HTTP fragments.', ar: '210 B ضد 12 B (أقل 18×) — CoAP تدخل في فريم واحد.' },
+          { q: 'Q2: Decode the first two bytes of a CoAP message, 0x62 0x45. And which side is usually the sensor node?', a: '0x62 = version 1, type ACK, token length 2; 0x45 = 2.05 Content. The node is usually the server (hosts resources), and the gateway asks.', ar: '0x62 = Ver 1, ACK, TKL 2 | 0x45 = 2.05 Content | الحساس هو الـ Server.' },
+          { q: 'Q3: What is a CoAP message ID for, what is a token for, and why are they not the same field?', a: 'Message ID matches an ACK to its CON and discards duplicates (transport). Token matches a response to its request, surviving a separate response with a new MID (application).', ar: 'MID للنقل (ACK/CON) | Token للتطبيق (الرد بالطلب).' },
+          { q: 'Q4: What is a piggybacked response, and when does a server send a separate one instead?', a: 'Piggybacked rides inside the ACK (1 RTT). A slow server (e.g., 750 ms DS18B20) sends an empty ACK now and the answer later as a new CON with the same token.', ar: 'الـ Separate للحساس البطيء عشان العميل يبطل يعيد الإرسال.' },
+          { q: 'Q5: A CON message is lost. Give the retransmission times and when the exchange gives up.', a: 'Timeout doubles: ~2, 4, 8, 16 s, each scaled by random 1–1.5. The 4th and last retry leaves at ~45 s; after one last wait, it gives up at most 93 s after first send.', ar: '2, 4, 8, 16 × (1–1.5) ← آخر محاولة ~45s ← استسلام <= 93s.' },
+          { q: 'Q6: Why does the retransmission timeout have a random factor at all?', a: 'Jitter: without it, every node that lost the same gateway retransmits at the exact same instant, forever.', ar: 'الـ Jitter لمنع هجمة الـ DoS الذاتية.' },
+          { q: 'Q7: "UDP is unreliable, so CoAP is unreliable." What is wrong, and what did CoAP choose not to pay for?', a: 'CON is acknowledged, retransmitted with backoff, and deduplicated by MID. CoAP gives up connection state, ordering, and TCP congestion control.', ar: 'CoAP موثوق بالـ CON، وتخلى عن الاتصال والترتيب.' },
+          { q: 'Q8: What does GET /.well-known/core return, and what does it let a gateway do?', a: 'A machine-readable catalogue of resources in CoRE Link Format (rt, ct, obs, sz). A gateway can discover a node it has never seen; MQTT has no equivalent.', ar: 'كتالوج آلي للموارد للاكتشاف التلقائي.' }
+        ]
+      },
+      {
+        num: 45, section: 6, cat: 'مراجعة', tone: 'emerald',
+        enTitle: "Review 2 of 4 · CoAP's extensions and security (Q9–Q14)",
+        explain: `<p>اختبر نفسك في الـ 6 أسئلة بتوع Observe و Block-wise و DTLS ضد OSCORE.</p>`,
+        why: `كل سؤال هنا مرشح قوي لـ Q1 و Q2.`,
+        qa: [
+          { q: 'Q9: Polling used 20 packets to learn 3 changes. How many does Observe use, and what state does it cost, and where?', a: 'Five (registration, its ACK, 3 pushes). Cost is an observer list stored in the device’s RAM.', ar: '5 باكتات فقط، وتمنها RAM في الجهاز.' },
+          { q: 'Q10: CoAP has no connection. How does an Observe server push to you?', a: 'It remembers your address and token, and replies again each time the value changes with an incrementing Observe sequence number.', ar: 'بيحفظ عنوانك والـ Token ويبعت برد جديد برقم Observe أعلى.' },
+          { q: 'Q11: Observe and an MQTT subscription: where does each subscription live?', a: 'Observe keeps it in the device. MQTT keeps it in a broker both parties can reach, which is why MQTT works through NAT.', ar: 'Observe في الجهاز | MQTT في الـ Broker (شغال مع NAT).' },
+          { q: 'Q12: A 2048-byte manifest is fetched block-wise in 64-byte blocks. How many exchanges, and what does losing one block cost?', a: '2048 / 64 = 32 exchanges. A lost block costs ONLY that single block, not the whole payload like IP fragmentation.', ar: '32 بلوك؛ ضياع بلوك = إعادة البلوك ده بس.' },
+          { q: 'Q13: Device -> gateway -> cloud, and the gateway is not trusted. DTLS or OSCORE, and why?', a: 'OSCORE: it protects the message itself (end-to-end), so the gateway can forward it without reading it. DTLS terminates at the gateway.', ar: 'OSCORE عشان الـ Gateway ما يقرأش الداتا.' },
+          { q: 'Q14: Why use DTLS with a pre-shared or raw public key rather than a certificate chain?', a: 'A certificate chain is ~2.8 kB, too expensive in bytes and RAM for a constrained node.', ar: 'سلسلة الشهادات ~2.8 KB تقيلة جداً.' }
+        ]
+      },
+      {
+        num: 46, section: 6, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 3 of 4 · AMQP, the enterprise tier (Q15–Q22)',
+        explain: `<p>اختبر نفسك في الـ 8 أسئلة بتوع AMQP: الـ Exchange، الفريمات، مثلث الحفظ، الـ Prefetch، الـ DLX، والـ Bridge.</p>`,
+        why: `ركز جداً على Q19 (المثلث الذهبي) و Q22 (الـ Bridge).`,
+        qa: [
+          { q: 'Q15: In AMQP, what do you publish to, and what decides which queue the message lands in?', a: 'An exchange, with a routing key. The bindings decide, and the publisher is not told.', ar: 'دايماً للـ Exchange والـ Bindings هي اللي بتوزع.' },
+          { q: 'Q16: Name AMQP’s four frame types. Which frames make up one published message, and where does delivery_mode=2 live?', a: 'Method, header, body, heartbeat. One message = Basic.Publish method frame + header frame + body frame(s). delivery_mode=2 lives in the header frame.', ar: 'Method, Header, Body, Heartbeat | delivery_mode في الـ Header.' },
+          { q: 'Q17: Routing key site.giza.alarm. Which of site.*.temp, site.giza.#, # match?', a: 'site.giza.# and #. site.*.temp does not (third segment is alarm).', ar: 'site.giza.# و # يطابقوا.' },
+          { q: 'Q18: Your consumer crashes after writing to the database and before acking. What happens, and is that acceptable?', a: 'The broker requeues it and another consumer processes it again. Acceptable ONLY if the database write is idempotent.', ar: 'البروكر يعيد توزيعها ← مقبول بس لو الكتابة Idempotent.' },
+          { q: 'Q19: Name the three settings that must all be on for a message to survive a broker restart.', a: 'Durable queue, persistent messages (delivery_mode=2), and publisher confirms.', ar: 'المثلث الذهبي: Durable + Persistent + Confirms.' },
+          { q: 'Q20: One consumer takes 2 s/msg, the other 50 ms, and the fast one is idle. Why, and what fixes it?', a: 'With a large prefetch the broker deals messages round-robin, so the slow consumer hoards them. prefetch = 1 sends work to whoever is free.', ar: 'prefetch = 1 للتوزيع العادل.' },
+          { q: 'Q21: A poison message cannot be processed. What stops it being redelivered forever?', a: 'A retry limit and a dead-letter exchange (DLX): after retries it is rejected and routed to a dead queue for human inspection.', ar: 'حد محاولات + Dead-Letter Exchange (DLX).' },
+          { q: 'Q22: MQTT QoS 1 is bridged into AMQP without publisher confirms. Is the message safe end to end?', a: 'No. Guarantees do not survive a translation: the AMQP half can still lose it on restart.', ar: 'لأ — الضمانات لا تنتقل تلقائياً عبر الجسر.' }
+        ]
+      },
+      {
+        num: 47, section: 6, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 4 of 4 · Choosing between the four (Q23–Q27)',
+        explain: `<p>آخر 5 أسئلة مراجعة للمقارنة بين البروتوكولات الأربعة + Kafka.</p>`,
+        why: `تثبيت قرارات الاختيار المعماري.`,
+        qa: [
+          { q: 'Q23: Of HTTP, MQTT, CoAP and AMQP, which runs on UDP, and which normally works through NAT on one long-lived connection?', a: 'Only CoAP runs on UDP. MQTT normally works through NAT on a long-lived outbound connection.', ar: 'UDP = CoAP فقط | NAT = MQTT.' },
+          { q: 'Q24: Why is Kafka not in the comparison table?', a: 'It solves a different problem: a partitioned, replayable log for re-reading history, not for devices publishing.', ar: 'Kafka سجل قابل لإعادة القراءة مش بروتوكول أجهزة.' },
+          { q: 'Q25: A battery soil-moisture node on an 802.15.4 mesh: which protocol, and why NON for telemetry?', a: 'CoAP over 6LoWPAN with OSCORE (no TCP, 127-byte frames, untrusted gateway). NON because a lost reading is replaced in 15 minutes.', ar: 'CoAP NON + OSCORE.' },
+          { q: 'Q26: A factory monitor sends 50 msg/s over MQTT. Why QoS 1 and not QoS 2?', a: 'QoS 2 costs 4 packets/msg (200/s instead of 100/s) + state, for no benefit when the consumer is idempotent.', ar: 'QoS 2 بيضاعف الباكتات على الفاضي طالما المستهلك Idempotent.' },
+          { q: 'Q27: "I’ll publish directly to the queue." What is really happening, and why does indirection matter?', a: 'It uses the default exchange (direct exchange binding each queue to its own name). Named exchanges keep routing in config so new queues can be added with zero code changes.', ar: 'ده الـ Default Exchange؛ الـ Exchange المسمى بيسمح تضيف طوابير بدون تعديل كود.' }
+        ]
+      },
+
+      // ==================== 7. المسائل المحلولة والخاتمة (48-53) ====================
+      {
+        num: 48, section: 7, cat: 'فاصل', tone: 'emerald', isDivider: true,
+        enTitle: 'Worked exercises: calculate it yourself',
+        explain: `<p><strong>بوابة المسائل المحلولة:</strong> 4 مسائل حسابية وجدول توجيه باليد — من أقوى المرشحين لسؤال Q4 في الفاينل!</p>`,
+        why: `تمرين عملي على أسلوب الـ Parameter Swap.`
+      },
+      {
+        num: 49, section: 7, cat: 'مسألة', tone: 'emerald',
+        enTitle: 'Exercise 1 · Header bytes and the frame',
+        explain: `<p><strong>المطلوب:</strong> قراءة <span class="ltr">12 B</span>. احسب كام بايت CoAP بتوفره مقارنة بـ HTTP، وهل كل طلب بيدخل في فريم 802.15.4 واحد (<span class="ltr">~81 B</span> صافي)؟</p>`,
+        why: `مسألة سهلة ومباشرة بتجمع L6 و L8 سوا.`,
+        math: `Given: HTTP header = 210 B | CoAP = 4 B hdr + 2 B tok + 6 B Uri-Path = 12 B
+       Payload = 12 B | IPHC = 2 B + UDP = 1 B | Usable frame ≈ 81 B
+
+1) CoAP header total : 4 + 2 + 6 = 12 B
+2) Bytes saved       : 210 - 12 = 198 B  ->  210 / 12 = 17.5x (~18x smaller)
+3) CoAP on air       : (12 + 12) + 2 + 1 = 27 B <= 81 B  -> 1 frame (54 B spare!)
+4) HTTP on air       : 210 + 12 = 222 B (before TCP & IPv6!)
+5) HTTP fragments    : ceil(222 / 81) = ceil(2.74) = 3 fragments minimum`
+      },
+      {
+        num: 50, section: 7, cat: 'مسألة', tone: 'amber',
+        enTitle: 'Exercise 2 · When does a CON give up?',
+        explain: `<p><strong>المطلوب:</strong> <span class="ltr">ACK_TIMEOUT = 2 s</span>، <span class="ltr">ACK_RANDOM_FACTOR = 1.5</span>، <span class="ltr">MAX_RETRANSMIT = 4</span>، وكل الباكتات ضاعت. إمتى تطلع كل إعادة محاولة في أحسن وأسوأ حظ، وإمتى يستسلم المرسل؟</p>`,
+        why: `تتبع زمني مثالي لسؤال Q4 في الفاينل!`,
+        math: `1) Initial timeout T0 ∈ [2, 2 × 1.5] = [2, 3] s
+2) Waits double each time: T0, 2·T0, 4·T0, 8·T0, then final wait 16·T0
+
+[Luckiest draw: T0 = 2 s]
+• Retries at : 2 s, 6 s, 14 s, 30 s   (2+4+8+16 = 30 s)
+• Give up    : 30 + 32 = 62 s
+
+[Unluckiest draw: T0 = 3 s]
+• Retries at : 3 s, 9 s, 21 s, 45 s   (3+6+12+24 = 45 s)
+• Formula    : 2 × (2^4 - 1) × 1.5 = 45 s
+• Give up    : 45 + 48 = 93 s
+
+Result: 5 packets sent total. Last retry by 45 s; failure declared between 62 and 93 s.`
+      },
+      {
+        num: 51, section: 7, cat: 'مسألة', tone: 'emerald',
+        enTitle: 'Exercise 3 · The routing truth table',
+        explain: `<p><strong>المطلوب:</strong> 4 رسائل منشورة على Topic Exchange فيها 4 Bindings. احسب كام نسخة هتطلع لكل رسالة، والمجموع، وإيه اللي يحصل لو شيلنا <span class="ltr">B3 (#)</span>؟</p><p><strong>ملاحظة <span class="ltr">site.cairo.door.open</span>:</strong> دي 4 كلمات، فـ <span class="ltr">B1 (site.*.temp)</span> ما يطابقهاش لأن <span class="ltr">*</span> بتاخد كلمة واحدة بس، لكن <span class="ltr">B2 (site.cairo.#)</span> بتطابقها لأن <span class="ltr">#</span> بتاخد صفر أو أكتر!</p>`,
+        why: `ده بالضبط الجدول اللي الدكتور قال في سلايد 43 إنه يتحسب باليد (مرشح رقم 1 لـ Q4 في الفاينل!).`,
+        table: {
+          title: 'جدول الحقيقة لتوجيه AMQP (4×4)',
+          ltr: true,
+          headers: ['Routing Key', 'B1: site.*.temp', 'B2: site.cairo.#', 'B3: #', 'B4: site.*.alarm', 'Copies'],
+          rows: [
+            ['site.cairo.temp', '✓', '✓', '✓', '✗', '3 (no B3: 2)'],
+            ['site.giza.alarm', '✗', '✗', '✓', '✓', '2 (no B3: 1)'],
+            ['site.cairo.door.open', '✗', '✓', '✓', '✗', '2 (no B3: 1)'],
+            ['plant.cairo.temp', '✗', '✗', '✓', '✗', '1 (no B3: 0!)']
+          ]
+        },
+        traps: ['المجموع = 3+2+2+1 = 8 نسخ | بدون B3 (#) = 4 نسخ، و plant.cairo.temp بتختفي بصمت إلا لو mandatory=true!']
+      },
+      {
+        num: 52, section: 7, cat: 'مسألة', tone: 'emerald',
+        enTitle: 'Exercise 4 · What QoS 2 costs at 50 msg/s',
+        explain: `<p><strong>المطلوب:</strong> مصنع بيبعت <span class="ltr">50 msg/s</span> على مدار اليوم (<span class="ltr">86,400 s/day</span>). احسب الباكتات في الثانية وفي اليوم لـ QoS 1 و QoS 2، وإيه اللي QoS 2 بيزوده؟</p>`,
+        why: `مسألة سريعة بتثبت بالأرقام إن QoS 2 بيضاعف الترافيك بـ 8.64 مليون باكت/يوم على الفاضي مع مستهلك Idempotent.`,
+        math: `1) QoS 1 (2 pkts/msg): 50 × 2 = 100 pkts/s
+   Per day: 100 × 86,400 = 8.64 × 10^6 pkts/day
+
+2) QoS 2 (4 pkts/msg): 50 × 4 = 200 pkts/s
+   Per day: 200 × 86,400 = 17.28 × 10^6 pkts/day
+
+3) Extra cost of QoS 2: +8.64 million packets/day + stored state on BOTH sides
+   for every message in flight!`
+      },
+      {
+        num: 53, section: 7, cat: 'مفهوم', tone: 'emerald',
+        enTitle: 'Next: Lecture 9 — The Edge Gateway, the computer in the middle',
+        explain: `
+          <p>في المحاضرة الجاية (L9): <strong>الـ Edge Gateway</strong> (ترجمة البروتوكولات، الـ Store-and-forward، القواعد المحلية، وأخيراً الـ Raspberry Pi بياخد مكانه الصح في النظام). و Experiment 7 في الأسبوع 11.</p>
+          <p style="margin-top:0.8rem;padding:0.75rem;border-radius:0.75rem;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);color:var(--emerald);font-weight:700;">
+            🎉 ألف مبروك! كده أنت خلّصت الـ Interactive Study Companion لكل السبع محاضرات المرفوعة (L1, L2, L3, L4, L6, L7, L8) سلايد بسلايد! بالتوفيق في الفاينل يا بطل.
+          </p>
+        `,
+        why: `ختام بلوك الشبكات (L6–L8) وختام رحلة المذاكرة التفاعلية كلها.`
+      }
+    ];
+
+    // ==================== STATE & DOM ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topCounter = document.getElementById('topCounter');
+    const topSectionSub = document.getElementById('topSectionSub');
+    const progressBar = document.getElementById('progressBar');
+    const bottomTitle = document.getElementById('bottomTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove('show'), 2500);
+    }
+
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(x => x.id === s.section);
+      const tone = s.tone || 'cyan';
+
+      topCounter.textContent = `${s.num} / 53`;
+      topSectionSub.textContent = sec ? `القسم ${sec.id}: ${sec.name}` : '';
+      bottomTitle.textContent = s.enTitle;
+      progressBar.style.width = `${((index + 1) / SLIDES.length) * 100}%`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === SLIDES.length - 1;
+
+      // Optional Myth block
+      let mythHTML = '';
+      if (s.myth) {
+        mythHTML = `
+          <div class="myth-stack">
+            <div class="myth-card myth-bad">
+              <strong class="t-rose" style="display:block;margin-bottom:0.25rem;font-size:0.8rem;">✗ الاعتقاد الشائع (Common Belief)</strong>
+              <div>${s.myth.bad}</div>
+            </div>
+            <div class="myth-card myth-good">
+              <strong class="t-emerald" style="display:block;margin-bottom:0.25rem;font-size:0.8rem;">✓ الحقيقة الهندسية</strong>
+              <div>${s.myth.good}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Optional Technical Blocks (Code / Math / Table)
+      let techHTML = '';
+      if (s.code) {
+        techHTML += `<section class="card"><div class="code-box">${s.code}</div></section>`;
+      }
+      if (s.math) {
+        techHTML += `<section class="card"><div class="math-box">${s.math}</div></section>`;
+      }
+      if (s.table) {
+        techHTML += `
+          <section class="card">
+            <div class="sec-head">
+              <div class="sec-head-left">
+                <span class="dot dot-${tone}"></span>
+                <h3 class="sec-title t-${tone}">${s.table.title}</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="mini-table ${s.table.ltr ? 'ltr-table' : ''}">
+                <thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // Optional Traps strip
+      let trapsHTML = '';
+      if (s.traps && s.traps.length > 0) {
+        trapsHTML = `
+          <section class="card card-traps">
+            <div class="sec-head" style="border-bottom-color:rgba(251,113,133,0.22);">
+              <div class="sec-head-left">
+                <span class="dot dot-rose"></span>
+                <h3 class="sec-title t-rose">أرقام ومطبّات الامتحان</h3>
+              </div>
+            </div>
+            <ul class="trap-list">
+              ${s.traps.map(t => `<li><span class="t-rose" style="font-weight:800;">•</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      // Interactive Review Q&A Accordion (Slides 44–47)
+      let qaHTML = '';
+      if (s.qa && s.qa.length > 0) {
+        qaHTML = `
+          <section class="card">
+            <div class="sec-head">
+              <div class="sec-head-left">
+                <span class="dot dot-emerald"></span>
+                <h3 class="sec-title t-emerald">كروت المراجعة التفاعلية (${s.qa.length} أسئلة)</h3>
+              </div>
+              <button id="toggleAllQaBtn" type="button" class="btn-toggle-all">إظهار كل الإجابات</button>
+            </div>
+            <div class="qa-stack">
+              ${s.qa.map(item => `
+                <div class="qa-item">
+                  <button type="button" class="qa-btn">
+                    <span class="qa-q">${item.q}</span>
+                    <span class="qa-arrow">▼</span>
+                  </button>
+                  <div class="qa-body">
+                    <p class="qa-en">${item.a}</p>
+                    ${item.ar ? `<p class="qa-ar">💡 ${item.ar}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const mainTitle = s.isDivider ? 'بوابة قسم جديد' : 'المترجم والشارح (إيه اللي بيحصل فعلياً؟)';
+
+      // Re-trigger smooth enter animation
+      slideContainer.style.animation = 'none';
+      void slideContainer.offsetWidth;
+      slideContainer.style.animation = '';
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header Card (Exact L1 Layout) -->
+        <section class="card">
+          <div class="card-top-meta">
+            <span class="cat-pill pill-${tone}">${s.cat}</span>
+            <div class="meta-badges-left">
+              <span class="slide-num-tag">سلايد <span class="ltr-plain">${s.num} / 53</span></span>
+              <span class="pdf-page-tag">PDF صفحة <span class="ltr-plain">${s.num}</span> من <span class="ltr-plain">53</span></span>
+            </div>
+          </div>
+          <h1 class="en-title">${s.enTitle}</h1>
+        </section>
+
+        <!-- Translator Card (Exact L1 Layout) -->
+        <section class="card">
+          <div class="sec-head">
+            <div class="sec-head-left">
+              <span class="dot dot-cyan"></span>
+              <h2 class="sec-title t-cyan">${mainTitle}</h2>
+            </div>
+          </div>
+          <div class="prose">${s.explain}</div>
+          ${mythHTML}
+        </section>
+
+        ${qaHTML}
+        ${techHTML}
+        ${trapsHTML}
+
+        <!-- Warm Amber Why Card (Exact L1 Layout) -->
+        <section class="card card-why">
+          <div class="sec-head" style="border-bottom-color:rgba(245,158,11,0.18);">
+            <div class="sec-head-left">
+              <span class="dot dot-amber"></span>
+              <h2 class="sec-title t-amber">ليه الدكتور حط السلايد دي هنا؟</h2>
+            </div>
+          </div>
+          <div class="prose">${s.why || s.whyHere || ''}</div>
+        </section>
+      `;
+
+      // Bind Q&A interactions
+      if (s.qa && s.qa.length > 0) {
+        const items = slideContainer.querySelectorAll('.qa-item');
+        const toggleAllBtn = document.getElementById('toggleAllQaBtn');
+        let allOpen = false;
+
+        items.forEach(item => {
+          item.querySelector('.qa-btn').addEventListener('click', () => {
+            item.classList.toggle('open');
+          });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+          allOpen = !allOpen;
+          items.forEach(item => item.classList.toggle('open', allOpen));
+          toggleAllBtn.textContent = allOpen ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        localStorage.setItem('ai345_l8_slide', String(s.num));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== INDEX & INSTANT SEARCH ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const matches = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const blob = (
+            s.num + ' ' +
+            s.enTitle + ' ' +
+            s.cat + ' ' +
+            sec.name + ' ' +
+            s.explain.replace(/<[^>]+>/g, ' ') + ' ' +
+            (s.traps ? s.traps.join(' ') : '') + ' ' +
+            (s.code || '') + ' ' +
+            (s.math || '') + ' ' +
+            (s.myth ? (s.myth.bad + ' ' + s.myth.good) : '')
+          ).toLowerCase();
+          return blob.includes(q);
+        });
+
+        if (matches.length === 0) return;
+
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+
+        const label = document.createElement('div');
+        label.className = 'toc-sec';
+        label.textContent = sec.name;
+        group.appendChild(label);
+
+        matches.forEach(s => {
+          const idx = s.num - 1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toc-btn' + (idx === currentIndex ? ' active' : '');
+          btn.innerHTML = `
+            <div class="toc-btn-left">
+              <div class="toc-en">${s.enTitle}</div>
+              <div class="toc-tag">${s.cat}</div>
+            </div>
+            <span class="toc-num">${s.num}</span>
+          `;
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+          group.appendChild(btn);
+        });
+
+        tocList.appendChild(group);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:2rem 0;">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.add('open');
+      tocDrawer.classList.add('open');
+      setTimeout(() => tocSearch.focus(), 50);
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.remove('open');
+      tocDrawer.classList.remove('open');
+    }
+
+    // ==================== EVENTS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      if (val >= 1 && val <= SLIDES.length) {
+        renderSlide(val - 1);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else {
+        showToast('اكتب رقم سلايد صحيح من 1 لـ 53.');
+      }
+    });
+
+    // Keyboard shortcuts: ArrowLeft = Next (RTL), ArrowRight = Prev, '/' = Search, Escape = Close
+    document.addEventListener('keydown', (e) => {
+      const inInput = document.activeElement === jumpInput || document.activeElement === tocSearch;
+      if (inInput) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const saved = parseInt(localStorage.getItem('ai345_l8_slide'), 10);
+        if (!isNaN(saved) && saved >= 1 && saved <= SLIDES.length) {
+          startIdx = saved - 1;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>

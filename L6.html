@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L06 Getting Off the Board — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#131A26',
+            surfaceAlt: '#192233',
+            borderCol: '#1F2A3D',
+            textMain: '#E6EDF7',
+            textMuted: '#94A3B8',
+            accentCyan: '#38BDF8',
+            accentAmber: '#FBBF24',
+            accentEmerald: '#34D399',
+            accentRose: '#FB7185',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      background-color: #0B0F17;
+      color: #E6EDF7;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Inline LTR technical chips */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.84em;
+      background-color: rgba(56, 189, 248, 0.08);
+      color: #BAE6FD;
+      padding: 0.05rem 0.36rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* LTR code / HTTP / IPv6 blocks */
+    .code-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      background-color: #080C13;
+      color: #E6EDF7;
+      border: 1px solid #1F2A3D;
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .formula-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      background-color: rgba(52, 211, 153, 0.07);
+      color: #A7F3D0;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Clean comparison tables */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1F2A3D;
+    }
+    .mini-table th, .mini-table td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid #1F2A3D;
+      text-align: right;
+      vertical-align: top;
+    }
+    .mini-table th {
+      background-color: #080C13;
+      color: #38BDF8;
+      font-weight: 700;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Smooth slide enter animation */
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide {
+      animation: slideEnter 0.2s ease-out forwards;
+    }
+
+    /* Custom dark scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F17; }
+    ::-webkit-scrollbar-thumb { background: #1F2A3D; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-textMain selection:bg-accentCyan/25 selection:text-white">
+
+  <!-- ==================== STICKY COMPACT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-borderCol">
+    <div class="max-w-[740px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Right side (RTL): Sidebar button + Lecture badge -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          href="index.html"
+          aria-label="الصفحة الرئيسية"
+          class="p-2 rounded-lg bg-surface hover:bg-surfaceAlt border border-borderCol text-textMuted hover:text-accentCyan transition-colors flex-shrink-0"
+          title="الصفحة الرئيسية"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button
+          id="openDrawerBtn"
+          type="button"
+          aria-label="فتح الفهرس"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceAlt border border-borderCol text-xs font-bold text-textMuted hover:text-textMain transition-colors flex-shrink-0"
+          title="فتح الفهرس والبحث (اختصار /)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span>الفهرس</span>
+          <span class="hidden sm:inline-block ltr-plain text-[10px] px-1 rounded bg-canvas text-textMuted border border-borderCol">/</span>
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="ltr-plain text-[11px] font-bold px-1.5 py-0.5 rounded bg-accentCyan/15 text-accentCyan border border-accentCyan/25 flex-shrink-0">L06</span>
+            <span class="ltr-plain text-xs sm:text-sm font-semibold text-textMain truncate">Getting Off the Board</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left side (RTL): Slide counter + Quick jump -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="topSlideBadge" class="ltr-plain text-xs font-bold px-2 py-1 rounded-md bg-surface text-accentCyan border border-borderCol whitespace-nowrap">
+          1 / 47
+        </span>
+        <form id="jumpForm" class="flex items-center bg-surface border border-borderCol rounded-lg overflow-hidden focus-within:border-accentCyan/60 transition-colors">
+          <input
+            id="jumpInput"
+            type="number"
+            min="1"
+            max="47"
+            placeholder="1–47"
+            aria-label="انتقال سريع لرقم السلايد"
+            class="w-14 sm:w-16 bg-transparent px-2 py-1 text-xs text-textMain placeholder-textMuted/70 focus:outline-none text-center ltr-plain"
+          />
+          <button
+            type="submit"
+            class="px-2 py-1 text-[11px] font-bold bg-surfaceAlt hover:bg-accentCyan/20 hover:text-accentCyan text-textMuted transition-colors"
+            title="انتقال"
+          >
+            روح
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-[2px] bg-borderCol/60">
+      <div id="progressBar" class="h-full bg-gradient-to-l from-accentCyan to-accentEmerald transition-all duration-300 ease-out" style="width: 2.13%"></div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification (No alert()) -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-2 rounded-xl bg-surface border border-accentAmber/40 text-accentAmber text-xs font-bold shadow-xl"></div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-[740px] mx-auto px-3 sm:px-5 pt-4 pb-24">
+    <article id="slideContainer" class="space-y-3.5 animate-slide">
+      <!-- Dynamically populated by JS -->
+    </article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION BAR ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur-md border-t border-borderCol">
+    <div class="max-w-[740px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Previous Button (Right in RTL) -->
+      <button
+        id="prevBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceAlt border border-borderCol text-xs sm:text-sm font-bold text-textMain disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>السابق (→)</span>
+      </button>
+
+      <!-- Center: Current Section + Keyboard Hint -->
+      <div class="flex flex-col items-center justify-center min-w-0 px-1 text-center">
+        <span id="bottomSectionLabel" class="text-[11px] sm:text-xs font-semibold text-textMuted truncate max-w-[140px] sm:max-w-[290px]">
+          المقدمة والـ Payload
+        </span>
+        <span class="hidden sm:inline-block text-[10px] text-textMuted/65 mt-0.5">
+          ← التالي &nbsp;|&nbsp; السابق → &nbsp;|&nbsp; / للبحث
+        </span>
+      </div>
+
+      <!-- Next Button (Left in RTL) -->
+      <button
+        id="nextBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/35 text-xs sm:text-sm font-bold text-accentCyan disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>(←) التالي</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== COLLAPSIBLE INDEX / SEARCH DRAWER ==================== -->
+  <div id="drawerOverlay" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside
+    id="tocDrawer"
+    aria-label="فهرس المحاضرة السادسة"
+    class="fixed top-0 right-0 z-50 h-full w-[88vw] max-w-[360px] bg-canvas border-l border-borderCol shadow-2xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-borderCol flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-textMain">فهرس المحاضرة السادسة (L06)</h2>
+        <p class="text-[11px] text-textMuted mt-0.5">47 سلايد · مطابقة 1-لـ-1 مع الـ PDF</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="إغلاق الفهرس"
+        class="p-2 rounded-lg bg-surface hover:bg-surfaceAlt border border-borderCol text-textMuted hover:text-textMain transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Instant Search -->
+    <div class="p-3 border-b border-borderCol">
+      <div class="relative">
+        <input
+          id="tocSearch"
+          type="text"
+          placeholder="ابحث (NAT, SLAAC, 6LoWPAN, LoRa, SF12, 409, jitter, TLS...)"
+          class="w-full bg-surface border border-borderCol rounded-xl pr-9 pl-3 py-2 text-xs text-textMain placeholder-textMuted/70 focus:outline-none focus:border-accentCyan/60 transition-colors"
+        />
+        <svg class="w-4 h-4 text-textMuted absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Grouped Slide List -->
+    <div id="tocList" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- ==================== COMPLETE 47-SLIDE DATASET & LOGIC ==================== -->
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'المقدمة وحجم القراءة' },
+      { id: 2, name: 'مفاهيم الشبكة والـ NAT' },
+      { id: 3, name: 'IPv6 و 6LoWPAN و Mesh' },
+      { id: 4, name: 'الراديوهات و LoRa' },
+      { id: 5, name: 'HTTP & REST للأجهزة' },
+      { id: 6, name: 'الأمان والـ TLS والبطارية' },
+      { id: 7, name: 'مشروع الكورس' },
+      { id: 8, name: 'أسئلة المراجعة (Q1–Q28)' }
+    ];
+
+    const SLIDES = [
+      // ==================== 1. المقدمة وحجم القراءة (1-6) ====================
+      {
+        num: 1, section: 1, cat: 'المشكلة', tone: 'cyan',
+        enTitle: 'Getting Off the Board — Networks, HTTP and constrained links',
+        translator: `
+          <p>أهلاً بيك في المحاضرة السادسة <span class="ltr">L06 · Getting Off the Board</span>! لحد دلوقتي (L1–L4) كنا محبوسين جوه البوردة والأسلاك اللي عليها. النهاردة القراءة بتاعتنا هتخرج بره البوردة وتطلع على الشبكة والإنترنت.</p>
+          <p class="mt-2">عنوان المحاضرة بيلخصلك المنظور كله: <strong>كل خطوة (Hop) على الشبكة ليها تمن هندسي بيتقاس بـ 3 عملات: الـ <span class="ltr">Bytes</span>، الـ <span class="ltr">Milliseconds</span>، والـ <span class="ltr">Joules</span> (البطارية)</strong>.</p>
+        `,
+        whyHere: `دي بداية مرحلة الـ <span class="ltr">Connect (L6, L7, L8)</span> اللي بتأسسلك الشبكات قبل ما تدخل على MQTT في L7 و CoAP/AMQP في L8.`
+      },
+      {
+        num: 2, section: 1, cat: 'المشكلة', tone: 'cyan',
+        enTitle: 'Bytes, milliseconds and joules',
+        translator: `
+          <p>السؤال المحوري للمحاضرة: <strong>«إزاي قراءة الحساس بتسيب الجهاز، وإيه تمن كل قفزة في الـ Bytes والـ Milliseconds والـ Joules؟»</strong></p>
+          <ul class="list-disc list-inside space-y-1 mt-2">
+            <li><strong><span class="ltr">Bytes</span>:</strong> بتحدد الراديو هيفضل شغال قد إيه (<span class="ltr">Airtime</span>).</li>
+            <li><strong><span class="ltr">Milliseconds</span>:</strong> بتحدد سرعة الاستجابة ومدة استهلاك الطاقة.</li>
+            <li><strong><span class="ltr">Joules</span>:</strong> دي العملة النهائية — عمر بطارية الثلاجة (هل هتعيش سنة ولا تموت في شهر؟).</li>
+          </ul>
+        `,
+        whyHere: `بتفكرك إن في الـ IoT مفيش حاجة «ببلاش»؛ كل بايت زيادة في الهيدر بيتخصم مباشرة من البطارية.`
+      },
+      {
+        num: 3, section: 1, cat: 'المشكلة', tone: 'cyan',
+        enTitle: 'Where we are',
+        translator: `
+          <p>خلصنا الأساسيات والإحساس والـ Firmware، ودلوقتي إحنا في <strong><span class="ltr">Connect (L6, L7, L8)</span></strong>. الجملة الذهبية هنا: <strong>«الإنترنت أصلاً ما اتبناش عشان جهاز فيه 2 KB RAM ونايم معظم الوقت!»</strong></p>
+          <p class="mt-1.5">الإنترنت اتصمم لسيرفرات ولابتوبات واصلة بالكهرباء وصاحية 24 ساعة؛ فعشان نركّب جهاز IoT عليه، لازم نفهم إيه اللي بيتكسر.</p>
+        `,
+        whyHere: `بتربط خريطة الكورس وتفسّر ليه بنحتاج بروتوكولات مخصوصة للـ IoT.`
+      },
+      {
+        num: 4, section: 1, cat: 'المشكلة', tone: 'cyan',
+        enTitle: 'Who this lecture is written for',
+        translator: `
+          <p>دي مش محاضرة OSI Model تقليدية! الدكتور بيفترض إنك عارف IP و Ports و TCP/UDP و HTTP من كورس الشبكات، وهيعلمك هنا 4 حاجات بتتكسر على شبكة ضعيفة وجهاز نايم:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li>الـ <strong><span class="ltr">NAT</span></strong> وليه جهازك يقدر يتصل لبرا بس ومحدش يقدر يتصل بيه.</li>
+            <li><strong><span class="ltr">IPv6</span></strong> على راديو صغير (<span class="ltr">6LoWPAN</span>، شبكات الـ Mesh، والحدود القانونية للـ Airtime).</li>
+            <li>تصميم <strong><span class="ltr">REST APIs</span></strong> لأسطول أجهزة (إعادة محاولة آمنة + <span class="ltr">Jitter</span>).</li>
+            <li>التكلفة الحقيقية للتشفير (<strong><span class="ltr">HTTPS / TLS</span></strong>) على قراءة واحدة.</li>
+          </ol>
+        `,
+        whyHere: `خريطة سريعة للأربعة محاور اللي هنغطيهم في الـ 47 سلايد.`
+      },
+      {
+        num: 5, section: 1, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'Recap: the bytes a reading costs',
+        translator: `
+          <p>وقفة سريعة نراجع فيها حجم «القراءة نفسها» (<span class="ltr">Payload</span>) بالبايت قبل ما نحسب تكلفة الهيدرز والشبكة فوقها.</p>
+        `,
+        whyHere: `لازم تعرف حجم بياناتك الحقيقية الأول عشان لما تشوف هيدر HTTP (210 B) تحس بحجم الصدمة!`
+      },
+      {
+        num: 6, section: 1, cat: 'مفاهيم الشبكة', tone: 'emerald',
+        enTitle: 'JSON or binary? Count the bytes first',
+        translator: `
+          <p>نفس القراءة (رقم الجهاز + الحرارة + الرطوبة + الوقت + البطارية) بطريقتين:</p>
+          <p class="mt-1.5"><strong>الـ <span class="ltr">Binary struct</span> أصغر 5 مرات!</strong> بس ركّز في المعلومة العبقرية اللي الدكتور قالها: السبب <strong>مش</strong> فاتورة تخزين الكلاود (14.7 GB في السنة ولا حاجة). السبب هو إن <strong><span class="ltr">Airtime = Battery</span></strong> على شبكات زي LoRaWAN أو NB-IoT (الراديو هيفضل شغال 5 أضعاف الوقت!). أما على Wi-Fi لبوابة على بعد 10 متر؟ ابعت JSON — <strong>المقروء يكسب «الذكي» لحد ما القياس يثبت العكس</strong>.</p>
+        `,
+        whyHere: `بتعلمك ما تحوّلش كل حاجة لـ Binary عمياني؛ حوّل بس لما الـ Airtime يكون هو القيد.`,
+        extraTitle: 'مقارنة JSON ضد Binary Struct',
+        extraTone: 'emerald',
+        table: {
+          headers: ['المقياس', 'JSON (ujson)', 'Binary (ustruct <HhHIH)'],
+          rows: [
+            ['للقراءة الواحدة', '<span class="ltr">60 B</span>', '<span class="ltr">12 B</span> (أصغر <strong>5.0×</strong>)'],
+            ['لثلاجة / يوم', '<span class="ltr">84.4 KB</span>', '<span class="ltr">16.9 KB</span>'],
+            ['500 ثلاجة / سنة', '<span class="ltr">14.7 GB</span>', '<span class="ltr">2.9 GB</span>']
+          ]
+        }
+      },
+
+      // ==================== 2. مفاهيم الشبكة والـ NAT (7-11) ====================
+      {
+        num: 7, section: 2, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'The stack, in IoT terms',
+        translator: `
+          <p><strong>بوابة القسم الأول:</strong> تعال نبص على طبقات الشبكة اللي أنت عارفها (MAC, IP, Port, TCP, UDP) ونشوف إيه اللي بيبوظ فيها لما الجهاز ينام 59 ثانية في الدقيقة.</p>
+        `,
+        whyHere: `تمهيد للـ NAT ولسبب وجود MQTT و CoAP.`
+      },
+      {
+        num: 8, section: 2, cat: 'مفاهيم الشبكة', tone: 'amber',
+        enTitle: 'Four things you know, and what breaks',
+        translator: `
+          <p>مراجعة سريعة لطبقات الشبكة تحت ظروف الـ IoT الصعبة: ولا <strong>TCP</strong> ولا <strong>UDP</strong> اختيار افتراضي دايماً! TCP بيكلفك Handshake واتصال لازم تحافظ عليه (وده تحت <strong>MQTT</strong> في L7)، و UDP بيكلفك تكتب الاعتمادية بنفسك (وده تحت <strong>CoAP</strong> في L8).</p>
+        `,
+        whyHere: `بتجاوب على سؤالين مهمين في المراجعة (Q1, Q2): إيه الافتراضين اللي TCP بيبني عليهم وبيتكسروا مع جهاز نايم؟`,
+        extraTitle: 'إيه اللي بيتكسر على شبكة IoT؟',
+        extraTone: 'amber',
+        table: {
+          headers: ['الطبقة', 'على شبكة IoT (جهاز نايم / فقدان عالي)'],
+          rows: [
+            ['<span class="ltr">MAC</span>', 'تمام، وفي 802.15.4 بنشتق منه عنوان الـ IPv6.'],
+            ['<span class="ltr">IP</span>', 'عنوان خاص (<span class="ltr">Private</span>) وبيتغير.'],
+            ['<span class="ltr">Port</span>', 'تمام، بايتين هنضغطهم لاحقاً في 6LoWPAN.'],
+            ['<span class="ltr">TCP</span>', '<span class="text-accentRose font-bold">بيتكسر!</span> بيفترض إن الطرف التاني صاحي وإن الاتصال يستاهل يفضل مفتوح.'],
+            ['<span class="ltr">UDP</span>', 'مفيش Handshake ولا State ولا Retry — أنت اللي هتكتب الاعتمادية.']
+          ]
+        }
+      },
+      {
+        num: 9, section: 2, cat: 'مفاهيم الشبكة', tone: 'amber',
+        enTitle: 'VOCABULARY: NAT',
+        translator: `
+          <p><strong><span class="ltr">Network Address Translation</span>:</strong> أجهزة كتير جوه العيادة ليها عناوين خاصة (<span class="ltr">192.168.x.x</span>) بتتشارك <strong>عنوان IP عام واحد</strong>. الراوتر بيبدّل العنوان والبورت والباكت طالع لبرا، ويسجّل الجدول ده عنده عشان يرجّع الرد.</p>
+          <p class="mt-2"><strong>معلومة امتحان مهمة:</strong> الـ NAT <strong>مش ميزة أمان (NOT a security feature)</strong>! والتأثير القاتل بتاعه: <strong>مفيش أي سيرفر على الإنترنت يقدر يبدأ اتصال بجهازك</strong> لأن مفيش صف في جدول الراوتر للاتصال الجديد.</p>
+        `,
+        whyHere: `الـ NAT هو السبب الرئيسي اللي بيحكم إزاي بنبعت أوامر لأي جهاز IoT في الكورس كله.`,
+        traps: ['NAT ≠ Security feature | يمنع أي اتصال داخل (Inbound) من الإنترنت للجهاز.']
+      },
+      {
+        num: 10, section: 2, cat: 'مفاهيم الشبكة', tone: 'emerald',
+        enTitle: 'The problem: nothing on the internet can call your device',
+        translator: `
+          <p>ثلاجة (<span class="ltr">192.168.1.42</span>) ← راوتر العيادة NAT (<span class="ltr">203.0.113.9</span>) ← سيرفر المنطقة (<span class="ltr">203.0.113.200</span>). لو السيرفر عايز يبعت أمر للثلاجة، قدامنا 3 طرق:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li><strong><span class="ltr">Poll</span>:</strong> الجهاز يسأل كل <span class="ltr">N</span> ثانية «فيه حاجة ليا؟». العيب: متوسط التأخير <span class="ltr">N/2</span> وبتضيع بطارية على كل رد فاضي.</li>
+            <li><strong><span class="ltr">Webhook</span>:</strong> السيرفر يتصل بالجهاز. <strong>مستحيل هنا!</strong> (مفيش IP عام متاح + الجهاز نايم).</li>
+            <li><strong><span class="ltr">Long-lived connection</span> (الحل الصح ✓):</strong> الجهاز يفتح اتصال طويل <strong>للخارج</strong> ويسيبه مفتوح، والأوامر ترجع في نفس الماسورة! (ده بالضبط <strong>MQTT</strong> و <strong>WebSocket</strong>، وتمنه بس رسالة Keep-alive صغيرة).</li>
+          </ol>
+        `,
+        whyHere: `مقارنة أساسية جت في Review Q5 ومهّدت مباشرة لمحاضرة MQTT (L7).`
+      },
+      {
+        num: 11, section: 2, cat: 'مفاهيم الشبكة', tone: 'cyan',
+        enTitle: 'Mental Model: Outbound Only',
+        translator: `
+          <p class="text-base font-bold text-accentCyan">«جهازك دايماً يقدر يتصل لبرا، وعمره ما حد يقدر يتصل بيه. كل قراءة بتطلع على اتصال هو اللي فتحه، وكل أمر بيرجع في نفس الاتصال ده.»</p>
+        `,
+        whyHere: `القاعدة الذهبية اللي هتفضل ماشية معاك في L7 (MQTT) و L8 (CoAP) و LoRaWAN Class A.`
+      },
+
+      // ==================== 3. IPv6 و 6LoWPAN و Mesh (12-22) ====================
+      {
+        num: 12, section: 3, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'IPv6 and constrained radios',
+        translator: `
+          <p><strong>بوابة القسم التاني:</strong> هندخل عالم الراديوهات الضعيفة (زي <span class="ltr">IEEE 802.15.4</span>)، ونشوف إزاي <span class="ltr">IPv6</span> بيتضغط جواها بالـ <span class="ltr">6LoWPAN</span>، وخطر الـ <span class="ltr">Fragmentation</span>، وتوجيه الـ <span class="ltr">RPL Mesh</span>.</p>
+        `,
+        whyHere: `انتقال من شبكات الـ Wi-Fi العادية لشبكات الـ IoT المحدودة.`
+      },
+      {
+        num: 13, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'emerald',
+        enTitle: 'IPv6, and why constrained networks went first',
+        translator: `
+          <p>إزاي 500 ثلاجة في 40 عيادة ياخدوا عناوين من غير ما تشغّل DHCP server في كل عيادة؟ بالـ <strong><span class="ltr">SLAAC</span> (Stateless Address Autoconfiguration)</strong>:</p>
+          <div class="code-block">Factory 64-bit MAC : 00:12:4b:00:1a:2b:3c:4d
+Link-local (boot)  : fe80::212:4b00:1a2b:3c4d
+Router prefix      : 2001:db8:42:7::/64
+Global address     : 2001:db8:42:7:212:4b00:1a2b:3c4d  (No server, no state, no lease!)</div>
+          <p class="mt-1.5"><strong>بس فيه مشكلة كبيرة:</strong> هيدر IPv6 ثابت حجمه <strong><span class="ltr">40 bytes</span></strong> وأقل <span class="ltr">MTU</span> مسموح هو <strong><span class="ltr">1280 bytes</span></strong> — وده كارثة على راديو الفريم بتاعه <span class="ltr">127 bytes</span> بس!</p>
+        `,
+        whyHere: `بيشرح عبقرية SLAAC على مستوى الأسطول، وفي نفس الوقت يخلق الأزمة اللي 6LoWPAN جاي يحلها.`
+      },
+      {
+        num: 14, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "IPv6 is the future, not the present."',
+        translator: `
+          <p><strong>تصحيح المغالطة:</strong> في شبكات الأجهزة الصغيرة، IPv6 هو <strong>الحاضر من 10 سنين</strong>! بروتوكولات <strong><span class="ltr">Thread</span></strong> و <strong><span class="ltr">Matter</span></strong> شغالة IPv6 فقط (عمرهم ما اشتغلوا IPv4) لأن العنوان التلقائي (SLAAC) ووفرة العناوين هما الأساس.</p>
+        `,
+        whyHere: `كسر اعتقاد قديم وربطه بالواقع (أجهزة Smart Home الحديثة زي Matter).`
+      },
+      {
+        num: 15, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'cyan',
+        enTitle: 'VOCABULARY: IEEE 802.15.4',
+        translator: `
+          <p>معيار الراديو منخفض الطاقة اللي مبني عليه <strong>Zigbee</strong> و <strong>Thread</strong>: تردد <span class="ltr">2.4 GHz</span>، سرعة <span class="ltr">250 kbit/s</span>، بيستخدم <span class="ltr">CSMA/CA</span> (اسمع قبل ما تتكلم)، وبيشتغل Star أو Mesh.</p>
+          <p class="mt-1.5"><strong>ليه الفريم <span class="ltr">127 bytes</span> بس؟</strong> ده مش عيب؛ فريم قصير معناه بيتبعت في كام مللي ثانية، فالجهاز يقدر يطفي الراديو <strong><span class="ltr">99.9%</span></strong> من الوقت ويوفر البطارية!</p>
+        `,
+        whyHere: `بيفهمك إن صِغر الفريم ميزة للطاقة، لكنه بيتصادم مع IPv6 (1280 B MTU).`
+      },
+      {
+        num: 16, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'rose',
+        enTitle: 'The problem: an IPv6 packet in a 127-byte frame',
+        translator: `
+          <p>من الـ <span class="ltr">127 bytes</span> بتوع فريم 802.15.4، بعد ما نخصم هيدر الـ MAC والأمان والـ CRC، بيتبقى لك <strong><span class="ltr">~81 bytes</span> بس صافي!</strong></p>
+          <p class="mt-1.5">لو حطيت هيدر IPv6 كامل (<span class="ltr">40 bytes</span>)، كده الهيدر لوحده أكل <strong>نص المساحة المتاحة</strong>! عشان نوّفق بين المعيارين دول اخترعوا <strong><span class="ltr">6LoWPAN</span></strong> بآليتين: <strong>ضغط الهيدر (<span class="ltr">IPHC</span>)</strong> و<strong>التجزئة (<span class="ltr">Fragmentation</span>)</strong>.</p>
+        `,
+        whyHere: `أرقام أساسية جداً في Review Q7 و Q8: 127 B frame → ~81 B usable → 40 B IPv6 header.`
+      },
+      {
+        num: 17, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'cyan',
+        enTitle: 'VOCABULARY: 6LoWPAN',
+        translator: `
+          <p>اختصار <span class="ltr">IPv6 over Low-power Wireless Personal Area Networks</span>. طبقة تكيف رفيعة بين IP وراديو 802.15.4. في أحسن حالة بتضغط الـ 40 بايت لـ <strong><span class="ltr">2 bytes</span></strong>، وفي أسوأ حالة بتقسم الباكت على 5 فريمات.</p>
+          <p class="mt-1.5"><strong>فين التشبيه بينهار؟</strong> هي <strong>ما بتضغطش بياناتك (<span class="ltr">Payload</span>)</strong>! هي بس بتحذف أجزاء الهيدر اللي الطرفين يقدروا يستنتجوها من شكل الشبكة.</p>
+        `,
+        whyHere: `توضيح دقيق عشان ما تفتكرش إنها زي ZIP بتضغط الداتا.`
+      },
+      {
+        num: 18, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'emerald',
+        enTitle: 'The solution: 40 bytes to 2, one field at a time',
+        translator: `
+          <p>أي خانة في الـ 40 بايت يقدر المستقبل يستنتجها بتتشال! شوف النتيجة حسب مكان المستقبل:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-1.5">
+            <li><strong>جار على نفس اللينك (Link-local):</strong> الهيدر ينزل لـ <strong><span class="ltr">2 bytes</span></strong> (توفير 20×! العنوانين بيتبنوا من MAC الفريم).</li>
+            <li><strong>جهاز تاني جوه نفس الـ Mesh:</strong> الهيدر <strong><span class="ltr">~2–6 bytes</span></strong> (الـ Prefix المشترك بيتشال).</li>
+            <li><strong>سيرفر على الإنترنت (Cloud):</strong> الهيدر <strong><span class="ltr">~18 bytes</span></strong> (عنوان السيرفر الـ 16 بايت ما ينفعش يتخمن، بس لسه وفرنا 22 بايت!).</li>
+          </ul>
+        `,
+        whyHere: `تطبيق حي للـ IPHC في Thread/Matter و Wi-SUN و Zephyr/Contiki.`
+      },
+      {
+        num: 19, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'rose',
+        enTitle: 'When compression is not enough: fragmentation',
+        translator: `
+          <p>لو بعت رسالة 300 بايت، بتتقسم على <strong>5 فريمات</strong> 802.15.4. الكارثة: لو فريم واحد بس (مثلاً رقم 3) ضاع في الهوا، المستقبل بيستنى لحد ما يعمل Timeout و<strong>يرمي الـ 300 بايت كلهم!</strong> مفيش إعادة إرسال لجزء واحد بس في الطبقة دي؛ أنت حرقت طاقة 5 فريمات على الفاضي.</p>
+          <p class="mt-1.5"><strong>القاعدة الذهبية: <span class="ltr">DO NOT FRAGMENT</span></strong>. عند نسبة فقد <span class="ltr">5%</span> للفريم، احتمال وصول 5 فريمات سوا هو <span class="ltr">0.95^5 ≈ 77%</span> — يعني <strong><span class="ltr">23%</span> من رسايلك بتضيع!</strong></p>
+        `,
+        whyHere: `السبب المباشر ليه بنصمم كل رسالة IoT تدخل في فريم واحد (وده هيظهر تاني في CoAP في L8).`,
+        traps: ['5% frame loss × 5 fragments -> 1 - 0.95^5 ≈ 23% message loss!']
+      },
+      {
+        num: 20, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'rose',
+        enTitle: 'The curve: one lost fragment, one lost message',
+        translator: `
+          <p>المنحنى بيثبتلك المعادلة <span class="ltr">P(loss) = 1 - (1 - p)^k</span>: كل ما تزود عدد الأجزاء <span class="ltr">k</span>، نسبة الضياع بتنفجر. خليك دايماً على شمال الرسمة (فريم واحد).</p>
+        `,
+        whyHere: `مسألة حسابية سهلة ومضمونة في الامتحان (Review Q9 & Q10).`,
+        extraTitle: 'أرقام المنحنى للحفظ والفهم',
+        extraTone: 'rose',
+        formula: `P(message lost) = 1 - (1 - p)^k
+• 1 frame  @ 5%  loss -> 5% lost
+• 5 frags  @ 5%  loss -> 1 - 0.95^5 = 22.6% ≈ 23% lost
+• 5 frags  @ 10% loss -> 1 - 0.90^5 = 40.95% ≈ 41% lost`
+      },
+      {
+        num: 21, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'cyan',
+        enTitle: 'VOCABULARY: RPL',
+        translator: `
+          <p>بروتوكول التوجيه للشبكات ضعيفة الطاقة (<span class="ltr">Routing Protocol for Low-power and Lossy networks</span>). الأجهزة بترتب نفسها في شجرة اسمها <strong><span class="ltr">DODAG</span></strong> جذرها هو الـ Border Router، وكل جهاز عارف طريقه «لفوق» عن طريق الـ Rank.</p>
+          <p class="mt-1.5"><strong>الفرق الجوهري:</strong> مش بيختار أقصر طريق بعدد القفزات (Hop count)؛ بيختار بناءً على <strong><span class="ltr">ETX</span> (Expected Transmissions)</strong> لأن كل إعادة محاولة بتشغّل الراديو تاني وتحرق بطارية!</p>
+        `,
+        whyHere: `سؤال Review Q11 بيسأل نصاً: إيه المقياس بتاع RPL وليه؟`
+      },
+      {
+        num: 22, section: 3, cat: 'IPv6 & 6LoWPAN', tone: 'amber',
+        enTitle: 'A mesh assembling itself',
+        translator: `
+          <p>لو اللينك بين A و E وحش، جهاز E بيغيّر أبوه أوتوماتيك لـ B من غير ما حد يتدخل (Self-healing لو عفش اتحرك في المبنى).</p>
+          <p class="mt-1.5"><strong>التمن:</strong> كل قفزة إضافية معناها إرسال زيادة + جهاز تاني صاحي عشان يمرر الرسالة + تأخير أكبر. <strong>شبكة Mesh بقفزتين بتستهلك تقريباً ضعف طاقة الأسطول (<span class="ltr">2×</span>) مقارنة بـ Star!</strong> اختار Mesh لما التغطية تكون هي المشكلة بس.</p>
+        `,
+        whyHere: `مقارنة Mesh ضد Star (Review Q12): بتكسب تغطية وإصلاح ذاتي، وبتدفع طاقة (2×).`
+      },
+
+      // ==================== 4. الراديوهات و LoRa (23-27) ====================
+      {
+        num: 23, section: 4, cat: 'الراديوهات و LoRa', tone: 'cyan',
+        enTitle: 'Where the names you have heard actually sit',
+        translator: `
+          <p>خريطة سريعة تفرّق بيها بين الـ 6 أسماء المشهورة في السوق. ولثلاجة اللقاحات: بنستخدم <strong>BLE</strong> للإعداد الأولي على المكتب، و <strong>Wi-Fi/Thread</strong> جوه العيادة، و <strong>NB-IoT</strong> لو العيادة مفيهاش نت — والـ Gateway (L9) بيخبي الاختيار ده عن السيرفر.</p>
+        `,
+        whyHere: `مهم جداً ما تخلطش بين الراديو والـ App layer (مثلاً <strong>Matter مش راديو</strong>، ده طبقة تطبيقات فوق Thread/Wi-Fi!).`,
+        extraTitle: 'مقارنة الـ 6 تقنيات لاسلكية',
+        extraTone: 'cyan',
+        table: {
+          headers: ['الاسم', 'الراديو / الشبكة', 'المدى والملاحظة الأهم'],
+          rows: [
+            ['<span class="ltr">Zigbee</span>', '802.15.4 · <strong>Not IP</strong>', 'عشرات الأمتار (Mesh) · يحتاج Translating Gateway'],
+            ['<span class="ltr">Thread</span>', '802.15.4 · <strong>IPv6/6LoWPAN</strong>', 'عشرات الأمتار (Mesh) · يحتاج Border Router'],
+            ['<span class="ltr">Matter</span>', 'فوق Thread أو Wi-Fi · <strong>IPv6</strong>', '<strong>App layer وليس راديو!</strong>'],
+            ['<span class="ltr">BLE</span>', 'GATT · <strong>Not IP</strong>', '<span class="ltr">~10 m</span> · الموبايل هو الـ Gateway (للإعداد والـ Wearables)'],
+            ['<span class="ltr">LoRaWAN</span>', 'Sub-GHz · <strong>Not IP</strong>', 'كيلومترات · سنين بطارية · Duty cycle و Downlink شبه مستحيل'],
+            ['<span class="ltr">NB-IoT / LTE-M</span>', 'Cellular · <strong>IP</strong>', 'تغطية وطنية بدون Gateway · يحتاج SIM واشتراك']
+          ]
+        }
+      },
+      {
+        num: 24, section: 4, cat: 'الراديوهات و LoRa', tone: 'emerald',
+        enTitle: 'Range against speed: where each radio lives',
+        translator: `
+          <p>الرسم البياني بيوضح العلاقة العكسية: كل ما المدى يطول، السرعة تقل. <strong>Wi-Fi</strong> قريب وسريع (10–100m، عشرات الميجا)، <strong>BLE / Zigbee / Thread</strong> في النص، و <strong>LoRa / NB-IoT</strong> بعيد جداً (كيلومترات) وبطيء جداً.</p>
+          <p class="mt-1.5"><strong>القاعدة الذهبية:</strong> «مستحيل تجمع (مدى طويل + سرعة عالية + طاقة قليلة) مع بعض. اختار اتنين، وصمّم نظامك حوالين التالتة.»</p>
+        `,
+        whyHere: `قاعدة تصميم أساسية بتبرر بيها اختيار الراديو في سؤال Q3.`
+      },
+      {
+        num: 25, section: 4, cat: 'الراديوهات و LoRa', tone: 'amber',
+        enTitle: 'VOCABULARY: Duty cycle',
+        translator: `
+          <p>نسبة الوقت اللي <strong>القانون</strong> بيسمحلك تبعت فيها على ترددات الـ Sub-GHz المجانية (عشان ما تعميش باقي الناس). في أوروبا النسبة هي <strong><span class="ltr">1%</span></strong> — يعني <strong><span class="ltr">36 ثانية فقط في الساعة</span></strong>!</p>
+          <p class="mt-1.5"><strong>فين التشبيه بالـ Rate Limit بينهار؟</strong> ده حد قانوني مش API، يعني <strong>كودك هيسمحلك تكسره عادي جداً</strong> وتخالف القانون لو ما حسبتهوش بنفسك.</p>
+        `,
+        whyHere: `رقم الـ 1% = 36 ثانية/ساعة هو أساس كل مسائل LoRa الحسابية.`
+      },
+      {
+        num: 26, section: 4, cat: 'الراديوهات و LoRa', tone: 'emerald',
+        enTitle: 'Range costs airtime: the six spreading factors',
+        translator: `
+          <p>في LoRa بنشتري المدى البعيد عن طريق مطّ الإشارة في الوقت (<span class="ltr">Spreading Factor: SF7 → SF12</span>). شوف التكلفة لرسالة 25 بايت تحت قانون الـ 1%:</p>
+          <p class="mt-1.5">الفرق بين <strong>SF7</strong> و <strong>SF12</strong> هو <strong>~24 ضعف</strong> في وقت الهوا! كل ما تبعد، الرسايل المسموحة في الساعة بتنهار.</p>
+        `,
+        whyHere: `جدول أرقام مهم جداً (Review Q15): مقارنة SF7 بـ SF12.`,
+        extraTitle: 'جدول الـ Spreading Factors (1% Duty Cycle)',
+        extraTone: 'emerald',
+        table: {
+          headers: ['SF', 'وقت الهوا (Airtime)', 'رسائل / ساعة', 'الفاصل الزمني'],
+          rows: [
+            ['<span class="ltr">SF7</span>', '<span class="ltr">62 ms</span>', '<span class="ltr">583 / h</span>', 'كل <span class="ltr">6 s</span>'],
+            ['<span class="ltr">SF8</span>', '<span class="ltr">113 ms</span>', '<span class="ltr">318 / h</span>', 'كل <span class="ltr">11 s</span>'],
+            ['<span class="ltr">SF9</span>', '<span class="ltr">206 ms</span>', '<span class="ltr">174 / h</span>', 'كل <span class="ltr">21 s</span>'],
+            ['<span class="ltr">SF10</span>', '<span class="ltr">412 ms</span>', '<span class="ltr">87 / h</span>', 'كل <span class="ltr">41 s</span>'],
+            ['<span class="ltr">SF11</span>', '<span class="ltr">823 ms</span>', '<span class="ltr">43 / h</span>', 'كل <span class="ltr">82 s</span>'],
+            ['<span class="ltr">SF12</span>', '<span class="ltr">1.5 s</span>', '<span class="ltr">24 / h</span>', 'كل <span class="ltr">2.5 min</span>']
+          ]
+        }
+      },
+      {
+        num: 27, section: 4, cat: 'الراديوهات و LoRa', tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "LoRa is long range, so it must be fast."',
+        translator: `
+          <p><strong>تصحيح المغالطة:</strong> عند <span class="ltr">SF12</span> (اللي بيديك المدى البعيد)، رسالة 12 بايت بتاخد <strong><span class="ltr">1.5 s</span></strong> في الهوا. بقانون الـ 1%: <span class="ltr">1.5 / 0.01 = 150 s</span> يعني <strong>رسالة واحدة كل دقيقتين ونص بالقانون!</strong></p>
+          <p class="mt-1.5"><strong>ينفع لـ:</strong> بايتات قليلة كام مرة في الساعة ببطارية تعيش سنين. <strong>ما ينفعش لـ:</strong> تحديث Firmware (OTA)، صور، أو أوامر من السيرفر للجهاز (Downlink) لأن أجهزة Class A بتسمع لثانية واحدة بعد الإرسال وتنام.</p>
+        `,
+        whyHere: `بيمنعك تختار LoRaWAN لنظام محتاج يبعت صور أو تحديثات أو قراءة كل ثانية.`
+      },
+
+      // ==================== 5. HTTP & REST للأجهزة (28-32) ====================
+      {
+        num: 28, section: 5, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'HTTP and REST for devices',
+        translator: `
+          <p><strong>بوابة القسم التالت:</strong> دلوقتي هنطلع لطبقة التطبيقات ونشوف شكل <strong>HTTP/REST</strong> لما نستخدمه مع أسطول أجهزة IoT، وإزاي نخلي إعادة المحاولة آمنة من غير ما نوقع السيرفر.</p>
+        `,
+        whyHere: `تجهيز لحساب تكلفة HTTP الحقيقية اللي هتخلينا نروح لـ MQTT في L7.`
+      },
+      {
+        num: 29, section: 5, cat: 'HTTP & REST', tone: 'amber',
+        enTitle: 'HTTP, in the shape a device sees it',
+        translator: `
+          <p>بروتوكول HTTP نصي ومقروء بس <strong>ضخم جداً</strong>: عشان تبعت <span class="ltr">{"t":2345}</span> (10 بايت)، بتبعت معاها <strong><span class="ltr">~210 bytes</span> هيدرز</strong>! أهم هيدر هو <strong><span class="ltr">Connection: keep-alive</span></strong> عشان تعمل Handshake مرة في الساعة بدل مع كل قراءة.</p>
+          <p class="mt-1.5"><strong>5 أكواد حالة (غير 200) لازم كود الجهاز يتعامل معاهم:</strong></p>
+          <ul class="list-disc list-inside space-y-1 mt-1">
+            <li><span class="ltr">201</span> Created (اتخزنت) · <span class="ltr">204</span> Accepted, no content.</li>
+            <li><span class="ltr">409</span> Duplicate → <strong>اعتبرها نجاح!</strong> (الرسالة وصلت أصلاً في المحاولة اللي فاتت).</li>
+            <li><span class="ltr">429</span> Slow down (هدّي السرعة) · <span class="ltr">503</span> Try later (السيرفر مشغول).</li>
+          </ul>
+        `,
+        whyHere: `سؤال Review Q16 بيسأل نصاً عن الـ 5 أكواد دول ومعنى كل واحد.`
+      },
+      {
+        num: 30, section: 5, cat: 'HTTP & REST', tone: 'cyan',
+        enTitle: 'Designing the API for 200 nodes',
+        translator: `
+          <p>5 قواعد لتصميم REST API لأسطول أجهزة:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong>موارد مش أفعال:</strong> <span class="ltr">/v1/nodes/{id}/readings</span> مش <span class="ltr">/getReading</span>.</li>
+            <li><strong>Versioned من أول يوم (<span class="ltr">/v1</span>):</strong> لأن الـ 500 جهاز مش هيتحدثوا في نفس اليوم.</li>
+            <li><strong><span class="ltr">Batch endpoint</span>:</strong> بعد انقطاع النت، الجهاز يبعت 10 قراءات متخزنة كـ Array في اتصال واحد (ده نص الحل لمتطلب المشروع رقم 5!).</li>
+            <li><strong><span class="ltr">Digital Twin</span>:</strong> <span class="ltr">GET</span> للحالة الفعلية (<span class="ltr">reported</span>)، و <span class="ltr">PUT /config</span> للحالة المطلوبة (<span class="ltr">desired</span>).</li>
+            <li><strong>توقيتين (<span class="ltr">Two timestamps</span>):</strong> وقت القياس على الجهاز + وقت الوصول على السيرفر.</li>
+          </ol>
+        `,
+        whyHere: `بتأسسك لـ REST API احترافي وبتربطه بمتطلب المشروع (Review Q26).`
+      },
+      {
+        num: 31, section: 5, cat: 'HTTP & REST', tone: 'emerald',
+        enTitle: 'VOCABULARY: Idempotent',
+        translator: `
+          <p>العملية تكون <strong><span class="ltr">Idempotent</span></strong> لو تكرارها بيدي نفس تأثير عملها مرة واحدة. <strong><span class="ltr">PUT /config</span></strong> idempotent (زي ما تظبط التكييف على 8°C مرتين)، أما <strong><span class="ltr">POST /readings</span></strong> فمش idempotent (زي ما تدوس «أضف للسلة» مرتين).</p>
+        `,
+        whyHere: `على شبكة بتضيع باكتات، الجهاز مش عارف هل الطلب ضاع ولا الرد هو اللي ضاع — فهيعيد الإرسال!`,
+        extraTitle: 'إيه اللي بيحصل لما الجهاز يعيد الإرسال؟',
+        extraTone: 'emerald',
+        table: {
+          headers: ['اللي حصل فعلاً', 'إعادة المحاولة بـ POST', 'إعادة المحاولة بـ PUT'],
+          rows: [
+            ['الطلب نفسه ضاع', 'اتخزنت مرة واحدة ✓', 'اتخزنت مرة واحدة ✓'],
+            ['الرد ضاع (كانت اتخزنت!)', '<span class="text-accentRose font-bold">اتخزنت مرتين ✗</span>', 'اتكتب فوقها نفس القيمة ✓']
+          ]
+        }
+      },
+      {
+        num: 32, section: 5, cat: 'HTTP & REST', tone: 'rose',
+        enTitle: 'Making retries safe',
+        translator: `
+          <p>حاجتين بيمنعوا الكوارث وقت إعادة المحاولة:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li><strong><span class="ltr">Idempotency Key (seq=41)</span>:</strong> الجهاز يبعت رقم تسلسلي مع الـ POST. لو الرد <span class="ltr">201</span> ضاع وعاد الإرسال بـ <span class="ltr">seq=41</span>، السيرفر يرد <strong><span class="ltr">409 Duplicate</span></strong> والجهاز يعتبرها <strong>نجاح</strong>! (أو يستخدم <span class="ltr">PUT /readings/41</span>).</li>
+            <li><strong>تأخير عشوائي (<span class="ltr">Random Jitter</span>):</strong> لو 500 ثلاجة فصل عندهم النت ورجع في نفس الثانية: من غير Jitter هيهجموا <strong>500 طلب/ثانية</strong> ويوقعوا السيرفر (اللي آخره 50 طلب/ثانية) = <strong>هجمة DoS ذاتية!</strong> مع Jitter على 16 ثانية، الحمل ينزل لـ <strong>~31 طلب/ثانية</strong> ويمر بسلام.</li>
+          </ol>
+        `,
+        whyHere: `مطب الـ Thundering Herd والـ Jitter (Review Q18) هيظهر تاني في MQTT (L7) و CoAP (L8)!`,
+        traps: ['409 duplicate = success | بدون Jitter: 500 جهاز = Self-inflicted DoS.']
+      },
+
+      // ==================== 6. الأمان والـ TLS والبطارية (33-38) ====================
+      {
+        num: 33, section: 6, cat: 'الأمان والبطارية', tone: 'rose',
+        enTitle: 'Where the bytes actually go',
+        translator: `
+          <p>تشريح البايتات لقراءة واحدة <span class="ltr">{"t":2345}</span> (<strong>12 B</strong>) عبر HTTPS على Wi-Fi (والاتصال <strong>مفتوح أصلاً</strong>!):</p>
+          <p class="mt-1.5"><strong>96.5% من الإرسال مجرد «ظرف»!</strong> هيدر HTTP لوحده 18 ضعف القراءة، والراديو شغال 28 ضعف الوقت المطلوب للداتا.</p>
+        `,
+        whyHere: `أرقام أساسية جداً في Review Q19: 341 B on the wire → كفاءة 3.5% فقط!`,
+        extraTitle: 'تفصيل الـ 341 بايت على السلك',
+        extraTone: 'rose',
+        code: `802.11 MAC + LLC  :  38 B
+IPv4 header       :  20 B
+TCP header        :  32 B
+TLS record + MAC  :  29 B
+HTTP headers      : 210 B
+Payload {"t":2345}:  12 B
+-------------------------
+Total on the wire : 341 B  -> Efficiency = 12 / 341 = 3.5%`
+      },
+      {
+        num: 34, section: 6, cat: 'الأمان والبطارية', tone: 'rose',
+        enTitle: 'And then there is TLS',
+        translator: `
+          <p>لو فتحت اتصال TLS جديد مع كل قراءة (12 B): هتدفع <strong><span class="ltr">380 ms</span></strong> و <strong><span class="ltr">3800 B</span></strong> و <strong><span class="ltr">152 mJ</span></strong>! أكبر عنصر هو <strong>سلسلة الشهادات (<span class="ltr">Certificate chain = 2.8 KB</span>)</strong> اللي أصلاً أكبر من رام الـ Uno كلها (<span class="ltr">2 KB</span>)، وأبطأ خطوة هي الـ Key exchange (<span class="ltr">ECDHE = 180 ms</span> CPU time).</p>
+          <p class="mt-1.5"><strong>الحل:</strong> سيب الاتصال مفتوح، أو استخدم <strong><span class="ltr">TLS 1.3 PSK Session Resumption</span></strong> (لفة واحدة، بدون شهادة، <span class="ltr">~300 B</span> و <span class="ltr">~60 ms</span>). وكمان 500 ثلاجة بتعمل Handshake كل دقيقة بتهلك CPU السيرفر — وده السبب الرئيسي لـ <strong>MQTT (L7)</strong>.</p>
+        `,
+        whyHere: `سؤال Review Q20 بيسأل نصاً عن أكبر عنصر في TLS (2.8 KB cert chain) والحل.`
+      },
+      {
+        num: 35, section: 6, cat: 'الأمان والبطارية', tone: 'emerald',
+        enTitle: 'What it costs the battery: one reading a minute',
+        translator: `
+          <p>أقوى رقم في المحاضرة كلها! على بطارية <span class="ltr">2000 mAh</span> (استهلاك الراديو فقط) بمعدل قراءة كل دقيقة (60/ساعة):</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-1.5">
+            <li><strong>اتصال TLS جديد كل مرة (<span class="ltr">152 mJ</span>):</strong> البطارية تموت في <strong><span class="ltr">108 أيام</span> (3 شهور ونص)</strong>!</li>
+            <li><strong>إعادة استخدام الاتصال (<span class="ltr">16 mJ</span>):</strong> البطارية تعيش <strong><span class="ltr">1030 يوم</span> (2.8 سنة)</strong>!</li>
+          </ul>
+          <p class="mt-1.5">طريقتين تكسب بيهم: تحافظ على الاتصال مفتوح، أو تبعت قراءات أقل.</p>
+        `,
+        whyHere: `ده بالضبط الرقم الذهبي اللي بتدعم بيه إجابتك في Q2 و Q3 (Review Q21).`,
+        traps: ['Fresh TLS (152 mJ) = 108 days | Reused connection (16 mJ) = 1030 days (2.8 years)!']
+      },
+      {
+        num: 36, section: 6, cat: 'الأمان والبطارية', tone: 'emerald',
+        enTitle: 'Worked example, two ways to move eight bytes',
+        translator: `
+          <p>مقارنة نقل نفس الـ <strong>8 bytes</strong> بطريقتين:</p>
+          <p class="mt-1.5">فرق <strong>~12 ضعف</strong> (لو الاتصال مفتوح) أو <strong>~100 ضعف</strong> (لو بتعيد الاتصال كل مرة) — ده الفرق بين جهاز يعيش <strong>سنة</strong> وجهاز يموت في <strong>شهر</strong>!</p>
+        `,
+        whyHere: `سؤال Review Q22 وجسر مباشر لبروتوكول CoAP في L8.`,
+        extraTitle: '6LoWPAN + CoAP ضد HTTPS (لـ 8 B Payload)',
+        extraTone: 'emerald',
+        code: `1) 6LoWPAN + CoAP (1 link):
+   MAC+CRC(13) + IPHC(2) + NHC(1) + CoAP(4) + payload(8) = 28 B
+   Efficiency = 8 / 28 = 29%
+
+2) HTTPS on Wi-Fi (connection reused):
+   337 B on wire -> Efficiency = 8 / 337 = 2.4%   (~12x worse)
+   (Fresh TLS handshake: ~3.8 KB -> < 0.3% eff, ~100x worse)`
+      },
+      {
+        num: 37, section: 6, cat: 'الأمان والبطارية', tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "Just use HTTPS, it\'s standard."',
+        translator: `
+          <p><strong>تصحيح المغالطة:</strong> «قياسي» حاجة و«مناسب لميزانية الطاقة» حاجة تانية! الـ HTTPS ممتاز بين <strong>الـ Gateway والكلاود</strong> (كهرباء دايمة، TCP كامل، ذاكرة للشهادات)، لكنه غلط تماماً على عقدة بطارية ورا راديو 127 بايت.</p>
+          <p class="mt-1.5"><strong>معمارية الكورس:</strong> بروتوكول خفيف ناحية الحساس + HTTPS ناحية الإنترنت + <strong>Gateway</strong> في النص يترجم بينهم (L9).</p>
+        `,
+        whyHere: `بيجاوب على Review Q23: إمتى HTTPS يكون هو الاختيار الصح؟`
+      },
+      {
+        num: 38, section: 6, cat: 'الأمان والبطارية', tone: 'amber',
+        enTitle: 'A COMMON BELIEF: "The device can have a public IP and we\'ll just connect to it."',
+        translator: `
+          <p><strong>تصحيح المغالطة:</strong> حتى لو معاك IPv6 وعنوان عام، 3 حواجز مستقلة بتمنع السيرفر يتصل بجهازك: (1) الـ <strong>NAT</strong>، (2) الـ <strong>Firewall</strong> بتاع العيادة بيقفل أي Inbound، (3) الـ <strong>Sleep</strong> (الجهاز مطفي 59 ثانية في الدقيقة — الباكت اللي يوصل لراديو نايم مش بيتأخر، ده بيضيع للأبد!).</p>
+          <p class="mt-1.5"><strong>القاعدة:</strong> الأجهزة هي اللي تبدأ الاتصال، والسيرفرات ترد.</p>
+        `,
+        whyHere: `تأكيد نهائي على قاعدة الاتجاه الواحد (Review Q4).`
+      },
+
+      // ==================== 7. مشروع الكورس (39-41) ====================
+      {
+        num: 39, section: 7, cat: 'فاصل', tone: 'cyan', isDivider: true,
+        enTitle: 'Course Project briefing',
+        translator: `
+          <p><strong>بوابة مشروع الكورس:</strong> السلايدين الجايين فيهم شروط المشروع الـ 10 الإجبارية ومواعيد التسليم (عليهم أسئلة في Review 5).</p>
+        `,
+        whyHere: `الدكتور ربط المشروع مباشرة بالمحاضرات عشان كل متطلب ليه محاضرته.`
+      },
+      {
+        num: 40, section: 7, cat: 'المشروع', tone: 'emerald',
+        enTitle: 'The Course Project, ten mandatory requirements',
+        translator: `
+          <p>الـ 10 متطلبات الإجبارية (لازم يتعرضوا <strong>Live</strong> — مفيش درجات على Screenshots!):</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5 text-xs sm:text-sm">
+            <li>حساسين من نوعين مختلفين على الأقل (L3, L4).</li>
+            <li>تبرير اختيار البوردة بناءً على قيد (L1).</li>
+            <li>كود Non-blocking <strong>بدون أي <span class="ltr">delay()</span> في أي Loop</strong> (L2, L5).</li>
+            <li>بروتوكول شبكة تقدر تدافع عنه (L6, L7, L8 — <em>يبدأ اليوم</em>).</li>
+            <li><span class="text-accentRose font-bold">تحمّل انقطاع النت بدون فقد قراءات</span> (L7, L9).</li>
+            <li>تخزين يجاوب على Date-range query (L10).</li>
+            <li>تنبيه يوصل لبني آدم فعلياً (L9, L10).</li>
+            <li><span class="text-accentRose font-bold">تحديث عن بُعد (OTA) يُعرض عملياً</span> (L10).</li>
+            <li><span class="text-accentRose font-bold">ميزانية طاقة مقاسة فعلياً مش تقديرية</span> (L11).</li>
+            <li>نموذج تهديدات (Threat model) وحماية أهم 3 مخاطر (L12).</li>
+          </ol>
+        `,
+        whyHere: `الدكتور بينبه إن المتطلبات <strong>5 و 8 و 9</strong> هي اللي الفرق بتأجلها لآخر لحظة وتقع فيها!`
+      },
+      {
+        num: 41, section: 7, cat: 'المشروع', tone: 'cyan',
+        enTitle: 'Themes, milestones and teams',
+        translator: `
+          <p><strong>الأفكار المقترحة:</strong> Cold chain، مراقبة بيئة، زراعة ذكية، مراقبة اهتزازات مصانع، إشغال وطاقة، أو فكرتك الخاصة بشرط تحقق الـ 10 متطلبات.</p>
+          <p class="mt-1.5"><strong>الفرق والمواعيد:</strong> فرق من <strong>3 أو 4 طلبة</strong>. الأسبوع 6 تكوين الفرق وفكرة مبدئية ← الأسبوع 7 Scope clinic ← <strong>الأسبوع 8 Architecture review</strong> (الـ 10 متطلبات متوزعة) ← <strong>الأسبوع 10 Integration checkpoint</strong> (شغال End-to-End حتى لو بشكل مبدئي) ← الأسبوع 12 العرض النهائي والمناقشة الشفوية.</p>
+        `,
+        whyHere: `مواعيد الأسبوع 8 و 10 وحجم الفريق عليهم أسئلة مباشرة في Review Q27 & Q28.`
+      },
+
+      // ==================== 8. أسئلة المراجعة (42-46) ====================
+      {
+        num: 42, section: 8, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 1 of 5 · The stack, in IoT terms (Q1–Q5)',
+        translator: `<p>أسئلة المراجعة من 1 لـ 5 على TCP/UDP والـ NAT وطرق توصيل الأوامر للجهاز. اضغط على أي سؤال لفتح الإجابة النموذجية.</p>`,
+        whyHere: `اختبر نفسك في القسم الأول قبل ما تتحرك للي بعده.`,
+        qa: [
+          { q: 'Q1: Which two assumptions does TCP make that a node asleep 59 seconds in 60 breaks?', a: 'That the peer is awake, and that the connection is worth keeping open.', tip: 'TCP بيفترض إنك صاحي على طول.' },
+          { q: 'Q2: TCP or UDP: what does each one cost you?', a: 'TCP costs a handshake and a connection you must maintain. UDP costs you writing whatever reliability you need yourself.', tip: 'TCP = Handshake + State | UDP = أنت تكتب الـ Retry.' },
+          { q: 'Q3: What does NAT do, and is it a security feature?', a: 'Many private devices share one public address; the router rewrites addresses and ports on the way out and remembers the mapping. No, it is NOT a security feature.', tip: 'اوعى تقول NAT ميزة أمان!' },
+          { q: 'Q4: Why can the district server not open a connection to a fridge node? Two independent reasons.', a: 'No NAT row matches, so the router drops the inbound packet; and the node is asleep 59 seconds in 60. (The clinic firewall is a third.)', tip: 'NAT + Sleep (+ Firewall).' },
+          { q: 'Q5: Poll, webhook, or long-lived connection: which gets a command to the node, and what is wrong with the other two?', a: 'The long-lived outbound connection. Polling has N/2 latency and pays for every empty answer; a webhook is impossible because the node has no reachable address.', tip: 'الاتصال الطالع لبرا هو الحل (MQTT).' }
+        ]
+      },
+      {
+        num: 43, section: 8, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 2 of 5 · IPv6 and 6LoWPAN (Q6–Q10)',
+        translator: `<p>أسئلة المراجعة من 6 لـ 10 على SLAAC وضغط الهيدر IPHC وحسابات فقدان الـ Fragmentation.</p>`,
+        whyHere: `ركز على أرقام Q9 و Q10 (23% و 41%).`,
+        qa: [
+          { q: 'Q6: What is SLAAC, and why does it matter for 500 nodes in forty clinics?', a: 'The router advertises a prefix and the node adds its own identifier: a global address with no server, no state, no lease. Nobody runs a DHCP server at each site.', tip: 'عنوان تلقائي بدون DHCP.' },
+          { q: 'Q7: A 1280-byte IPv6 MTU, a 127-byte frame. Name the two tools 6LoWPAN uses, and the one to avoid.', a: 'Header compression (IPHC) and fragmentation. Avoid fragmentation.', tip: 'استخدم الضغط واهرب من التجزئة.' },
+          { q: 'Q8: About 81 bytes of a frame are usable. How much does the IPv6 header take, and how small can IPHC make it?', a: '40 bytes (half the budget). Best case: 2 bytes (20x smaller) for two link-local nodes on the same link.', tip: '40 B → 2 B (توفير 20 ضعف).' },
+          { q: 'Q9: With 5% frame loss, what share of 5-fragment messages is lost?', a: '1 - 0.95^5 ≈ 23%. One lost fragment discards the whole message.', tip: 'احفظ القانون: 1 - (1 - p)^k.' },
+          { q: 'Q10: Read the loss curve: 10% frame loss and 5 fragments. What share of messages is lost, and what is the fix?', a: '1 - 0.9^5 ≈ 41%. The fix is to keep every message inside one frame.', tip: 'الحل دايماً: كل رسالة في فريم واحد.' }
+        ]
+      },
+      {
+        num: 44, section: 8, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 3 of 5 · Mesh, radios and airtime (Q11–Q15)',
+        translator: `<p>أسئلة المراجعة من 11 لـ 15 على RPL والـ Mesh وقانون الـ 1% Duty Cycle و LoRa SF7–SF12.</p>`,
+        whyHere: `دي الأرقام اللي الدكتور بيجيبها في Q1 و Q3.`,
+        qa: [
+          { q: 'Q11: RPL’s metric is not hop count. What does it count, and why?', a: 'ETX (expected transmissions). Every retry turns the radio on again, and energy is the real cost.', tip: 'ETX عشان الطاقة مش عدد القفزات.' },
+          { q: 'Q12: Mesh or star: what does a mesh buy, and what does it cost?', a: 'Buys coverage and self-healing when a link degrades. Costs energy and latency: a two-hop mesh uses about twice (2x) the fleet energy.', tip: 'Mesh = تغطية وإصلاح ذاتي، تمنه 2× طاقة.' },
+          { q: 'Q13: A 1% duty cycle allows how many seconds an hour? At SF12 a 12-byte payload takes 1.5 s: how often may a node send?', a: '36 seconds an hour. 1.5 s ÷ 0.01 = 150 s, so one message every 2.5 minutes, by law.', tip: '3600 × 0.01 = 36 s | 1.5 / 0.01 = 150 s.' },
+          { q: 'Q14: On the range-against-speed chart, which radios are far and slow, and which are near and fast?', a: 'LoRa and NB-IoT / LTE-M: kilometres, slow. Wi-Fi: tens of metres, fast. BLE and Zigbee / Thread sit in between at short range.', tip: 'المدى عكس السرعة.' },
+          { q: 'Q15: SF7 against SF12: airtime and messages an hour for a 25-byte frame?', a: 'SF7: 62 ms, 583/hour. SF12: 1.5 s, 24/hour. SF12 reaches further but uses ~24x more airtime.', tip: 'SF12 بياكل 24 ضعف وقت الهوا بتاع SF7.' }
+        ]
+      },
+      {
+        num: 45, section: 8, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 4 of 5 · HTTP and REST for devices (Q16–Q23)',
+        translator: `<p>أهم مجموعة أسئلة مراجعة في المحاضرة (Q16–Q23): أكواد HTTP، الـ Idempotency، الـ Jitter، الـ 341 بايت، الـ TLS، وعمر البطارية (108 ضد 1030 يوم).</p>`,
+        whyHere: `كل سؤال هنا مرشح قوي جداً للفاينل.`,
+        qa: [
+          { q: 'Q16: Beyond 200, which five status codes must your firmware handle, and what does each mean?', a: '201 created, 204 accepted/no content, 409 duplicate (treat as success), 429 slow down, 503 try later.', tip: 'احفظ الخمسة دول صم.' },
+          { q: 'Q17: Your node retries a POST after a timeout. What must be true of the endpoint, and what should the server return?', a: 'It must be idempotent (via a sequence number or UUID). A duplicate gets 409, and the node treats that as success.', tip: 'seq/UUID + رد 409 = نجاح.' },
+          { q: 'Q18: 500 nodes lose the link at the same instant. What must your backoff include, and why?', a: 'Random jitter. Without it they all retry in the same second and take the server down (self-inflicted DoS).', tip: 'Random Jitter يمنع الـ DoS الذاتي.' },
+          { q: 'Q19: A 12-byte reading over HTTPS on Wi-Fi, connection already open: how many bytes on the wire, and what efficiency?', a: 'About 341 bytes, so 12 / 341 ≈ 3.5%. The HTTP headers alone are 210 bytes.', tip: '341 B → كفاءة 3.5% بس.' },
+          { q: 'Q20: In a full TLS handshake, which single item is the biggest, and what is the fix?', a: 'The certificate chain (2.8 kB, larger than an Uno’s RAM). Fix: hold the connection open, or resume the session (~300 B, 1 RTT).', tip: '2.8 KB Cert chain → الحل: Reuse أو PSK resumption.' },
+          { q: 'Q21: One reading a minute, 2000 mAh, radio only. Battery life with fresh TLS vs reused connection?', a: 'Fresh (152 mJ): ~108 days. Reused (16 mJ): ~1030 days (2.8 years).', tip: '108 يوم ضد 1030 يوم!' },
+          { q: 'Q22: 8 bytes over 6LoWPAN and CoAP on one link: total on air, and efficiency? Against HTTPS?', a: '28 bytes, 8/28 ≈ 29%. HTTPS on a reused connection is ~2.4% — a factor of ~12x.', tip: '28 B (29%) ضد 337 B (2.4%).' },
+          { q: 'Q23: Give one requirement for which HTTPS on the node is the right answer.', a: 'A mains-powered node on Wi-Fi with a full TCP stack, where auditability and standard tooling matter more than joules (e.g., Gateway → Cloud).', tip: 'كهرباء دايمة + Wi-Fi + Gateway للكلاود.' }
+        ]
+      },
+      {
+        num: 46, section: 8, cat: 'مراجعة', tone: 'emerald',
+        enTitle: 'Review 5 of 5 · Course Project briefing (Q24–Q28)',
+        translator: `<p>أسئلة المراجعة من 24 لـ 28 على شروط ومواعيد مشروع الكورس.</p>`,
+        whyHere: `مراجعة سريعة لتفاصيل المشروع.`,
+        qa: [
+          { q: 'Q24: How many sensor types must your project acquire from, and what must its firmware never contain?', a: 'At least two different sensor types. No delay() in any loop (non-blocking firmware).', tip: 'حساسين مختلفين + ممنوع delay().' },
+          { q: 'Q25: Which project requirement does today’s lecture open, and which lectures complete it?', a: 'Requirement 4: move data over a network protocol you can defend. Completed by Lectures 6, 7, and 8.', tip: 'متطلب 4 ← L6, L7, L8.' },
+          { q: 'Q26: Requirement 5 says survive an outage without losing readings. Which part of today’s API design is the server half of that?', a: 'The batch endpoint: the node buffers readings and posts them as one array on one connection when the link returns.', tip: 'Batch endpoint لرفع المخزون مرة واحدة.' },
+          { q: 'Q27: What is due in week 8, and what in week 10?', a: 'Week 8: architecture review (10 requirements mapped). Week 10: integration checkpoint (end-to-end, badly).', tip: 'W8 معمارية | W10 تجميع End-to-End.' },
+          { q: 'Q28: How big is a team, and what does every student leave today with?', a: '3 or 4 people. A candidate idea written against the template, defended at the Preparation 3 scope clinic next week.', tip: '3–4 طلبة.' }
+        ]
+      },
+      {
+        num: 47, section: 8, cat: 'فاصل', tone: 'cyan',
+        enTitle: 'Next: Lecture 7 — MQTT, Publish, Subscribe, and Stop Asking',
+        translator: `
+          <p>عاش! كده خلصت المحاضرة السادسة (47 سلايد) وفهمت ليه HTTP مكلف ووحيد الاتجاه. المحاضرة الجاية <strong>L07: MQTT</strong> هي الحل اللي الصناعة بنته عشان المشكلة دي بالضبط: اتصال واحد مفتوح، <strong>Broker</strong> في النص، وتلات مستويات <strong>QoS</strong>.</p>
+        `,
+        whyHere: `قفلة تربط كل اللي حسبناه في L6 بالبروتوكول الأهم في الكورس (L7).`
+      }
+    ];
+
+    // ==================== STATE & DOM ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topSlideBadge = document.getElementById('topSlideBadge');
+    const progressBar = document.getElementById('progressBar');
+    const bottomSectionLabel = document.getElementById('bottomSectionLabel');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    function getTone(tone) {
+      switch (tone) {
+        case 'amber':
+          return { pill: 'bg-accentAmber/15 text-accentAmber border-accentAmber/30', box: 'border-accentAmber/30 bg-accentAmber/[0.06]', text: 'text-accentAmber', dot: 'bg-accentAmber' };
+        case 'emerald':
+          return { pill: 'bg-accentEmerald/15 text-accentEmerald border-accentEmerald/30', box: 'border-accentEmerald/30 bg-accentEmerald/[0.06]', text: 'text-accentEmerald', dot: 'bg-accentEmerald' };
+        case 'rose':
+          return { pill: 'bg-accentRose/15 text-accentRose border-accentRose/30', box: 'border-accentRose/35 bg-accentRose/[0.07]', text: 'text-accentRose', dot: 'bg-accentRose' };
+        default:
+          return { pill: 'bg-accentCyan/15 text-accentCyan border-accentCyan/30', box: 'border-accentCyan/30 bg-accentCyan/[0.06]', text: 'text-accentCyan', dot: 'bg-accentCyan' };
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.add('hidden'), 2600);
+    }
+
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(x => x.id === s.section);
+      const tone = getTone(s.tone);
+
+      topSlideBadge.textContent = `${s.num} / 47`;
+      bottomSectionLabel.textContent = sec ? sec.name : '';
+      progressBar.style.width = `${((index + 1) / SLIDES.length) * 100}%`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === SLIDES.length - 1;
+
+      // Structured visual / table / code / formula card
+      let extraHTML = '';
+      if (s.table || s.code || s.formula) {
+        const et = getTone(s.extraTone || s.tone);
+        let inner = '';
+        if (s.code) inner += `<div class="code-block">${s.code}</div>`;
+        if (s.formula) inner += `<div class="formula-block">${s.formula}</div>`;
+        if (s.table) {
+          inner += `
+            <div class="overflow-x-auto">
+              <table class="mini-table">
+                <thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${s.table.rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          `;
+        }
+        extraHTML = `
+          <section class="rounded-2xl border ${et.box} p-4">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-2 h-2 rounded-full ${et.dot}"></span>
+              <h3 class="text-xs sm:text-sm font-bold ${et.text}">${s.extraTitle || 'تفاصيل وأرقام'}</h3>
+            </div>
+            ${inner}
+          </section>
+        `;
+      }
+
+      // Traps / Key Numbers strip
+      let trapsHTML = '';
+      if (s.traps && s.traps.length > 0) {
+        trapsHTML = `
+          <section class="rounded-2xl border border-accentAmber/35 bg-accentAmber/[0.07] p-3.5 sm:p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2 h-2 rounded-full bg-accentAmber"></span>
+              <h3 class="text-xs sm:text-sm font-bold text-accentAmber">أرقام ومطبات الامتحان</h3>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-textMain/95 leading-relaxed">
+              ${s.traps.map(t => `<li class="flex items-start gap-2"><span class="text-accentAmber font-bold">•</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      // Interactive Q&A Accordion for Review Slides (42-46)
+      let qaHTML = '';
+      if (s.qa && s.qa.length > 0) {
+        qaHTML = `
+          <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-borderCol/80">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-accentEmerald"></span>
+                <h3 class="text-xs sm:text-sm font-bold text-accentEmerald">اختبر نفسك (اضغط على السؤال للإجابة)</h3>
+              </div>
+              <button
+                id="toggleAllQaBtn"
+                type="button"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-canvas hover:bg-surfaceAlt border border-borderCol text-accentCyan transition-colors"
+              >
+                إظهار الكل
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${s.qa.map(item => `
+                <div class="qa-card rounded-xl bg-canvas border border-borderCol overflow-hidden">
+                  <button
+                    type="button"
+                    class="qa-toggle w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface/60 transition-colors"
+                    dir="ltr"
+                  >
+                    <span class="ltr-plain text-xs sm:text-[13px] font-semibold text-textMain leading-relaxed">${item.q}</span>
+                    <svg class="qa-chevron w-4 h-4 text-accentCyan flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="qa-answer hidden px-3.5 pb-3 pt-2 border-t border-borderCol/60 bg-accentEmerald/[0.05] space-y-1.5">
+                    <p class="ltr-plain text-xs sm:text-[13px] text-accentEmerald leading-relaxed text-left" dir="ltr">${item.a}</p>
+                    ${item.tip ? `<p class="text-[11px] sm:text-xs text-accentAmber/90 pt-1 border-t border-borderCol/40">💡 ${item.tip}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const card1Title = s.isDivider ? 'بوابة قسم جديد' : 'المترجم والشارح';
+
+      slideContainer.classList.remove('animate-slide');
+      void slideContainer.offsetWidth;
+      slideContainer.classList.add('animate-slide');
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header -->
+        <div class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${tone.pill}">
+              ${s.cat}
+            </span>
+            <span class="ltr-plain text-xs font-bold text-accentCyan bg-accentCyan/10 px-2.5 py-0.5 rounded-md border border-accentCyan/20">
+              Slide ${s.num} / 47
+            </span>
+          </div>
+          <h1 class="ltr-plain text-base sm:text-lg font-semibold text-white leading-snug text-left" dir="ltr">
+            ${s.enTitle}
+          </h1>
+        </div>
+
+        <!-- Card 1: المترجم والشارح -->
+        <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b border-borderCol/80">
+            <span class="w-2 h-2 rounded-full ${tone.dot}"></span>
+            <h2 class="text-xs sm:text-sm font-bold ${tone.text}">${card1Title}</h2>
+          </div>
+          <div class="text-sm sm:text-[15px] text-textMain/95 leading-[1.85]">
+            ${s.translator}
+          </div>
+        </section>
+
+        ${qaHTML}
+        ${extraHTML}
+        ${trapsHTML}
+
+        <!-- Card 2: ليه الدكتور حط السلايد دي هنا؟ -->
+        <section class="rounded-2xl bg-surface border border-accentAmber/25 p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-accentAmber"></span>
+            <h2 class="text-xs sm:text-sm font-bold text-accentAmber">ليه الدكتور حط السلايد دي هنا؟</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-textMain/90 leading-[1.8]">
+            ${s.whyHere}
+          </p>
+        </section>
+      `;
+
+      // Bind Q&A accordion listeners
+      if (s.qa && s.qa.length > 0) {
+        const qaButtons = slideContainer.querySelectorAll('.qa-toggle');
+        const toggleAllBtn = document.getElementById('toggleAllQaBtn');
+        let allOpen = false;
+
+        qaButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.qa-card');
+            card.querySelector('.qa-answer').classList.toggle('hidden');
+            card.querySelector('.qa-chevron').classList.toggle('rotate-180');
+          });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+          allOpen = !allOpen;
+          slideContainer.querySelectorAll('.qa-answer').forEach(ans => ans.classList.toggle('hidden', !allOpen));
+          slideContainer.querySelectorAll('.qa-chevron').forEach(ch => ch.classList.toggle('rotate-180', allOpen));
+          toggleAllBtn.textContent = allOpen ? 'إخفاء الكل' : 'إظهار الكل';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        localStorage.setItem('iot_l6_last_slide', String(s.num));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== TOC DRAWER ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const matches = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const blob = (
+            s.num + ' ' +
+            s.enTitle + ' ' +
+            s.cat + ' ' +
+            sec.name + ' ' +
+            s.translator.replace(/<[^>]+>/g, ' ') + ' ' +
+            (s.traps ? s.traps.join(' ') : '') + ' ' +
+            (s.code || '') + ' ' +
+            (s.formula || '')
+          ).toLowerCase();
+          return blob.includes(q);
+        });
+
+        if (matches.length === 0) return;
+
+        const group = document.createElement('div');
+        group.className = 'space-y-1.5';
+
+        const heading = document.createElement('div');
+        heading.className = 'text-[11px] font-bold text-accentCyan/90 px-2 pt-1 pb-0.5 sticky top-0 bg-canvas/95 backdrop-blur-xs';
+        heading.textContent = sec.name;
+        group.appendChild(heading);
+
+        matches.forEach(s => {
+          const idx = s.num - 1;
+          const isActive = idx === currentIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-accentCyan/15 border-accentCyan/40 text-white'
+              : 'bg-surface/70 hover:bg-surfaceAlt border-borderCol/70 text-textMain/85'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="ltr-plain text-xs font-medium truncate text-left" dir="ltr">${s.enTitle}</div>
+            </div>
+            <span class="ltr-plain text-[11px] font-bold px-2 py-0.5 rounded-md flex-shrink-0 ${
+              isActive ? 'bg-accentCyan text-canvas' : 'bg-canvas text-textMuted border border-borderCol'
+            }">
+              ${s.num}
+            </span>
+          `;
+
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+
+          group.appendChild(btn);
+        });
+
+        tocList.appendChild(group);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p class="text-xs text-textMuted text-center py-8">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.remove('hidden');
+      tocDrawer.classList.remove('translate-x-full');
+      setTimeout(() => tocSearch.focus(), 50);
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.add('hidden');
+      tocDrawer.classList.add('translate-x-full');
+    }
+
+    // ==================== EVENTS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    function handleJump() {
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      if (val >= 1 && val <= SLIDES.length) {
+        renderSlide(val - 1);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else {
+        showToast('اكتب رقم سلايد صحيح من 1 لـ 47.');
+      }
+    }
+
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleJump();
+    });
+
+    // Keyboard shortcuts: ArrowLeft = Next, ArrowRight = Prev, '/' = Search drawer, Escape = Close
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === jumpInput || document.activeElement === tocSearch) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const savedSlide = parseInt(localStorage.getItem('iot_l6_last_slide'), 10);
+        if (!isNaN(savedSlide) && savedSlide >= 1 && savedSlide <= SLIDES.length) {
+          startIdx = savedSlide - 1;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>

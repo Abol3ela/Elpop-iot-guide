@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L03 Sensing the World — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#131A26',
+            surfaceHover: '#192233',
+            borderCol: '#1F2A3D',
+            textMain: '#E6EDF7',
+            textMuted: '#94A3B8',
+            accentCyan: '#38BDF8',
+            accentAmber: '#FBBF24',
+            accentEmerald: '#34D399',
+            accentPurple: '#A78BFA',
+            accentRose: '#FB7185',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base styling & typography */
+    html, body {
+      background-color: #0B0F17;
+      color: #E6EDF7;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Inline LTR technical terms, formulas, units, and register names */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.84em;
+      background-color: rgba(56, 189, 248, 0.08);
+      color: #BAE6FD;
+      padding: 0.05rem 0.36rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Compact LTR code & math blocks */
+    .code-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      background-color: #080C13;
+      color: #E6EDF7;
+      border: 1px solid #1F2A3D;
+      border-radius: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      margin-top: 0.65rem;
+      margin-bottom: 0.5rem;
+      white-space: pre;
+    }
+
+    /* Emerald-tinted formula box */
+    .formula-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      background-color: rgba(52, 211, 153, 0.07);
+      color: #A7F3D0;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      overflow-x: auto;
+      margin-top: 0.6rem;
+      margin-bottom: 0.5rem;
+      white-space: pre;
+    }
+
+    /* Clean dark tables inside slides */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.65rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #1F2A3D;
+    }
+    .mini-table th, .mini-table td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid #1F2A3D;
+      text-align: right;
+      vertical-align: top;
+    }
+    .mini-table th {
+      background-color: #080C13;
+      color: #38BDF8;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Smooth slide enter animation */
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide {
+      animation: slideEnter 0.2s ease-out forwards;
+    }
+
+    /* Subtle dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2A3D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-textMain selection:bg-accentCyan/25 selection:text-white">
+
+  <!-- ==================== COMPACT STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-borderCol">
+    <div class="max-w-[720px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Right side (RTL): Drawer toggle + Lecture badge -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          href="index.html"
+          aria-label="الصفحة الرئيسية"
+          class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-accentCyan transition-colors flex-shrink-0"
+          title="الصفحة الرئيسية"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button
+          id="openDrawerBtn"
+          type="button"
+          aria-label="فتح الفهرس"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-xs font-semibold text-textMuted hover:text-textMain transition-colors flex-shrink-0"
+          title="فتح الفهرس والبحث (اضغط /)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span>الفهرس</span>
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="ltr-plain text-[11px] font-bold px-1.5 py-0.5 rounded bg-accentCyan/15 text-accentCyan border border-accentCyan/25 flex-shrink-0">AI345 · L03</span>
+            <span class="ltr-plain text-xs sm:text-sm font-semibold text-textMain truncate">Sensing the World</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left side (RTL): Progress counter + Quick-Jump input -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="topSlideBadge" class="text-xs font-bold px-2 py-1 rounded-md bg-surface text-accentCyan border border-borderCol whitespace-nowrap">
+          سلايد <span class="ltr-plain">1 / 45</span>
+        </span>
+        <form id="jumpForm" class="flex items-center bg-surface border border-borderCol rounded-lg overflow-hidden focus-within:border-accentCyan/60 transition-colors">
+          <input
+            id="jumpInput"
+            type="number"
+            min="1"
+            max="45"
+            placeholder="1–45"
+            aria-label="انتقال سريع لرقم السلايد"
+            class="w-14 sm:w-16 bg-transparent px-2 py-1 text-xs text-textMain placeholder-textMuted/70 focus:outline-none text-center ltr-plain"
+          />
+          <button
+            type="submit"
+            class="px-2 py-1 text-[11px] font-semibold bg-borderCol/80 hover:bg-accentCyan/20 hover:text-accentCyan text-textMuted transition-colors"
+            title="انتقال"
+          >
+            روح
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-[2px] bg-borderCol/60">
+      <div id="progressBar" class="h-full bg-gradient-to-l from-accentCyan to-accentEmerald transition-all duration-300 ease-out" style="width: 2.22%"></div>
+    </div>
+  </header>
+
+  <!-- Non-blocking Inline Toast (Replaces alert) -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-2 rounded-xl bg-surface border border-accentAmber/40 text-accentAmber text-xs font-semibold shadow-xl"></div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-[720px] mx-auto px-3 sm:px-5 pt-4 pb-24">
+    <article id="slideContainer" class="space-y-3.5 animate-slide">
+      <!-- Dynamically rendered by JS -->
+    </article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION BAR ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur-md border-t border-borderCol">
+    <div class="max-w-[720px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Previous Button (Right in RTL) -->
+      <button
+        id="prevBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-xs sm:text-sm font-bold text-textMain disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>السابق →</span>
+      </button>
+
+      <!-- Center: Current Section + Keyboard Hint -->
+      <div class="flex flex-col items-center justify-center min-w-0 px-1 text-center">
+        <span id="bottomSectionName" class="text-[11px] sm:text-xs font-semibold text-textMuted truncate max-w-[155px] sm:max-w-[300px]">
+          المقدمة ومراجعة الـ GPIO
+        </span>
+        <span class="hidden sm:inline-block text-[10px] text-textMuted/65 mt-0.5">
+          ← التالي &nbsp;|&nbsp; السابق → &nbsp;|&nbsp; / للبحث
+        </span>
+      </div>
+
+      <!-- Next Button (Left in RTL) -->
+      <button
+        id="nextBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/35 text-xs sm:text-sm font-bold text-accentCyan disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>← التالي</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER SEARCHABLE INDEX DRAWER ==================== -->
+  <div id="drawerOverlay" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside
+    id="tocDrawer"
+    aria-label="فهرس المحاضرة الثالثة"
+    class="fixed top-0 right-0 z-50 h-full w-[88vw] max-w-[360px] bg-canvas border-l border-borderCol shadow-2xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-borderCol flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-textMain">فهرس المحاضرة الثالثة (L03)</h2>
+        <p class="text-[11px] text-textMuted mt-0.5">45 سلايد · مطابقة 1-لـ-1 مع الـ PDF</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="إغلاق الفهرس"
+        class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-textMain transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Real-time Search Bar -->
+    <div class="p-3 border-b border-borderCol">
+      <div class="relative">
+        <input
+          id="tocSearch"
+          type="text"
+          placeholder="ابحث (ADC, Ohm, pull-up, Timer0, LDR, aliasing...)"
+          class="w-full bg-surface border border-borderCol rounded-xl pr-9 pl-3 py-2 text-xs text-textMain placeholder-textMuted/70 focus:outline-none focus:border-accentCyan/60 transition-colors"
+        />
+        <svg class="w-4 h-4 text-textMuted absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Grouped Slides List -->
+    <div id="tocList" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- ==================== COMPLETE 45-SLIDE DATASET & LOGIC ==================== -->
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'المقدمة ومراجعة الـ GPIO' },
+      { id: 2, name: 'أساسيات الكهرباء والـ Pull-up' },
+      { id: 3, name: 'كواليس الـ Arduino Core' },
+      { id: 4, name: 'الـ ADC والضوضاء' },
+      { id: 5, name: 'من الأرقام للحقيقة والمعايرة' },
+      { id: 6, name: 'المراجعة والمسائل المحلولة' }
+    ];
+
+    const SLIDES = [
+      // ==================== SECTION 1: المقدمة ومراجعة الـ GPIO (1-5) ====================
+      {
+        num: 1, section: 1, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Sensing the World — Electricity, GPIO and the ADC',
+        translator: `
+          <p>أهلاً بيك في المحاضرة التالتة <span class="ltr">L03 · Sensing the World</span>. في L2 اتعلمت تتحكم في الشريحة وتنور لمبة؛ النهاردة هنعكس الاتجاه ونخلي البوردة <strong>تحس بالعالم الحقيقي وتقراه</strong>.</p>
+          <p class="mt-2">هنمشي سوا من أول الفولت اللي ماشي على السلك النحاس، لحد ما يتحول لرقم جوا متغير في الكود تقدر تدافع عنه قدام أي حد في المعمل أو الامتحان.</p>
+        `,
+        whyHere: `تمهيد للنقلة من عالم السوفتوير النظيف لعالم الفيزياء الحقيقي المليان ضوضاء وأخطاء قياس.`
+      },
+      {
+        num: 2, section: 1, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'From a voltage to a variable, with an error bar',
+        translator: `
+          <p>السؤال المحوري اللي المحاضرة كلها بتجاوب عليه: <strong>إزاي كمية فيزيائية (حرارة، ضوء، ضغط) بتتحول لرقم جوا متغير، والأهم: الرقم ده غلطان بقد إيه؟</strong></p>
+          <p class="mt-2">في عالم الـ IoT، الرقم لوحده من غير هامش خطأ (<span class="ltr">error bar</span>) ملوش قيمة هندسية؛ لازم دايماً تعرف تقول «القراءة كذا، زائد أو ناقص كذا».</p>
+        `,
+        whyHere: `بيثبّت قاعدة المنهج في المعمل والامتحان: أي قياس بدون نسبة عدم يقين (<span class="ltr">uncertainty</span>) يعتبر مجرد حكاية مش علم.`
+      },
+      {
+        num: 3, section: 1, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Where we are',
+        translator: `
+          <p>إحنا دلوقتي في مرحلة <strong><span class="ltr">Sense (L3 &amp; L4)</span></strong> على خريطة الكورس. في L2 علمنا الشريحة تتصرف وتاخد قرارات؛ النهاردة العالم الخارجي هيدخل للشريحة — بس هيدخل <strong>بطيء، مليان <span class="ltr">Noise</span>، وبيكذب عليك</strong> بطرق لازم تحسبها بالأرقام.</p>
+        `,
+        whyHere: `بيربط L2 بـ L3 وبيمهّد للخطوة الجاية في L4 (الـ Digital Buses والمحركات).`
+      },
+      {
+        num: 4, section: 1, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Recap: one pin, three registers',
+        translator: `
+          <p>فاصل مراجعة سريع بيفكرك بآخر حاجة وقفنا عندها في L2 قبل ما نبني عليها الكهرباء والـ Pull-up: إن كل Pin جوا الـ <span class="ltr">ATmega328P</span> بيتحكم فيه 3 ريجسترات (<span class="ltr">DDRx, PORTx, PINx</span>).</p>
+        `,
+        whyHere: `جسر سريع بين البرمجة بالريجسترات في L2 والكهرباء الفعلية على السلك في L3.`
+      },
+      {
+        num: 5, section: 1, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'One pin, four modes',
+        translator: `
+          <p>جوا الـ Pin نفسه فيه <span class="ltr">Output driver</span> بيشغّله الـ <span class="ltr">DDR</span>، ومفتاح لمقاومة <span class="ltr">Pull-up</span> داخلية بيقفله الـ <span class="ltr">PORT</span> لما الـ <span class="ltr">DDR = 0</span>، ودايماً <span class="ltr">PINx</span> بيقرأ الفولت الحقيقي الموجود على السلك أياً كان مين اللي بيتحكم فيه:</p>
+          <table class="mini-table">
+            <thead><tr><th><span class="ltr">DDR</span></th><th><span class="ltr">PORT</span></th><th>حالة الـ Pin الفعلية</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ltr">0</span></td><td><span class="ltr">0</span></td><td><strong>Input, floating</strong> (طاير في الهوا وعشوائي)</td></tr>
+              <tr><td><span class="ltr">0</span></td><td><span class="ltr">1</span></td><td><strong>Input, pull-up ON</strong> (مقاومة الرفع الداخلية شغالة)</td></tr>
+              <tr><td><span class="ltr">1</span></td><td><span class="ltr">0</span></td><td><strong>Output, driven LOW</strong> (بيطلع <span class="ltr">0 V</span>)</td></tr>
+              <tr><td><span class="ltr">1</span></td><td><span class="ltr">1</span></td><td><strong>Output, driven HIGH</strong> (بيطلع <span class="ltr">5 V</span>)</td></tr>
+            </tbody>
+          </table>
+        `,
+        whyHere: `فهم الرسمة والجدول ده بيخليك تحل أي سؤال Register Trace أو زرار Active-low من غير ما تحفظ.`
+      },
+
+      // ==================== SECTION 2: أساسيات الكهرباء والـ Pull-up (6-14) ====================
+      {
+        num: 6, section: 2, tag: 'فاصل قسم', tagStyle: 'cyan', isDivider: true,
+        enTitle: 'Enough electricity not to break things',
+        translator: `
+          <p><strong>بوابة القسم الأول:</strong> مش داخلين ندرس فيزياء دوائر معقدة؛ إحنا بناخد بس «القدر الكافي من الكهرباء اللي يمنعك تحرق البوردة في المعمل».</p>
+        `,
+        whyHere: `تمهيد لقانون أوم، مقاومة الـ LED، حدود تيار البنات، والـ Pull-up.`
+      },
+      {
+        num: 7, section: 2, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'VOCABULARY: Voltage and current',
+        translator: `
+          <p><strong>الفولت (<span class="ltr">Voltage</span>)</strong> هو الضغط الكهربي بين نقطتين، و<strong>التيار (<span class="ltr">Current</span>)</strong> هو معدل تدفق الشحنات.</p>
+          <p class="mt-2"><strong>النقطة القاتلة اللي بتتلخبط فيها ناس كتير:</strong> مصدر الطاقة بيحدد الفولت بس، لكن <strong>الحِمل (<span class="ltr">Load</span>) هو اللي بيقرر هيسحب تيار قد إيه!</strong> لو عملت قفلة (<span class="ltr">Short circuit</span>) الحِمل بيسحب أقصى تيار يقدر عليه المصدر، وده اللي بيولّع السلوك.</p>
+          <p class="mt-1.5 text-xs text-textMuted"><strong>فين التشبيه بينهار؟</strong> باور سبلاي <span class="ltr">5V / 5A</span> مش «بيزق» 5 أمبير بالعافية جوا الأردوينو؛ الأردوينو بيسحب بس اللي محتاجه (حوالي <span class="ltr">45 mA</span>).</p>
+        `,
+        whyHere: `تصحيح فهم أساسي جداً قبل ما تتعامل مع الـ Bench Supply في المعمل.`
+      },
+      {
+        num: 8, section: 2, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: "Ohm's law, three times",
+        translator: `
+          <p>قانون أوم وحساب القدرة (الحرارة اللي بتطلع من المقاومة):</p>
+          <div class="formula-block">V = I × R        |        P = V × I</div>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong>حساب التيار:</strong> <span class="ltr">5 V</span> على <span class="ltr">220 Ω</span> → <span class="ltr">I = 5 / 220 = 22.7 mA</span>.</li>
+            <li><strong>حساب المقاومة:</strong> عايز <span class="ltr">10 mA</span> عند <span class="ltr">3 V</span> → <span class="ltr">R = 3 / 0.010 = 300 Ω</span> → اشتري أقرب قيمة قياسية <strong>لفوق</strong> وهي <span class="ltr">330 Ω</span>.</li>
+            <li><strong>فرق الجهد:</strong> <span class="ltr">15 mA</span> في <span class="ltr">100 Ω</span> → <span class="ltr">V = 1.5 V</span>.</li>
+            <li><strong>القدرة:</strong> <span class="ltr">P = 5 × 0.0227 = 113 mW</span> (آمنة لمقاومة ربع وات <span class="ltr">250 mW</span> بس هتبقى دافية).</li>
+          </ol>
+        `,
+        whyHere: `القانونين دول هما أساس حسابات الهاردوير في المنهج كله.`,
+        traps: [
+          'اكتب الوحدات دايماً! الفرق بين mA و A هو 1000 ضعف = دخان وحرق!',
+          'قرّب قيمة المقاومة دايماً لأعلى (Round UP) مش لأسفل عشان تقلل التيار وتحمي الـ Pin.'
+        ]
+      },
+      {
+        num: 9, section: 2, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: 'Why an LED needs a series resistor',
+        translator: `
+          <p>الـ LED بياخد فرق جهد ثابت تقريباً (<span class="ltr">Vf ≈ 2.0 V</span> للأحمر) ومقاومته الداخلية شبه صفر بعد الفولت ده؛ فلو وصلته مباشر على <span class="ltr">5 V</span> هيعمل شبه قفلة ويحرق نفسه ويحرق الـ Pin!</p>
+          <p class="mt-1.5">المقاومة التوالي بتشيل فرق الجهد الباقي (<span class="ltr">3.0 V</span>) وتحدد التيار عشان يفضل جوا حد الـ <span class="ltr">20 mA</span> الآمن:</p>
+          <div class="formula-block">I = (V_supply - V_f) / R
+Example: I = (5.0 - 2.0) / 2200 = 1.4 mA
+P = 3.0 × 0.0014 ≈ 4 mW  (safe inside 250 mW resistor)</div>
+        `,
+        whyHere: `تمهيد مباشر لمسألة Exercise 1 في آخر المحاضرة (سلايد 43).`
+      },
+      {
+        num: 10, section: 2, tag: 'فخ شائع', tagStyle: 'amber',
+        enTitle: 'What a pin will give you, and what kills it',
+        translator: `
+          <p>حدود تيار الـ <span class="ltr">ATmega328P</span> عند <span class="ltr">5 V</span> من الـ Datasheet:</p>
+          <table class="mini-table">
+            <thead><tr><th>الحد</th><th>القيمة</th><th>المعنى</th></tr></thead>
+            <tbody>
+              <tr><td>الموصى به للبن الواحد</td><td><span class="ltr">20 mA</span></td><td>هدف التصميم الآمن</td></tr>
+              <tr><td>الأقصى المطلق للبن الواحد</td><td><span class="ltr">40 mA</span></td><td><strong>عتبة الدمار</strong> مش هدف تصميم!</td></tr>
+              <tr><td>حد المجموعة / البورت الواحد</td><td><span class="ltr">100 mA</span></td><td>حد خطير جداً وبيتنسي!</td></tr>
+              <tr><td>الأقصى للشريحة كلها</td><td><span class="ltr">200 mA</span></td><td>مجموع كل البنات سوا</td></tr>
+            </tbody>
+          </table>
+          <p class="mt-2">LED عادي تمام، Buzzer على الحافة، لكن موتور أو Relay أو سخان ممنوعين على الـ Pin مباشرة (لازم Transistor في L4). وكمان تشغيل Servo من منظم الـ 5V على الـ Uno هو تاني أشهر سبب يخلي البوردة تعمل Reset (<span class="ltr">Brown-out</span>).</p>
+        `,
+        whyHere: `الأرقام الأربعة دول مطبّات مضمونة في MCQs و Q2.`,
+        traps: [
+          'مطب شهير: 8 LEDs × 20 mA = 160 mA → أقل من حد الشريحة (200 mA)، لكنه كسر حد البورت الواحد (100 mA) لو كلهم على نفس البورت (مثل Port D)!'
+        ]
+      },
+      {
+        num: 11, section: 2, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'VOCABULARY: Logic level',
+        translator: `
+          <p>الشريحة مش بتفهم «صح وغلط»، هي بتفهم <strong>نطاقات فولت</strong>. على <span class="ltr">ATmega328P</span> شغال بـ <span class="ltr">5 V</span>:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>أي فولت <span class="ltr">&gt;= 3.0 V</span> (<span class="ltr">0.6 Vcc</span>) مضمون يتقرأ <strong><span class="ltr">1 (HIGH)</span></strong>.</li>
+            <li>أي فولت <span class="ltr">&lt;= 1.5 V</span> (<span class="ltr">0.3 Vcc</span>) مضمون يتقرأ <strong><span class="ltr">0 (LOW)</span></strong>.</li>
+            <li>المنطقة اللي في النص (<span class="ltr">1.5 V – 3.0 V</span>) منطقة محرّمة (<span class="ltr">Undefined</span>) — لا هي 0 ولا 1، وممكن تقرأ الاتنين في نفس الميكروثانية!</li>
+          </ul>
+        `,
+        whyHere: `بتفهمك ليه مينفعش تسيب فولت الدخل عايم في النص.`,
+        traps: ['ATmega328P (5V): HIGH >= 3.0V | LOW <= 1.5V | ما بينهما = Undefined.']
+      },
+      {
+        num: 12, section: 2, tag: 'مفهوم', tagStyle: 'amber',
+        enTitle: 'The problem: an unconnected input does not read zero',
+        translator: `
+          <p>في السوفتوير ساعات تتخيل إن المتغير الفاضي بـ 0؛ في الهاردوير الـ <strong>Input pin اللي مش متوصل بحاجة مش بيقرأ صفر!</strong> بيبقى شغال زي «إريال» يلتقط شحنات وضوضاء من الجو ومن إيدك لما تقرب منه، ويقعد يقلب <span class="ltr">0</span> و <span class="ltr">1</span> عشوائي.</p>
+          <p class="mt-1.5"><strong>الحل:</strong> مقاومة <span class="ltr">10 kΩ</span> توصله بالـ <span class="ltr">5 V</span> (<span class="ltr">Pull-up</span>) عشان يثبت على <span class="ltr">1</span> لحد ما الزرار يوصله بالـ <span class="ltr">GND</span>. وعلى الـ AVR تقدر تشغّل المقاومة الداخلية دي بالكود (<span class="ltr">PORTD |= (1&lt;&lt;PD2)</span>).</p>
+        `,
+        whyHere: `يبرر ليه كل زرار في المنهج لازم معاه Pull-up.`
+      },
+      {
+        num: 13, section: 2, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'VOCABULARY: Pull-up / pull-down',
+        translator: `
+          <p>مقاومة بتدي للـ Input الطاير «قيمة افتراضية ثابتة» وقت الراحة (متوصلة بـ <span class="ltr">VCC</span> للرفع، أو <span class="ltr">GND</span> للخفض).</p>
+          <p class="mt-1.5">القيمة القياسية <strong><span class="ltr">10 kΩ</span></strong>: قوية كفاية عشان تمنع الضوضاء، وفي نفس الوقت ضعيفة كفاية بحيث لما تدوس الزرار يتغلب عليها من غير ما يسحب تيار كبير.</p>
+        `,
+        whyHere: `بتفهمك إن اختيار قيمة المقاومة مش عشوائي.`,
+        traps: ['ليه 10 kΩ مش 100 Ω؟ لأن مع 100 Ω دوسة الزرار هتسحب 5V / 100Ω = 50 mA وتضيعهم كحرارة!']
+      },
+      {
+        num: 14, section: 2, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: 'The solution: the internal pull-up, and why PORTx means two things',
+        translator: `
+          <div class="code-block">// PD2 as an input, internal pull-up ON
+DDRD  &= ~(1 << PD2);   // input
+PORTD |=  (1 << PD2);   // pull-up ON (NOT output high!)
+
+// button wired PD2 -> GND (Active-Low)
+if (!(PIND & (1 << PD2))) {
+    // pressed: the switch beat the pull-up (reads 0)
+}</div>
+          <p class="mt-1.5">نفس بتّاية الـ <span class="ltr">PORTx</span> بتغير معناها حسب <span class="ltr">DDRx</span>: لو Output بتطلع 5V، لو Input بتشغّل الـ Pull-up الداخلي. والنتيجة: الزرار هنا <strong><span class="ltr">Active-Low</span></strong> يعني وأنت دايس بيقرأ <strong><span class="ltr">0</span></strong> وأنت سايبه بيقرأ <strong><span class="ltr">1</span></strong>.</p>
+          <p class="mt-1.5">المقاومة الداخلية على AVR قيمتها <span class="ltr">20–50 kΩ</span> (ضعيفة)، فلو السلك طويل أو الجو رطب بنحتاج مقاومة <span class="ltr">10 kΩ</span> خارجية معاها.</p>
+        `,
+        whyHere: `أشهر غلطة للطلبة في المعمل والامتحان إنهم يكتبوا الـ <span class="ltr">if</span> بالعكس وينسوا علامة <span class="ltr">!</span>.`,
+        traps: ['Internal pull-up = 20–50 kΩ | زرار مع Pull-up للـ GND = Active-Low (مضغوط = 0).']
+      },
+
+      // ==================== SECTION 3: كواليس الـ Arduino Core (15-18) ====================
+      {
+        num: 15, section: 3, tag: 'فاصل قسم', tagStyle: 'cyan', isDivider: true,
+        enTitle: 'What the Arduino core is, and what it costs',
+        translator: `
+          <p><strong>بوابة القسم الثاني:</strong> داخلين نكشف إيه اللي بيحصل ورا الكواليس لما بتكتب <span class="ltr">setup()</span> و <span class="ltr">loop()</span> في الأردوينو، وإمتى تستخدم دوال الأردوينو وإمتى تنزل للريجسترات مباشرة.</p>
+        `,
+        whyHere: `بيربط لغة C النضيفة في L2 ببيئة Arduino IDE العملية.`
+      },
+      {
+        num: 16, section: 3, tag: 'فخ شائع', tagStyle: 'amber',
+        enTitle: "setup() and loop() are somebody's main()",
+        translator: `
+          <p>أنت مش كاتب <span class="ltr">main()</span> بس الأردوينو كاتبهالك في الخلفية:</p>
+          <div class="code-block">int main(void) {
+    init();          // the core's, not yours!
+    setup();
+    for (;;) {
+        loop();
+        if (serialEventRun) serialEventRun();
+    }
+    return 0;
+}</div>
+          <p class="mt-1.5">دالة <strong><span class="ltr">init()</span></strong> بتعمل 3 حاجات من وراك: (1) تشغّل <strong><span class="ltr">Timer0</span></strong> وتعمل Interrupt بيضرب <strong><span class="ltr">~976</span> مرة في الثانية</strong> عشان <span class="ltr">millis()</span> و <span class="ltr">delay()</span> يشتغلوا حتى لو ما ناديتهمش، (2) تظبط <span class="ltr">Timer1, Timer2</span> للـ PWM، (3) تشغّل الـ <span class="ltr">ADC</span> والـ Prescaler.</p>
+        `,
+        whyHere: `جه عليها سؤالين في المراجعة (Q7, Q8) وسؤال 8 في شيت الميد ترم!`,
+        traps: ['لو عدّلت Timer0 لشغلك الخاص: millis() و delay() وأي مكتبة بتعتمد عليهم هيتكسروا بصمت بدون أي Warning من الكومبايلر!']
+      },
+      {
+        num: 17, section: 3, tag: 'مفهوم', tagStyle: 'emerald',
+        enTitle: 'Closing the loop: your own measurement',
+        translator: `
+          <table class="mini-table">
+            <thead><tr><th>الطريقة</th><th>Cycles</th><th>الوقت عند 16 MHz</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ltr">digitalWrite(13, HIGH)</span></td><td><span class="ltr">~50–60</span></td><td><span class="ltr">~3.5 µs</span></td></tr>
+              <tr><td><span class="ltr">PORTB |= (1 &lt;&lt; PB5)</span></td><td><span class="ltr">2</span></td><td><span class="ltr">0.125 µs</span></td></tr>
+            </tbody>
+          </table>
+          <p class="mt-2">لو في المعمل (Experiment 1) قِست النسبة وطلعت <span class="ltr">18×</span> بدل <span class="ltr">25×</span> المكتوبة في السلايد، مين يكسب؟ <strong>رقمك أنت يكسب!</strong> بشرط تقدر تفسر قسته إزاي (مستوى الـ Optimization، هل الـ Pin ثابت وقت الترجمة، وهل الـ Logic Analyser يقدر يلقط نبضة <span class="ltr">125 ns</span> أصلاً).</p>
+        `,
+        whyHere: `القاعدة الذهبية في السلايد: «أي قياس بدون نسبة خطأ هو مجرد حكاية (anecdote)» — ودي سؤال Review #10 مباشرة.`
+      },
+      {
+        num: 18, section: 3, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Stay in the core, or drop to registers?',
+        translator: `
+          <table class="mini-table">
+            <thead><tr><th>خليك في Arduino Core لما...</th><th>انزل للـ Registers لما...</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>• الكود هيشتغل على أكتر من بوردة<br>• الـ Pin بيتغير Runtime<br>• غيرك هيعدّل الكود<br>• الـ <span class="ltr">3 µs</span> مش فارقة (أغلب الوقت)</td>
+                <td>• أنت جوا <strong>ISR</strong> (كل Cycle بتفرق)<br>• بتعمل <strong>Bit-banging</strong> لبروتوكول حساس للتوقيت<br>• محتاج تغير عدة Pins لحظياً (<strong>Atomic</strong>)<br>• <strong>قِست فعلاً</strong> إن الدالة عاملة Bottleneck</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-2"><strong>الترتيب الهندسي الصح:</strong> اكتب كود واضح الأول ← قيسه ← ولو القياس أثبت إنه بطيء سرّعه، واكتب كومنت بالقياس اللي خلاك تعمل كده.</p>
+        `,
+        whyHere: `بيمنعك من الـ Premature Optimization ويديك إجابة نموذجية لسؤال Review #11.`
+      },
+
+      // ==================== SECTION 4: الـ ADC والضوضاء (19-26) ====================
+      {
+        num: 19, section: 4, tag: 'فاصل قسم', tagStyle: 'cyan', isDivider: true,
+        enTitle: 'Analogue acquisition: how a voltage becomes an integer',
+        translator: `
+          <p><strong>بوابة القسم الثالث (قلب المحاضرة):</strong> إزاي نحول فولت متصل (<span class="ltr">Analogue</span>) من حساس لرقم صحيح (<span class="ltr">Integer</span>) جوا الشريحة عبر الـ <span class="ltr">ADC</span>.</p>
+        `,
+        whyHere: `انتقال من عالم الـ Digital (0 و 1) لعالم الـ Analogue.`
+      },
+      {
+        num: 20, section: 4, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Five kinds of sensor, and what each one costs you',
+        translator: `
+          <table class="mini-table">
+            <thead><tr><th>النوع</th><th>أمثلة</th><th>بيديك إيه؟</th><th>المطب / التكلفة</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Resistive</strong></td><td><span class="ltr">LDR, Thermistor</span></td><td>مقاومة</td><td>يحتاج Divider و Reference، وغير خطي</td></tr>
+              <tr><td><strong>Voltage-output</strong></td><td><span class="ltr">TMP36</span></td><td>فولت مباشر</td><td>رخيص بس فيه Noise ومعتمد على <span class="ltr">V_ref</span></td></tr>
+              <tr><td><strong>Current-loop</strong></td><td><span class="ltr">4–20 mA</span> صناعي</td><td>تيار</td><td>منيع ضد السلوك الطويلة؛ يحتاج Sense resistor</td></tr>
+              <tr><td><strong>Digital bus</strong></td><td><span class="ltr">DS18B20, BME280</span></td><td>رقم متعاير جاهز</td><td>لازم تتكلم I2C / SPI / 1-Wire (L4)</td></tr>
+              <tr><td><strong>Pulse / ToF</strong></td><td><span class="ltr">HC-SR04</span></td><td>عرض نبضة</td><td>يحتاج Timer مش ADC</td></tr>
+            </tbody>
+          </table>
+          <p class="mt-2"><strong>أول نوعين بس هما اللي بيقربوا من الـ ADC!</strong> والاتجاه الحديث رايح للـ Digital sensors لأن الـ ADC بيكون جوا الحساس نفسه لازق في عنصر القياس، فمفيش سلك طويل يلم Noise.</p>
+        `,
+        whyHere: `جه عليها سؤال 10 في شيت الميد ترم وسؤال 12 في المراجعة (ليه DS18B20 للثلاجة؟).`
+      },
+      {
+        num: 21, section: 4, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: 'VOCABULARY: ADC',
+        translator: `
+          <p>المحول التناظري الرقمي (<span class="ltr">Analogue-to-Digital Converter</span>) بياخد فولت ويطلع رقم صحيح:</p>
+          <div class="formula-block">code = round( V_in / V_ref × 2^n )   (hardware truncates: floor)</div>
+          <p class="mt-1.5">على الـ Uno الدقة <span class="ltr">10-bit</span> يعني الأرقام من <span class="ltr">0</span> لـ <span class="ltr">1023</span> (1024 خطوة)، ومع <span class="ltr">V_ref = 5 V</span> كل خطوة واحدة (<span class="ltr">1 LSB</span>) = <strong><span class="ltr">4.88 mV</span></strong>.</p>
+          <p class="mt-1.5 text-xs text-textMuted"><strong>فين التشبيه بينهار؟</strong> هو مش مجرد <span class="ltr">float → int</span>؛ فيه Noise، وعدم خطية، وسرعة محدودة، والأخطر إنه بيعتمد 100% على دقة <span class="ltr">V_ref</span> اللي اخترته.</p>
+        `,
+        whyHere: `ده القانون الأساسي اللي هتحل بيه كل مسائل الـ ADC في المنهج.`,
+        traps: ['Uno 10-bit at 5V: 0..1023 (1024 steps) | 1 LSB = 5000 / 1024 = 4.88 mV.']
+      },
+      {
+        num: 22, section: 4, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'The ADC is a binary search on a voltage',
+        translator: `
+          <p>الـ ADC بتاع الأردوينو (<span class="ltr">SAR ADC</span>) بيشتغل حرفياً زي لعبة <strong><span class="ltr">Binary Search</span></strong> من 0 لـ 1023! مثال السلايد على <span class="ltr">V_in = 2.87 V</span>:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>يجرب النص (Bit 9 = 512 → <span class="ltr">2.500 V</span>): أقل من 2.87؟ آه → يثبت البت بـ <span class="ltr">1</span>.</li>
+            <li>يجرب النص اللي فوق (Bit 8 = 768 → <span class="ltr">3.750 V</span>): أكبر → يخليه <span class="ltr">0</span>.</li>
+            <li>وهكذا 10 مقارنات ورا بعض لحد ما يوصل لـ <span class="ltr">1001001011</span> = الكود <strong><span class="ltr">587</span></strong> (<span class="ltr">2.866 V</span> بفرق <span class="ltr">3.8 mV</span>).</li>
+          </ul>
+          <p class="mt-2">التحويل بياخد <span class="ltr">13 ADC clocks ≈ 104 µs</span> (أقصى سرعة <span class="ltr">~9.6 kHz</span>).</p>
+        `,
+        whyHere: `بيفهمك ميكانيكية الـ ADC من جوه ومطب تغيّر جهد المرجع.`,
+        traps: ['لو V_ref غلطان بـ 2% (مثلاً 4.9V بدل 5.0V)، كل قراءاتك غلطانة بـ 2% بصمت! الحل: قيس الـ 1.1V الداخلي قصاد AVCC واعكس المعادلة.']
+      },
+      {
+        num: 23, section: 4, tag: 'مفهوم', tagStyle: 'amber',
+        enTitle: 'VOCABULARY: Resolution, accuracy, precision',
+        translator: `
+          <p>أكتر 3 كلمات بيتلخبطوا في التقارير والامتحانات:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-1.5">
+            <li><strong><span class="ltr">Resolution</span> (الدقة التقسيمية):</strong> أصغر خطوة الجهاز يقدر يميزها (من الـ Datasheet، مش محتاجة تجربة).</li>
+            <li><strong><span class="ltr">Accuracy</span> (الصحة):</strong> القراءة قريبة قد إيه من <strong>الحقيقة</strong> (محتاجة Calibration بمرجع).</li>
+            <li><strong><span class="ltr">Precision</span> (التكرارية/الثبات):</strong> لو قست نفس الحاجة 10 مرات، القراءات قريبة من بعض قد إيه (حتى لو كلهم غلط!).</li>
+          </ul>
+        `,
+        whyHere: `الخلط بين التلاتة هو أشهر غلطة في تقارير المعمل وأسئلة Q2.`,
+        traps: ['ADC 12-bit مع V_ref مهزوز = Resolution ممتازة + Precision كويسة + Accuracy وحشة. زيادة الـ bits عمرها ما تصلح الـ Accuracy!']
+      },
+      {
+        num: 24, section: 4, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: 'Quantisation: the error you cannot remove',
+        translator: `
+          <p>الفولت الحقيقي موجة ناعمة، والـ ADC بيحوّلها لسلم (درجات). الفرق بين السلم والموجة الناعمة اسمه <strong><span class="ltr">Quantisation error</span></strong> ودايماً محصور في حدود <strong><span class="ltr">±½ LSB</span></strong> ومستحيل تشيله تماماً، بس بتصغّره بزيادة الـ bits:</p>
+          <table class="mini-table">
+            <thead><tr><th>الدقة</th><th>عدد الأكواد</th><th><span class="ltr">1 LSB</span></th><th>ملاحظة</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ltr">3-bit</span></td><td><span class="ltr">8</span></td><td><span class="ltr">625 mV</span></td><td>للتوضيح البصري فقط</td></tr>
+              <tr><td><span class="ltr">10-bit</span></td><td><span class="ltr">1024</span></td><td><span class="ltr">4.88 mV</span></td><td>ATmega328P عند <span class="ltr">5 V</span> (خطأ <span class="ltr">±2.44 mV</span>)</td></tr>
+              <tr><td><span class="ltr">12-bit</span></td><td><span class="ltr">4096</span></td><td><span class="ltr">0.81 mV</span></td><td>ESP32 عند <span class="ltr">3.3 V</span> (نظرياً)</td></tr>
+            </tbody>
+          </table>
+        `,
+        whyHere: `بيفهمك إن زيادة الـ bits بتشتريلك Resolution بس، مش Accuracy.`,
+        traps: ['Quantisation uncertainty = ±½ LSB (على الـ Uno = ±2.44 mV).']
+      },
+      {
+        num: 25, section: 4, tag: 'فخ شائع', tagStyle: 'amber',
+        enTitle: 'A COMMON BELIEF: "More bits means more accurate."',
+        translator: `
+          <p><strong>المغالطة:</strong> «الـ ESP32 عنده 12-bit يبقى أدق من الـ Uno اللي عنده 10-bit».</p>
+          <p class="mt-1.5"><strong>الحقيقة:</strong> الـ ESP32 عنده 4 أضعاف الـ <strong>Resolution</strong>، بس <strong>أقل دقة (Accuracy) بكتير من العلبة!</strong> لأنه غير خطي عند الأطراف (قرب 0V و 3.3V)، والـ Reference بتاعه بيختلف من شريحة للتانية (وكمان <strong>ADC2 بيموت لما الـ Wi-Fi يشتغل</strong>)، عشان كده شركة Espressif عاملة روتين Calibration مخصوص.</p>
+        `,
+        whyHere: `مثال عملي ممتاز لسؤال Q2 و Review #17.`
+      },
+      {
+        num: 26, section: 4, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Noise: where it comes from, and what you may claim',
+        translator: `
+          <p>الضوضاء بتيجي من 3 مصادر، وكل واحد ليه علاجه:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-1.5">
+            <li><strong>من البوردة نفسها:</strong> منظمات الجهد، USB، PWM على Pin جنبك، والراديو وهو بيبعت → الحل: فصل الـ Analogue ground، مكثف <span class="ltr">100 nF</span>، وما تقراش والراديو بيبعت.</li>
+            <li><strong>من العالم المحيط:</strong> كهرباء <span class="ltr">50/60 Hz</span> في السلوك الطويلة، لمبات الفلورسنت، المواتير → الحل: قصّر السلوك، <span class="ltr">Twisted pairs</span>، <span class="ltr">Shielding</span>، وقيس على مضاعفات زمن الـ 50/60Hz.</li>
+            <li><strong>من الفيزياء (<span class="ltr">Thermal &amp; Shot noise</span>):</strong> ما بتتعالجش، بس دايماً أقل بكتير من المصدرين الأولانيين.</li>
+          </ol>
+          <p class="mt-2"><strong>القاعدة:</strong> الضوضاء بتتقاس مش بتتفترض — خد <strong>1000 عينة</strong> لفولت ثابت واحسب الـ Mean والـ Standard deviation (Experiment 3).</p>
+        `,
+        whyHere: `بيجهزك مباشرة للتجربة التالتة في المعمل.`
+      },
+
+      // ==================== SECTION 5: من الأرقام للحقيقة والمعايرة (27-37) ====================
+      {
+        num: 27, section: 5, tag: 'فاصل قسم', tagStyle: 'cyan', isDivider: true,
+        enTitle: 'From counts to truth',
+        translator: `
+          <p><strong>بوابة القسم الرابع:</strong> بعد ما الـ ADC طلع لنا رقم صحيح (<span class="ltr">Count</span>)، إزاي نحوله لقيمة فيزيائية (<span class="ltr">°C</span> أو إضاءة)، وإزاي نعايره عشان نقول بثقة إنه قريب من الحقيقة؟</p>
+        `,
+        whyHere: `يمهّد لـ TMP36، الـ LDR Divider، المعايرة بنقطتين، وفخ الـ Averaging.`
+      },
+      {
+        num: 28, section: 5, tag: 'مسألة', tagStyle: 'emerald',
+        enTitle: 'From a number to °C (TMP36)',
+        translator: `
+          <p>الـ Datasheet بتاعة حساس <span class="ltr">TMP36</span> بتديك خط مستقيم: عند <span class="ltr">0°C</span> بيطلع <span class="ltr">500 mV</span>، وبيزيد <span class="ltr">10 mV</span> لكل درجة مئوية (يعني عند <span class="ltr">25°C</span> بيطلع <span class="ltr">750 mV</span>).</p>
+          <div class="formula-block">ADC = 154
+V   = 154 × 5000 / 1024 = 752 mV
+T   = (752 - 500) / 10  = 25.2 °C (≈ 25 °C)</div>
+        `,
+        whyHere: `مسألة مباشرة ومضمونة (جت في Review #19 بكود 153).`,
+        traps: ['TMP36: 0°C = 500 mV | slope = 10 mV/°C → T = (mV - 500) / 10.']
+      },
+      {
+        num: 29, section: 5, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'VOCABULARY: Voltage divider',
+        translator: `
+          <p>حساس الإضاءة (<span class="ltr">LDR</span>) بيغير مقاومته مش فولته، والـ ADC ما بيفهمش غير فولت! فبنحطه مع مقاومة ثابتة (<span class="ltr">R_fixed</span>) يعملوا <strong><span class="ltr">Voltage divider</span></strong> يحول تغير المقاومة لتغير فولت.</p>
+          <p class="mt-1.5 text-xs text-textMuted"><strong>فين التشبيه بينهار؟</strong> العلاقة غير خطية! حساسيته مش ثابتة على طول المدى — بيديك تفاصيل كتير في حتة معينة وتفاصيل شبه معدومة في باقي المدى.</p>
+        `,
+        whyHere: `تمهيد لفهم ليه اختيار <span class="ltr">R_fixed</span> قرار هندسي مش عشوائي.`
+      },
+      {
+        num: 30, section: 5, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: 'Choosing the fixed resistor is a design decision',
+        translator: `
+          <p>المنحنى بيكون <strong>أكثر انحداراً (أعلى حساسية وتفاصيل)</strong> بالضبط عند نقطة <span class="ltr">V_cc / 2</span> لما تكون <strong><span class="ltr">R_sensor = R_fixed</span></strong>، وبيبقى مسطح (فقدان تفاصيل) عند الطرفين.</p>
+          <p class="mt-1.5">الـ LDR مقاومته <span class="ltr">~1 kΩ</span> في النور القوي وأكبر من <span class="ltr">100 kΩ</span> في الضلمة؛ لو اخترت <span class="ltr">R_fixed = 10 kΩ</span> فأنت بتاخد تفاصيل ممتازة في إضاءة الأوضة وتضحي بأطراف النور القوي والضلمة الكحل. مفيش مقاومة واحدة حساسة في كل المدى!</p>
+        `,
+        whyHere: `سؤال Review #20 بيسأل نصاً: «فين أعلى دقة للـ LDR divider وإزاي تحرك النقطة دي؟».`,
+        traps: ['أعلى دقة عند R_sensor = R_fixed (عند Vcc / 2) — اختار R_fixed مساوية لمقاومة الحساس عند مستوى الإضاءة اللي يهمك.']
+      },
+      {
+        num: 31, section: 5, tag: 'مسألة', tagStyle: 'emerald',
+        enTitle: 'Worked example: the LDR on 3.3 V with a 10 kΩ resistor',
+        translator: `
+          <p>شوف بالأرقام إزاي اختيار <span class="ltr">10 kΩ</span> وزّع الـ 1024 خطوة بتوع الـ ADC:</p>
+          <table class="mini-table">
+            <thead><tr><th>الإضاءة</th><th>مقاومة الـ LDR</th><th>قراءة الـ ADC</th></tr></thead>
+            <tbody>
+              <tr><td>Bright (نور قوي)</td><td><span class="ltr">1 kΩ</span></td><td><span class="ltr">931</span></td></tr>
+              <tr><td>Indoor (أوضة)</td><td><span class="ltr">10 kΩ</span></td><td><span class="ltr">512</span> (فرق <strong>419 خطوة</strong>!)</td></tr>
+              <tr><td>Dim (خافت)</td><td><span class="ltr">47 kΩ</span></td><td><span class="ltr">180</span></td></tr>
+              <tr><td>Dark (ضلمة)</td><td><span class="ltr">100 kΩ</span></td><td><span class="ltr">93</span> (فرق <strong>87 خطوة فقط</strong> = أقل 5×!)</td></tr>
+            </tbody>
+          </table>
+          <p class="mt-1.5">لازم تكتب قرارك ده في التقرير من الأول مش تتفاجئ بيه في الداتا.</p>
+        `,
+        whyHere: `مثال رقمي حي يثبت قاعدة السلايد اللي فاتت.`
+      },
+      {
+        num: 32, section: 5, tag: 'قانون', tagStyle: 'emerald',
+        enTitle: 'Two-point calibration',
+        translator: `
+          <p>عشان تصلّح الخطأ المنتظم (<span class="ltr">Systematic error</span>) بتعمل 3 خطوات:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li>تقيس نقطتين عارف حقيقتهم بدقة: <strong>ثلج مجروش</strong> (<span class="ltr">0.0°C</span> والحساس قرأ <span class="ltr">1.8°C</span>) و<strong>ماء يغلي</strong> (<span class="ltr">99.6°C</span> والحساس قرأ <span class="ltr">97.4°C</span>).</li>
+            <li>ترسم خط مستقيم يصححهم: <span class="ltr">Gain = (99.6 - 0) / (97.4 - 1.8) = 1.0418</span>، و <span class="ltr">Offset = -1.875</span>.</li>
+            <li><strong>أهم خطوة:</strong> تختبر التصحيح عند <strong>نقطة تالتة ما استخدمتهاش في الحساب</strong> (مثلاً <span class="ltr">40°C</span>)، وتكتب في التقرير الخطأ <strong>قبل وبعد</strong> المعايرة!</li>
+          </ol>
+        `,
+        whyHere: `نفس فكرة Train/Test split في الـ ML — ماينفعش تقيم المعايرة على النقطتين اللي رسمت بيهم الخط!`
+      },
+      {
+        num: 33, section: 5, tag: 'فخ شائع', tagStyle: 'amber',
+        enTitle: 'Calibration when you have no standard',
+        translator: `
+          <p>عندك 3 حساسات ومن غير ترمومتر مرجعي، التلاتة قرأوا <span class="ltr">23.4°C</span> بينما الحقيقة <span class="ltr">21.9°C</span>. إيه اللي استفدته؟</p>
+          <p class="mt-1.5">عرفت بس إنهم <strong>متفقين ومفيش واحد فيهم بايظ</strong>، بس ممكن يكونوا التلاتة غلطانين بـ <span class="ltr">+1.5°C</span> مع بعض!</p>
+        `,
+        whyHere: `القاعدة الذهبية: <strong>Agreement is not accuracy</strong> (الاتفاق ليس دقة — سؤال Review #22).`
+      },
+      {
+        num: 34, section: 5, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'VOCABULARY: Calibration',
+        translator: `
+          <p><strong>المعايرة (<span class="ltr">Calibration</span>)</strong> بتصلّح الخطأ المنتظم (<span class="ltr">Systematic offset/gain</span>) قصاد مرجع موثوق منه أكتر من جهازك، بس ما بتقللش الـ Random noise.</p>
+          <p class="mt-1.5">العكس تماماً: <strong>المتوسط (<span class="ltr">Averaging</span>)</strong> بيقلل الـ Random noise، بس ما بيلمسش الخطأ المنتظم. كل قياس في الدنيا فيه المشكلتين وكل واحدة ليها علاجها المختلف.</p>
+        `,
+        whyHere: `مقارنة كلاسيكية محبوبة جداً عند د. أحمد سعيد في الامتحانات.`
+      },
+      {
+        num: 35, section: 5, tag: 'فخ شائع', tagStyle: 'amber',
+        enTitle: 'A COMMON BELIEF: "Averaging always helps."',
+        translator: `
+          <p>لما مهندس يعمل متوسط لـ 16 عينة بتتاخد بمعدل <span class="ltr">1 Hz</span> عشان ينعّم قراءة ثلاجة اللقاحات:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><strong>المكسب:</strong> بيقلل الضوضاء العشوائية بمعامل <strong><span class="ltr">√N</span></strong> (4× عينات = نص الضوضاء؛ 16× عينات = ربع الضوضاء).</li>
+            <li><strong>التكلفة:</strong> بيدفع <strong>تأخير (<span class="ltr">Latency</span>)</strong> قد <span class="ltr">16 ثانية</span>! وده بيطمس التغير المفاجئ اللي الإنذار معمول عشانه أصلاً.</li>
+            <li><strong>اللي مش بيصلحه:</strong> لو الحساس مزود <span class="ltr">+1.5°C</span> على طول، المتوسط هيفضل مزود <span class="ltr">+1.5°C</span> برضه (محتاج Calibration).</li>
+          </ul>
+        `,
+        whyHere: `السلايد دي جت حرفياً في سؤال Q2(g) في شيت الميد ترم!`,
+        traps: ['Averaging: يقلل Random noise بـ √N | يزود Latency | لا يصلح Systematic offset.']
+      },
+      {
+        num: 36, section: 5, tag: 'فخ شائع', tagStyle: 'amber',
+        enTitle: 'A COMMON BELIEF: "It reads 24.37 °C, so it is accurate to 0.01 °C."',
+        translator: `
+          <p>كثرة الأرقام بعد العلامة العشرية مش معناها دقة حقيقية! حساس <span class="ltr">DS18B20</span> بيدي خطوات <span class="ltr">0.0625°C</span> (دي Resolution)، بس دقته الحقيقية هي <span class="ltr">±0.5°C</span>.</p>
+          <p class="mt-1.5">عشان كده في التقرير ما تكتبش <span class="ltr">24.37°C</span> — اكتب <strong><span class="ltr">24.4 ± 0.5 °C</span></strong> (بنكتب رقم واحد بس أدق من هامش الخطأ، مش أرقام وهمية).</p>
+        `,
+        whyHere: `السلايد دي كمان جت حرفياً في سؤال Q2(f) في شيت الميد ترم!`,
+        traps: ['24.37 °C على DS18B20 (±0.5°C) تُكتب في التقرير: 24.4 ± 0.5 °C.']
+      },
+      {
+        num: 37, section: 5, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Where we are now',
+        translator: `
+          <p>خلصنا أول 3 محاضرات؛ عقدة الثلاجة دلوقتي بتعرف تقيس كمية فيزيائية وتقول هي غلطانة بقد إيه. بس لسه مش بتعرف تتكلم مع شرائح تانية ولا تحرك حاجة ← الأسبوع الجاي (L4): الـ Buses (<span class="ltr">UART, I2C, SPI, 1-Wire</span>) والـ Actuators.</p>
+        `,
+        whyHere: `إغلاق قصة المحاضرة وربطها مباشرة بـ L4.`
+      },
+
+      // ==================== SECTION 6: المراجعة والمسائل المحلولة (38-45) ====================
+      {
+        num: 38, section: 6, tag: 'مراجعة', tagStyle: 'emerald',
+        enTitle: 'Review 1 of 4 · Enough electricity (Q1–Q6)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 1 لـ 6 على قانون أوم، حدود التيار، الـ Pull-up، والـ Level Shifter.</p>`,
+        whyHere: `مراجعة القسم الأول بالكامل؛ خصوصاً سؤال 3 و 6 لأنهم مطبّات امتحان مباشرة.`,
+        qa: [
+          { q: 'Q1: A red LED (Vf = 2.0 V) on a 3.3 V pin at 10 mA: what resistor, and what standard value do you buy?', a: '(3.3 - 2.0) / 0.010 = 130 Ω. Round UP: buy 150 Ω and get about 8.7 mA.', tip: 'دايماً قرّب المقاومة لأعلى عشان تحمي الـ Pin.' },
+          { q: 'Q2: 5 V across 220 Ω: what current, and how much power does the resistor dissipate?', a: 'I = 5 / 220 = 22.7 mA. P = 5 × 0.0227 = 113 mW (fine for a 1/4 W = 250 mW part, and warm).', tip: 'I = V/R | P = V × I.' },
+          { q: 'Q3: Eight LEDs at 20 mA each, all on port D. Which limit do you break?', a: '160 mA is under the 200 mA chip total, but OVER the 100 mA per-port group limit.', tip: 'مطب حد البورت الواحد (100 mA)!' },
+          { q: 'Q4: Why does an unconnected input not read 0?', a: 'Nothing drives it: there is no defined path to either rail, so leakage and interference decide (it floats).', tip: 'بيبقى طاير (Floating) ويتأثر بالضوضاء وإيدك.' },
+          { q: 'Q5: Pull-up on, button to GND: what does the pin read when pressed? And why 10 kΩ, not 100 Ω?', a: 'Pressed reads 0 (active-low). With 100 Ω, holding the button draws 50 mA and wastes it as heat.', tip: 'مضغوط = 0 | 100Ω تسحب 50 mA كحرارة.' },
+          { q: 'Q6: A 5 V Uno must talk I²C to a 3.3 V sensor. Resistive divider or level shifter?', a: 'A MOSFET level shifter (BSS138). I²C drives both ways on one wire; a resistive divider only works one-way and slow.', tip: 'I2C اتجاهين على نفس السلك ← لازم MOSFET Level Shifter.' }
+        ]
+      },
+      {
+        num: 39, section: 6, tag: 'مراجعة', tagStyle: 'emerald',
+        enTitle: 'Review 2 of 4 · The Arduino core (Q7–Q11)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 7 لـ 11 على كواليس الـ Arduino Core و Timer0.</p>`,
+        whyHere: `مراجعة سريعة لقسم الـ Arduino Core.`,
+        qa: [
+          { q: 'Q7: Your sketch has no main(). What runs before setup()?', a: 'The core’s main() calls init(): configures Timer0 and its overflow interrupt, Timer1 & Timer2 for PWM, and enables the ADC with its prescaler.', tip: 'دالة init() بتشغّل التايمرز والـ ADC قبل setup().' },
+          { q: 'Q8: You reconfigure Timer0 for your own tick. What breaks, and does the compiler tell you?', a: 'millis(), delay(), and every library built on them break silently. It still compiles with no warning.', tip: 'millis() و delay() يتكسروا بصمت بدون Warning.' },
+          { q: 'Q9: How often does the core’s Timer0 interrupt fire, and do you get a say?', a: 'About 976 times a second, whether or not you ever call millis().', tip: '~976 مرة في الثانية أوتوماتيك.' },
+          { q: 'Q10: You measured digitalWrite() at 18× slower; the slide said 25×. Which number wins?', a: 'Yours wins, provided you can state how you measured it (optimisation level, compile-time pin, analyser resolution) with an uncertainty.', tip: 'قياسك أنت يكسب بشرط تذكر طريقة القياس والـ Uncertainty.' },
+          { q: 'Q11: Name two places to drop from the core to registers, and what must come first.', a: 'Inside an ISR, bit-banging a timed protocol, or an atomic multi-pin write. First: measure that the abstraction is actually the bottleneck.', tip: 'الأول قيس فعلاً إن فيه Bottleneck.' }
+        ]
+      },
+      {
+        num: 40, section: 6, tag: 'مراجعة', tagStyle: 'emerald',
+        enTitle: 'Review 3 of 4 · Analogue acquisition (Q12–Q18)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 12 لـ 18 على الـ ADC والـ Sample-and-Hold والـ Aliasing.</p>`,
+        whyHere: `السلايد دي فيها جواهر إضافية (أسئلة 15 و 16 و 18) مهمة جداً للامتحان!`,
+        qa: [
+          { q: 'Q12: Which kind of sensor should the fridge node use, and why does it avoid the ADC?', a: 'A digital-bus sensor such as the DS18B20: the converter sits inside it next to the element, giving a factory-calibrated integer.', tip: 'حساس رقمي (DS18B20) عشان تتفادى ضوضاء السلك والـ ADC.' },
+          { q: 'Q13: 10-bit ADC, V_ref = 5 V, reading 512. What voltage, and what is the quantisation uncertainty?', a: '512 / 1024 × 5 = 2.50 V. 1 LSB = 4.88 mV, so ±½ LSB = ±2.44 mV.', tip: '2.50 V وخطأ التكميم ±2.44 mV.' },
+          { q: 'Q14: How does the Uno’s ADC find a 10-bit code, and how long does it take?', a: 'A binary search (10 comparisons against an internal DAC). Takes 13 ADC clocks ≈ 104 µs (~9.6 kHz max).', tip: 'Binary search (SAR) ← 104 µs (~9.6 kHz).' },
+          { q: 'Q15: AVCC is really 4.9 V and your code assumes 5.0 V. What happens, and how can the board find out?', a: 'Every reading is 2% too high silently. Fix: measure the internal 1.1 V band-gap reference against AVCC and invert it.', tip: 'قيس الـ 1.1V الداخلي قصاد AVCC واعكس المعادلة.' },
+          { q: 'Q16: Channel A reads correctly alone, and wrong after you read channel B. Why, and one fix?', a: 'Source impedance > 10 kΩ: the sample-and-hold capacitor keeps channel B’s charge. Fix: lower divider impedance, add 100 nF at the pin, buffer it, or discard the first read.', tip: 'مكثف الـ Sample-and-Hold لسه شايل شحنة B.' },
+          { q: 'Q17: The ESP32 has 12 bits, the Uno 10. Which is more accurate out of the box?', a: 'Not the ESP32: non-linear near the rails, reference varies part-to-part, and ADC2 is dead under Wi-Fi. Bits buy resolution, not accuracy.', tip: 'الـ bits بتديك Resolution مش Accuracy!' },
+          { q: 'Q18: A signal contains 60 Hz and you sample at 100 Hz. What appears, and can software fix it?', a: '100 < 2 × 60 (Nyquist), so it aliases/folds to 100 - 60 = 40 Hz. Software CANNOT fix it: only an analogue low-pass filter before the ADC prevents it.', tip: 'تردد وهمي 40 Hz والحل الوحيد Analogue low-pass قبل الـ ADC.' }
+        ]
+      },
+      {
+        num: 41, section: 6, tag: 'مراجعة', tagStyle: 'emerald',
+        enTitle: 'Review 4 of 4 · From counts to truth (Q19–Q25)',
+        translator: `<p>اختبر نفسك في أسئلة المراجعة 19 لـ 25 على TMP36، الـ LDR، المعايرة، والـ Averaging.</p>`,
+        whyHere: `كده معاك الـ 25 سؤال مراجعة بتوع المحاضرة التالتة بالكامل.`,
+        qa: [
+          { q: 'Q19: A TMP36 (10 mV/°C, 500 mV at 0°C) reads 153 on a 10-bit ADC at 5 V. What temperature?', a: '153 × 5000 / 1024 = 747 mV → (747 - 500) / 10 = 24.7 °C.', tip: 'حوّل لـ mV الأول ← اطرح 500 ← اقسم على 10.' },
+          { q: 'Q20: An LDR in a divider: where is its resolution best, and how do you move that point?', a: 'Where R_sensor = R_fixed (at Vcc / 2, steepest slope). Choose R_fixed equal to the sensor’s resistance at the light level you care about most.', tip: 'أعلى حساسية عند R_sensor = R_fixed (عند Vcc/2).' },
+          { q: 'Q21: The ice bath reads 1.8 °C, boiling water (99.6 °C) reads 97.4 °C. Gain, offset, and how do you check the line?', a: 'Gain = 1.0418, offset = -1.875. Verify at a third independent point you did not fit, and report error before and after.', tip: 'اختبر عند نقطة تالتة واذكر الخطأ قبل وبعد.' },
+          { q: 'Q22: Three thermometers agree within 0.2 °C. What may you claim?', a: 'Only that they agree (none has failed and relative error is bounded) — NOT that they are accurate. Agreement is not accuracy.', tip: 'Agreement ≠ Accuracy.' },
+          { q: 'Q23: Name one error averaging fixes, one it cannot, and what averaging costs.', a: 'Reduces random noise by √N. Cannot fix a systematic offset (needs calibration). Costs latency (e.g., 8 samples at 1 Hz = 8 s).', tip: 'يقلل Random noise بـ √N | يكلف Latency | ما يصلحش Offset.' },
+          { q: 'Q24: A DS18B20 displays 24.37 °C. How do you write it in your report?', a: '24.4 ± 0.5 °C. It resolves 0.0625 °C but is accurate to ±0.5 °C; quote one digit finer than the accuracy.', tip: 'رقم عشري واحد أدق من هامش الخطأ: 24.4 ± 0.5 °C.' },
+          { q: 'Q25: Of resolution, precision, accuracy and repeatability: which needs no experiment, and which fails in deployment?', a: 'Resolution comes from the datasheet (V_ref / 2^n). Repeatability fails in deployment (calibrated at 22 °C on a bench, deployed at 4 °C for a year).', tip: 'Resolution من الـ Datasheet | Repeatability بتفشل في التشغيل الفعلي.' }
+        ]
+      },
+      {
+        num: 42, section: 6, tag: 'فاصل قسم', tagStyle: 'emerald', isDivider: true,
+        enTitle: 'Worked exercises: calculate it yourself',
+        translator: `
+          <p><strong>بوابة المسائل المحلولة:</strong> الدكتور بيدربك على مسألتين حسابيتين أساسيتين بإيدك (مقاومة LED وتحويل فولت لكود ADC) — بنفس أسلوب الـ <span class="ltr">Parameter Swap</span> اللي بيجي في الامتحان.</p>
+        `,
+        whyHere: `تتأكد إنك بتعرف تحسب بالقلم والورقة من غير لخبطة في الوحدات.`
+      },
+      {
+        num: 43, section: 6, tag: 'مسألة', tagStyle: 'emerald',
+        enTitle: 'Exercise 1 · The LED resistor',
+        translator: `
+          <p><strong>المعطيات:</strong> <span class="ltr">V_pin = 5.0 V</span>، LED أحمر <span class="ltr">V_f = 2.0 V</span>، التيار المطلوب <span class="ltr">I = 15 mA</span> (قيم E12 القياسية):</p>
+          <div class="formula-block">1) V_R = 5.0 - 2.0 = 3.0 V
+2) R   = 3.0 V / 0.015 A = 200 Ω
+3) E12 standard: 200 Ω not sold -> choose between 180 Ω & 220 Ω
+   Round UP for safety -> Buy 220 Ω
+4) Real current: I = 3.0 / 220 = 13.6 mA  (< 20 mA safe)
+5) Power: P = V_R × I = 3.0 × 0.0136 = 41 mW  (<< 250 mW)</div>
+        `,
+        whyHere: `مسألة قياسية جداً وسهلة تضمن درجتها بالكامل لو مشيت بالـ 5 خطوات دول.`,
+        traps: ['اوعى تستخدم 5.0V بدل V_R = 3.0V وأنت بتحسب R أو P! ودايماً قرّب المقاومة لفوق.']
+      },
+      {
+        num: 44, section: 6, tag: 'مسألة', tagStyle: 'emerald',
+        enTitle: 'Exercise 2 · Voltage → ADC code',
+        translator: `
+          <p><strong>المعطيات:</strong> <span class="ltr">V_in = 1.80 V</span>. احسب الكود على الـ Uno (10-bit, 5.00V) واكتبه Binary، وعلى الـ ESP32 (12-bit, 3.3V):</p>
+          <div class="formula-block">Rule: code = floor( V_in × 2^n / V_ref )
+
+[Uno: 10-bit, 5.00 V]
+1) 1 LSB = 5.00 / 1024 = 4.883 mV
+2) code  = floor( 1.80 × 1024 / 5.00 ) = floor(368.64) = 368
+3) Binary: 368 = 256 + 64 + 32 + 16 = 01 0111 0000
+   -> ADCH = 0b01 , ADCL = 0x70
+4) Check back: 368 × 4.883 mV = 1.797 V (off by 3 mV < 1 LSB)
+
+[ESP32: 12-bit, 3.3 V]
+5) 1 LSB = 3.3 / 4096 = 0.806 mV
+6) code  = floor( 1.80 × 4096 / 3.3 ) = floor(2234.2) = 2234 (in theory)</div>
+        `,
+        whyHere: `ممتازة كسؤال Q1 أو Q4! ركز إن الـ ESP32 ده نظرياً بس عشان منحنى المعايرة بتاعه.`,
+        traps: ['الـ ADC بيعمل floor (truncation): 368.64 بتطلع 368 مش 369!']
+      },
+      {
+        num: 45, section: 6, tag: 'مفهوم', tagStyle: 'cyan',
+        enTitle: 'Next: Lecture 4 — Talking to Chips and Moving Things',
+        translator: `
+          <p>عاش! كده أنت أتقنت الكهرباء والـ GPIO والـ ADC والمعايرة. الخطوة الجاية في <strong>Lecture 4</strong> هي إزاي الشرائح تتكلم مع بعض بـ <span class="ltr">UART, I2C, SPI, 1-Wire</span> وإزاي تشغّل مواتير و Relays من غير ما تطلع دخان!</p>
+        `,
+        whyHere: `قفلة المحاضرة التالتة وربطها المباشر بـ L4.`
+      }
+    ];
+
+    // ==================== STATE & DOM ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topSlideBadge = document.getElementById('topSlideBadge');
+    const progressBar = document.getElementById('progressBar');
+    const bottomSectionName = document.getElementById('bottomSectionName');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    function getTagClasses(style) {
+      switch (style) {
+        case 'amber':
+          return 'bg-accentAmber/15 text-accentAmber border-accentAmber/30';
+        case 'emerald':
+          return 'bg-accentEmerald/15 text-accentEmerald border-accentEmerald/30';
+        case 'purple':
+          return 'bg-accentPurple/15 text-accentPurple border-accentPurple/30';
+        default:
+          return 'bg-accentCyan/15 text-accentCyan border-accentCyan/30';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.add('hidden'), 2600);
+    }
+
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(x => x.id === s.section);
+
+      // Update header & footer
+      topSlideBadge.innerHTML = `سلايد <span class="ltr-plain">${s.num} / 45</span>`;
+      bottomSectionName.textContent = sec ? sec.name : '';
+      progressBar.style.width = `${((index + 1) / SLIDES.length) * 100}%`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === SLIDES.length - 1;
+
+      // Optional Highlight Strip: أرقام ذهبية ومطبّات
+      let trapsHTML = '';
+      if (s.traps && s.traps.length > 0) {
+        const isWarn = s.tagStyle === 'amber';
+        const boxCls = isWarn
+          ? 'border-accentAmber/35 bg-accentAmber/[0.07]'
+          : 'border-accentEmerald/35 bg-accentEmerald/[0.07]';
+        const titleCls = isWarn ? 'text-accentAmber' : 'text-accentEmerald';
+        const dotCls = isWarn ? 'bg-accentAmber' : 'bg-accentEmerald';
+        trapsHTML = `
+          <section class="rounded-2xl border ${boxCls} p-3.5 sm:p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2 h-2 rounded-full ${dotCls}"></span>
+              <h3 class="text-xs sm:text-sm font-bold ${titleCls}">أرقام ذهبية ومطبّات</h3>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-textMain/95 leading-relaxed">
+              ${s.traps.map(t => `<li class="flex items-start gap-2"><span class="${titleCls} font-bold">•</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      const card1Title = s.isDivider
+        ? 'بوابة قسم جديد — خريطة المرشد'
+        : s.qa
+          ? 'المترجم والشارح (مراجعة القسم)'
+          : 'المترجم والشارح (إيه اللي بيحصل فعلياً؟)';
+      const card1Color = s.qa ? 'text-accentEmerald' : 'text-accentCyan';
+      const card1Dot = s.qa ? 'bg-accentEmerald' : 'bg-accentCyan';
+
+      // Interactive Q&A Accordion for Review Slides (38–41)
+      let qaHTML = '';
+      if (s.qa && s.qa.length > 0) {
+        qaHTML = `
+          <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-borderCol/80">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-accentEmerald"></span>
+                <h3 class="text-xs sm:text-sm font-bold text-accentEmerald">اختبر نفسك (اضغط على السؤال للإجابة)</h3>
+              </div>
+              <button
+                id="toggleAllQaBtn"
+                type="button"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-canvas hover:bg-surfaceHover border border-borderCol text-accentCyan transition-colors"
+              >
+                إظهار الكل
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${s.qa.map(item => `
+                <div class="qa-card rounded-xl bg-canvas border border-borderCol overflow-hidden">
+                  <button
+                    type="button"
+                    class="qa-toggle w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface/60 transition-colors"
+                    dir="ltr"
+                  >
+                    <span class="ltr-plain text-xs sm:text-[13px] font-semibold text-textMain leading-relaxed">${item.q}</span>
+                    <svg class="qa-chevron w-4 h-4 text-accentCyan flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="qa-answer hidden px-3.5 pb-3 pt-2 border-t border-borderCol/60 bg-accentEmerald/[0.05] space-y-1.5">
+                    <p class="ltr-plain text-xs sm:text-[13px] text-accentEmerald leading-relaxed text-left" dir="ltr">${item.a}</p>
+                    ${item.tip ? `<p class="text-[11px] sm:text-xs text-accentAmber/90 pt-1 border-t border-borderCol/40">💡 ${item.tip}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      // Trigger smooth enter transition
+      slideContainer.classList.remove('animate-slide');
+      void slideContainer.offsetWidth;
+      slideContainer.classList.add('animate-slide');
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header -->
+        <div class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getTagClasses(s.tagStyle)}">
+                ${s.tag}
+              </span>
+              <span class="text-[11px] text-textMuted bg-canvas px-2 py-0.5 rounded-md border border-borderCol">
+                ${sec ? sec.name : ''}
+              </span>
+            </div>
+            <span class="ltr-plain text-xs font-bold text-accentCyan bg-accentCyan/10 px-2.5 py-0.5 rounded-md border border-accentCyan/20">
+              ${s.num} / 45
+            </span>
+          </div>
+          <h1 class="ltr-plain text-base sm:text-lg font-semibold text-white leading-snug text-left" dir="ltr">
+            ${s.enTitle}
+          </h1>
+        </div>
+
+        <!-- Primary Card: المترجم والشارح -->
+        <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b border-borderCol/80">
+            <span class="w-2 h-2 rounded-full ${card1Dot}"></span>
+            <h2 class="text-xs sm:text-sm font-bold ${card1Color}">${card1Title}</h2>
+          </div>
+          <div class="text-sm sm:text-[15px] text-textMain/95 leading-[1.85]">
+            ${s.translator}
+          </div>
+        </section>
+
+        ${qaHTML}
+
+        <!-- Secondary Card: ليه الدكتور حط السلايد دي هنا؟ -->
+        <section class="rounded-2xl bg-surface border border-accentAmber/25 p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-accentAmber"></span>
+            <h2 class="text-xs sm:text-sm font-bold text-accentAmber">ليه الدكتور حط السلايد دي هنا؟</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-textMain/90 leading-[1.8]">
+            ${s.whyHere}
+          </p>
+        </section>
+
+        ${trapsHTML}
+      `;
+
+      // Bind Q&A accordion listeners if present
+      if (s.qa && s.qa.length > 0) {
+        const qaButtons = slideContainer.querySelectorAll('.qa-toggle');
+        const toggleAllBtn = document.getElementById('toggleAllQaBtn');
+        let allOpen = false;
+
+        qaButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.qa-card');
+            card.querySelector('.qa-answer').classList.toggle('hidden');
+            card.querySelector('.qa-chevron').classList.toggle('rotate-180');
+          });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+          allOpen = !allOpen;
+          slideContainer.querySelectorAll('.qa-answer').forEach(ans => ans.classList.toggle('hidden', !allOpen));
+          slideContainer.querySelectorAll('.qa-chevron').forEach(ch => ch.classList.toggle('rotate-180', allOpen));
+          toggleAllBtn.textContent = allOpen ? 'إخفاء الكل' : 'إظهار الكل';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        localStorage.setItem('ai345_l3_slide', String(s.num));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== TOC DRAWER ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const matches = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const plainTranslator = s.translator.replace(/<[^>]+>/g, ' ').toLowerCase();
+          const qaBlob = s.qa ? s.qa.map(item => item.q + ' ' + item.a + ' ' + (item.tip || '')).join(' ').toLowerCase() : '';
+          return (
+            String(s.num).includes(q) ||
+            s.enTitle.toLowerCase().includes(q) ||
+            s.tag.toLowerCase().includes(q) ||
+            plainTranslator.includes(q) ||
+            qaBlob.includes(q) ||
+            (s.traps && s.traps.join(' ').toLowerCase().includes(q))
+          );
+        });
+
+        if (matches.length === 0) return;
+
+        const group = document.createElement('div');
+        group.className = 'space-y-1.5';
+
+        const heading = document.createElement('div');
+        heading.className = 'text-[11px] font-bold text-accentCyan/90 px-2 pt-1 pb-0.5 sticky top-0 bg-canvas/95 backdrop-blur-xs';
+        heading.textContent = sec.name;
+        group.appendChild(heading);
+
+        matches.forEach(s => {
+          const idx = s.num - 1;
+          const isActive = idx === currentIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-accentCyan/15 border-accentCyan/40 text-white'
+              : 'bg-surface/70 hover:bg-surfaceHover border-borderCol/70 text-textMain/85'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="ltr-plain text-xs font-medium truncate text-left" dir="ltr">${s.enTitle}</div>
+              <div class="text-[10px] text-textMuted mt-0.5">${s.tag}</div>
+            </div>
+            <span class="ltr-plain text-[11px] font-semibold px-2 py-0.5 rounded-md flex-shrink-0 ${
+              isActive ? 'bg-accentCyan text-canvas' : 'bg-canvas text-textMuted border border-borderCol'
+            }">
+              ${s.num}
+            </span>
+          `;
+
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+
+          group.appendChild(btn);
+        });
+
+        tocList.appendChild(group);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p class="text-xs text-textMuted text-center py-8">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.remove('hidden');
+      tocDrawer.classList.remove('translate-x-full');
+      setTimeout(() => tocSearch.focus(), 50);
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.add('hidden');
+      tocDrawer.classList.add('translate-x-full');
+    }
+
+    // ==================== EVENTS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      if (val >= 1 && val <= SLIDES.length) {
+        renderSlide(val - 1);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else {
+        showToast('اكتب رقم سلايد صحيح من 1 لـ 45.');
+      }
+    });
+
+    // Keyboard support: ArrowLeft = Next, ArrowRight = Prev, '/' = Open & focus search, Escape = Close
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === jumpInput || document.activeElement === tocSearch) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const savedSlide = parseInt(localStorage.getItem('ai345_l3_slide'), 10);
+        if (!isNaN(savedSlide) && savedSlide >= 1 && savedSlide <= SLIDES.length) {
+          startIdx = savedSlide - 1;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>

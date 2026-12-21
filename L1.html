@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L1 Foundations — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0F17',
+            surface: '#131A26',
+            surfaceHover: '#192233',
+            borderCol: '#1F2A3D',
+            textMain: '#E6EDF7',
+            textMuted: '#94A3B8',
+            accentCyan: '#38BDF8',
+            accentAmber: '#FBBF24',
+            accentEmerald: '#34D399',
+            accentRose: '#FB7185',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base styling & smooth typography */
+    html, body {
+      background-color: #0B0F17;
+      color: #E6EDF7;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Inline LTR technical terms & numbers */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      background-color: rgba(56, 189, 248, 0.08);
+      color: #BAE6FD;
+      padding: 0.08rem 0.38rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle slide fade-in animation */
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide {
+      animation: slideEnter 0.22s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2A3D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-textMain selection:bg-accentCyan/25 selection:text-white">
+
+  <!-- ==================== STICKY COMPACT TOP BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-borderCol">
+    <div class="max-w-[720px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Right side (RTL): Drawer button + Course title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a
+          href="index.html"
+          aria-label="الرجوع للصفحة الرئيسية"
+          class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-accentCyan transition-colors flex-shrink-0"
+          title="الصفحة الرئيسية"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button
+          id="openDrawerBtn"
+          type="button"
+          aria-label="فتح فهرس السلايدات"
+          class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-textMain transition-colors flex-shrink-0"
+          title="فهرس السلايدات (اختصار /)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="ltr-plain text-xs sm:text-sm font-semibold text-textMain truncate">AI345 · L1 Foundations</span>
+          </div>
+          <div id="topSectionLabel" class="text-[11px] text-textMuted truncate">القسم 1: إيه المشكلة اللي بيحلها IoT؟</div>
+        </div>
+      </div>
+
+      <!-- Left side (RTL): Slide Counter + Quick Jump -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="topSlideBadge" class="ltr-plain text-xs font-semibold px-2 py-1 rounded-md bg-accentCyan/10 text-accentCyan border border-accentCyan/20">
+          1 / 53
+        </span>
+        <form id="jumpForm" class="flex items-center bg-surface border border-borderCol rounded-lg overflow-hidden focus-within:border-accentCyan/60 transition-colors">
+          <input
+            id="jumpInput"
+            type="number"
+            min="1"
+            max="43"
+            placeholder="سلايد #"
+            aria-label="انتقال سريع لرقم السلايد"
+            class="w-16 sm:w-20 bg-transparent px-2 py-1 text-xs text-textMain placeholder-textMuted/70 focus:outline-none text-center ltr-plain"
+          />
+          <button
+            type="submit"
+            class="px-2 py-1 text-[11px] font-medium bg-borderCol/60 hover:bg-accentCyan/20 hover:text-accentCyan text-textMuted transition-colors"
+            title="انتقل"
+          >
+            روح
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-[2px] bg-borderCol/50">
+      <div id="progressBar" class="h-full bg-gradient-to-l from-accentCyan to-accentEmerald transition-all duration-300 ease-out" style="width: 2.38%"></div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Message (Replaces alert) -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-3.5 py-2 rounded-xl bg-surface border border-accentRose/40 text-accentRose text-xs font-medium shadow-lg">
+  </div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="flex-1 w-full max-w-[720px] mx-auto px-3 sm:px-5 pt-4 pb-24">
+    <article id="slideContainer" class="space-y-3.5 animate-slide">
+      <!-- Dynamically populated by JS -->
+    </article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAVIGATION BAR ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur-md border-t border-borderCol">
+    <div class="max-w-[720px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Previous Button (Right in RTL) -->
+      <button
+        id="prevBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-xs sm:text-sm font-semibold text-textMain disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+        <span>السابق</span>
+      </button>
+
+      <!-- Center Preview & Keyboard Hint -->
+      <div class="flex flex-col items-center justify-center min-w-0 px-1 text-center">
+        <span id="bottomSlideTitle" class="ltr-plain text-[11px] sm:text-xs font-medium text-textMuted truncate max-w-[150px] sm:max-w-[300px]">
+          Foundations of IoT
+        </span>
+        <span class="hidden sm:inline-block text-[10px] text-textMuted/60 mt-0.5">
+          ← التالي &nbsp;|&nbsp; السابق → &nbsp;|&nbsp; / للبحث
+        </span>
+      </div>
+
+      <!-- Next Button (Left in RTL) -->
+      <button
+        id="nextBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/35 text-xs sm:text-sm font-semibold text-accentCyan disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95"
+      >
+        <span>التالي</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER INDEX / TOC DRAWER ==================== -->
+  <div id="drawerOverlay" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside
+    id="tocDrawer"
+    aria-label="فهرس المحاضرة"
+    class="fixed top-0 right-0 z-50 h-full w-[88vw] max-w-[360px] bg-canvas border-l border-borderCol shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-borderCol flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-textMain">فهرس المحاضرة الأولى (L1)</h2>
+        <p class="text-[11px] text-textMuted mt-0.5">42 صفحة PDF · مطابقة 1-لـ-1 مع السلايدات</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="إغلاق الفهرس"
+        class="p-2 rounded-lg bg-surface hover:bg-surfaceHover border border-borderCol text-textMuted hover:text-textMain transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="p-3 border-b border-borderCol">
+      <div class="relative">
+        <input
+          id="tocSearch"
+          type="text"
+          placeholder="ابحث برقم السلايد أو العنوان أو كلمة..."
+          class="w-full bg-surface border border-borderCol rounded-xl pr-9 pl-3 py-2 text-xs text-textMain placeholder-textMuted/70 focus:outline-none focus:border-accentCyan/60 transition-colors"
+        />
+        <svg class="w-4 h-4 text-textMuted absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Drawer List -->
+    <div id="tocList" class="flex-1 overflow-y-auto p-3 space-y-4">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
+  <script>
+    // Complete 42-slide dataset for Lecture 01: Foundations of IoT (AI345 — Dr. Ahmed Said)
+    // Every single PDF page (1 to 42) mapped 1-to-1 to its printed slide number (1, 3..43 / 53)
+    const SECTIONS = [
+      { id: 1, name: 'القسم 1: المشكلة والقضية الأساسية (Cold-Chain)' },
+      { id: 2, name: 'القسم 2: يعني إيه IoT فعلياً؟ ومجالاته' },
+      { id: 3, name: 'القسم 3: شكل النظام (Layers & Edge vs Cloud)' },
+      { id: 4, name: 'القسم 4: إيه اللي في إيدك؟ (MCU & Arduino Uno)' },
+      { id: 5, name: 'القسم 5: مقارنة البوردات الـ 3 وغياب الـ OS' }
+    ];
+
+    const SLIDES = [
+      {
+        pdfPage: 1,
+        slideNum: 1,
+        section: 1,
+        category: 'عنوان',
+        catStyle: 'cyan',
+        enTitle: 'Foundations of IoT',
+        translator: `
+          <p>أهلاً بيك في أول محاضرة في كورس <span class="ltr">AI345 · Internet of Things</span> مع د. أحمد سعيد.</p>
+          <p class="mt-2">العنوان الفرعي <span class="ltr">IoT foundations, and what a microcontroller is</span> بيوعدك بحاجتين أساسيتين النهاردة: أولاً إننا ننقل دماغك من عقلية «مبرمج الويب واللابتوب» لعقلية <strong>مهندس الأنظمة المدمجة (Embedded Engineer)</strong> اللي بيحترم الكهرباء والبطارية والذاكرة المحدودة، وثانياً إنك تفهم يعني إيه أصلاً <span class="ltr">Microcontroller</span> وإيه اللي جوه الشريحة السودة اللي على البوردة.</p>
+        `,
+        whyHere: `دي البداية اللي بتظبط التوقعات: الكورس ده مش حفظ تعريفات نظري، ده كورس تصميم أنظمة حقيقية بتتعامل مع الفيزياء والقيود الصعبة.`
+      },
+      {
+        pdfPage: 2,
+        slideNum: 3,
+        section: 1,
+        category: 'فاصل قسم',
+        catStyle: 'section',
+        isDivider: true,
+        skipNote: 'ملحوظة تزامن: ملف الـ PDF الأصلي بينط من سلايد 1 لسلايد 3 مباشرة (سلايد 2/53 مش موجودة في التصدير)، فإحنا ماشيين مع الترقيم المطبوع بالملّي عشان تفضل متزامن 100%.',
+        enTitle: 'What problem is IoT actually solving?',
+        translator: `
+          <p><strong>بوابة القسم الأول:</strong> قبل ما نمسك أي سلك أو نكتب سطر كود، الدكتور بيوقفك ويسألك سؤال واحد: <strong>إيه المشكلة الحقيقية اللي الـ IoT جاي يحلها؟</strong></p>
+          <p class="mt-2">في الـ 7 سلايدات الجايين هتعرف خريطة الكورس كله، نظام المعمل وقواعد الأمان عشان ما تحرقش البوردة، وهتتعرف على «بطل الكورس» اللي هنفضل نبني فيه 12 أسبوع: <strong>ثلاجة اللقاحات (Vaccine Cold-Chain)</strong>.</p>
+        `,
+        whyHere: `المهندس الشاطر ما بيبدأش بالحل (أجيب ESP32 ولا Raspberry Pi؟) — بيبدأ بالمشكلة والقيود الأول، ومنها الحل بيفرض نفسه.`
+      },
+      {
+        pdfPage: 3,
+        slideNum: 4,
+        section: 1,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'Where we are',
+        translator: `
+          <p>السلايد دي هي «خريطة الطريق» للـ 12 أسبوع بتوع الكورس كله. كل محاضرة بتبني طبقة واحدة فوق اللي قبلها لحد ما النظام يكمل:</p>
+          <ul class="list-disc list-inside space-y-1 mt-2 text-textMain/90">
+            <li><span class="ltr">L1</span> الأساسيات (اللي إحنا فيها).</li>
+            <li><span class="ltr">L2, L5</span> الـ Firmware (إزاي نكتب كود بدون OS).</li>
+            <li><span class="ltr">L3, L4</span> الإحساس (<span class="ltr">ADC</span> والـ <span class="ltr">Buses</span> والمحركات).</li>
+            <li><span class="ltr">L6, L7, L8</span> التوصيل بالشبكة (<span class="ltr">HTTP, MQTT, CoAP, AMQP</span>).</li>
+            <li><span class="ltr">L9, L10</span> الـ <span class="ltr">Gateway</span> والـ <span class="ltr">Cloud</span>.</li>
+            <li><span class="ltr">L11, L12</span> قياس الطاقة وتأمين النظام.</li>
+          </ul>
+          <p class="mt-2">وآخر 5 دقايق في كل محاضرة بنسأل نفس السؤال: <strong>«إيه اللي بقينا نقدر نبنيه دلوقتي وما كناش نقدر نبنيه الأسبوع اللي فات؟»</strong></p>
+        `,
+        whyHere: `عشان ما تحسش إن المحاضرات جزر منفصلة؛ أنت بتبني نفس النظام خطوة بخطوة من أول السلك لحد السيرفر.`
+      },
+      {
+        pdfPage: 4,
+        slideNum: 5,
+        section: 1,
+        category: 'دليل المعمل',
+        catStyle: 'cyan',
+        enTitle: 'How the laboratory works: prepare, then apply',
+        translator: `
+          <p>الدكتور قسّم المعمل لنوعين من السكاشن عشان ما تتوهش:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>جلسة التحضير (Preparation — الأسبوع N):</strong> بتجهز فيها العِدّة بس (الـ Toolchain، التوصيلات، الـ Driver، وتشغيل البوردة). مفيش عليها درجات غير إنها تشتغل.</li>
+            <li><strong>التجربة (Experiment — الأسبوع N+1):</strong> بتستخدم العِدّة دي في مشكلة حقيقية؛ تقيس حاجة، تبوّظ حاجة وتشوفها بتقع إزاي، وتفسر النتيجة. ودي اللي عليها الدرجات.</li>
+          </ul>
+          <p class="mt-2"><strong>ليه التقسيمة دي؟</strong> فيه جملتين دهب هنا: <em>«عمرك ما تعمل Debugging للـ Toolchain وللمفهوم العلمي في نفس الجلسة»</em>، و<em>«أول عطل في أي بوردة بيبقى عطل بيئة/توصيل مش عطل ذكاء»</em> (زي كابل USB بايظ أو Driver مش متعرف).</p>
+        `,
+        whyHere: `بيأسسك لنظام شغل هندسي صح، وبينبهك إن الـ Git Repo بتاع فريقك بيتقيّم على <strong>تاريخ الـ Commits من الأسبوع الأول</strong> مش آخر Commit قبل التسليم.`,
+        highlights: [
+          '8 تجارب + 4 جلسات تحضير على مدار 12 أسبوع.',
+          'التقييم على الـ Commit History بتاع الـ Repository مش آخر نسخة بس.'
+        ]
+      },
+      {
+        pdfPage: 5,
+        slideNum: 6,
+        section: 1,
+        category: 'تحذير هاردوير',
+        catStyle: 'rose',
+        enTitle: 'Safety, and the three rules that matter',
+        translator: `
+          <p>تلات قواعد أمان لو كسرت واحدة فيهم يا هتحرق البوردة يا هتعرض نفسك للخطر:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-2">
+            <li><strong>افصل الكهرباء قبل ما تغير أي سلك (Power down to rewire):</strong> شيل كابل الـ USB قبل ما تحرك أي سلك. التوصيل والكهرباء شغالة (<span class="ltr">Hot-rewiring</span>) هو أسرع طريقة تعمل بيها <span class="ltr">Short Circuit</span> وتقتل البوردة.</li>
+            <li><strong>راجع مستوى الفولت (<span class="ltr">Voltage Domain</span>):</strong> الأردوينو Uno شغال على <span class="ltr">5 V</span>، والـ ESP32 شغال على <span class="ltr">3.3 V</span>. لو وصلتهم ببعض مباشرة من غير <span class="ltr">Level Shifter</span> أو <span class="ltr">Resistor Divider</span> هتحرق بنات الـ ESP32.</li>
+            <li><strong>ممنوع كهرباء البيت (220V) أو بطاريات من تجميعك:</strong> شغلنا على الـ USB أو الـ <span class="ltr">Bench Supply</span> فقط، وبطاريات الليثيوم المعيدين بس اللي بيتعاملوا معاها.</li>
+          </ol>
+          <p class="mt-2 text-textMuted text-xs">وكقاعدة أكاديمية: الكود ممكن يتشارك، لكن <strong>الفهم لأ</strong> — كل فريق هيناقش شغله شفوي في الآخر.</p>
+        `,
+        whyHere: `في السوفتوير أسوأ غلطة بتعمل Crash وبتشغّل البرنامج تاني؛ في الهاردوير غلطة واحدة بتطلع دخان وبتموّت البوردة للأبد.`,
+        highlights: [
+          'Arduino Uno = 5 V | ESP32 = 3.3 V (لا يُخلطا أبداً بدون Level Shifter).',
+          'قاعدة المعمل الصارمة: لا كهرباء بيت (No Mains) ولا بطاريات ليثيوم شخصية.'
+        ]
+      },
+      {
+        pdfPage: 6,
+        slideNum: 7,
+        section: 1,
+        category: 'دراسة حالة',
+        catStyle: 'cyan',
+        enTitle: 'Case study: the vaccine cold-chain',
+        translator: `
+          <p>دي القصة اللي هنعيش معاها الكورس كله: عيادة بتخزّن لقاحات في ثلاجة لازم تفضل درجة حرارتها ما بين <span class="ltr">2°C</span> و <span class="ltr">8°C</span>.</p>
+          <p class="mt-2">المشكلة؟ لو الحرارة سرحت بره النطاق ده (سخنت أو اتجمدت) لفترة كافية، <strong>كمية اللقاحات كلها بتبوظ في صمت</strong>، ومحدش هيعرف غير لما حد يفتح الباب — وساعتها بيكون الأوان فات واللقاحات اترمت (أو الأسوأ: اتعطت لمرضى وهي بايظة).</p>
+        `,
+        whyHere: `بدل ما نشرح مفاهيم مجردة في الهواء، كل محاضرة جاية هترجع تسأل: «إزاي نحل جزء جديد من مشكلة ثلاجة اللقاحات دي؟»`
+      },
+      {
+        pdfPage: 7,
+        slideNum: 8,
+        section: 1,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'The vaccine cold-chain monitor',
+        translator: `
+          <p>هنا بنبص على السلسلة الكاملة للنظام من أول الثلاجة لحد البني آدم اللي هيتصرف (5 محطات):</p>
+          <ol class="list-decimal list-inside space-y-1 mt-2">
+            <li><strong>الثلاجة (<span class="ltr">Fridge 2–8°C</span>):</strong> العالم الفيزيائي اللي بنراقبه.</li>
+            <li><strong>عقدة الحساس (<span class="ltr">Sensor Node</span>):</strong> جوه/جنب الثلاجة، شغالة ببطارية ولازم تعيش <strong>سنة كاملة</strong>.</li>
+            <li><strong>بوابة العيادة (<span class="ltr">Clinic Gateway</span>):</strong> جهاز في العيادة بيجمع القراءات و<strong>يخزّنها مؤقتاً (Buffers)</strong> لما الإنترنت يفصل.</li>
+            <li><strong>سحابة المنطقة (<span class="ltr">District Cloud</span>):</strong> بتراقب <span class="ltr">500</span> ثلاجة في كل العيادات.</li>
+            <li><strong>الإنسان (<span class="ltr">Human being</span>):</strong> لازم يوصله التنبيه في الوقت المناسب عشان يلحق ينقل اللقاحات.</li>
+          </ol>
+          <p class="mt-2 text-textMuted text-xs">في المحاضرة، الدكتور بيطلب من الطلبة يرسموا تصورهم للنظام في 5 دقايق على ورقة ويحتفظوا بيها عشان يصححوها بنفسهم في المحاضرة 12.</p>
+        `,
+        whyHere: `بتوريك إن الـ IoT مش مجرد «حساس ومتوصل بالنت» — دي سلسلة متكاملة لو حلقة واحدة فيها وقعت، النظام كله فشل.`
+      },
+      {
+        pdfPage: 8,
+        slideNum: 9,
+        section: 1,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'Why this one example carries the whole course',
+        translator: `
+          <p>الجدول ده بيربط كل «وجع دماغ» في ثلاجة اللقاحات بالمحاضرة اللي هتحله: دقة الحرارة (<span class="ltr">L3, L4</span>)، سنة على بطارية (<span class="ltr">L2, L11</span>)، بدروم من غير Wi-Fi مستقر (<span class="ltr">L6, L7, L9</span>)، عدم ضياع القراءات وقت انقطاع النت (<span class="ltr">L7, L9</span>)، إثبات قانوني للمفتش (<span class="ltr">L10, L11</span>)، جهاز محدش هيزوره تاني (<span class="ltr">L10, L12</span>)، وأمان البيانات (<span class="ltr">L12</span>).</p>
+          <p class="mt-2"><strong>أعمق جملة في السلايد:</strong> كل صف في الجدول ده هو <strong>قيد (Constraint)</strong> مش ميزة (Feature). والفرق بين الويب والـ IoT:</p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>نظام يشتغل لثلاجة واحدة ويقع مع 500 ثلاجة = <strong>مشكلة سوفتوير</strong>.</li>
+            <li>نظام يشتغل على مكتب المعمل ويقع لما تنزله البدروم = <strong>مشكلة هندسة (Engineering Problem)</strong>.</li>
+          </ul>
+        `,
+        whyHere: `الجدول ده بيفهمك ليه الدكتور مش مهتم بـ «أحدث Framework»؛ لأن القيود الفيزيائية هي اللي بتحكم التصميم مش الموضة.`
+      },
+      {
+        pdfPage: 9,
+        slideNum: 10,
+        section: 2,
+        category: 'فاصل قسم',
+        catStyle: 'section',
+        isDivider: true,
+        enTitle: 'So what is the Internet of Things?',
+        translator: `
+          <p><strong>بوابة القسم الثاني:</strong> بعد ما شفنا مشكلة ثلاجة اللقاحات، تعال نعرف المصطلح نفسه: <strong>يعني إيه أصلاً إنترنت الأشياء؟</strong> وهل هو اختراع جديد من الصفر ولا تطور لشكل الأنظمة القديمة؟</p>
+          <p class="mt-2">في الـ 4 سلايدات الجايين هنشوف رحلة التطور من الستينات لحد النهاردة، و6 مجالات حقيقية للـ IoT، وهنكسر أول مغالطة مشهورة عن الـ Wi-Fi.</p>
+        `,
+        whyHere: `عشان تعرف تفرق بين الـ IoT الحقيقي وبين أنظمة المراقبة الصناعية القديمة اللي موجودة من 60 سنة.`
+      },
+      {
+        pdfPage: 10,
+        slideNum: 11,
+        section: 2,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'SCADA → M2M → IoT: what actually changed',
+        translator: `
+          <p>بص على التلات صور من الشمال لليمين؛ التغيير اللي حصل في التاريخ هو تغيير في <strong>«الشكل»</strong> مش مجرد اختراع جهاز جديد:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>الستينات–التسعينات (<span class="ltr">SCADA</span>):</strong> حساسات بأسلاك وبروتوكولات مقفولة (<span class="ltr">Proprietary</span>)، مصنع واحد، غرفة تحكم واحدة (<span class="ltr">Wired · Walled · One Room</span>).</li>
+            <li><strong>التسعينات–الألفينات (<span class="ltr">M2M</span>):</strong> مودمات شرائح موبايل، توصيل نقطة لنقطة (<span class="ltr">Point-to-Point</span>)، عقد لكل جهاز لوحده، مفيش منصة مشتركة (<span class="ltr">One Private Lane Each</span>).</li>
+            <li><strong>2008–النهاردة (<span class="ltr">IoT</span>):</strong> بروتوكول <span class="ltr">IP</span> واصل لحد الجهاز الصغير نفسه، راديوهات رخيصة، ومنصة واحدة بتجمع كل الحاجات (<span class="ltr">Many Things · One Platform</span>).</li>
+          </ul>
+          <p class="mt-2"><strong>إيه النقطة البرتقالي في الصورة التالتة؟</strong> ده الشيء الجديد فعلاً: جهاز صغير ليه عنوان <span class="ltr">IP</span> خاص بيه، متوصل مباشرة من غير ما يكون محبوس ورا Gateway مقفول لشركة معينة.</p>
+        `,
+        whyHere: `عشان لو اتسألت «إيه اللي جد في الـ IoT عن الـ SCADA والـ M2M؟» ترد بوعي هندسي: الأسلاك بقت راديو، الحارات الخاصة اندمجت في منصة واحدة، والقرار طلع بره غرفة التحكم.`
+      },
+      {
+        pdfPage: 11,
+        slideNum: 12,
+        section: 2,
+        category: 'مجالات وتطبيقات',
+        catStyle: 'cyan',
+        enTitle: 'Four real IoT domains & their deciding constraints',
+        translator: `
+          <p>هنا 4 مجالات حقيقية للـ IoT، وكل مجال فيهم بيحكمه <strong>قيد واحد قاتل</strong>:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>الزراعة الذكية (Precision Agriculture):</strong> حساسات رطوبة تربة على شبكة <span class="ltr">LoRaWAN</span> تفتح محابس الري. <strong>القيد:</strong> مفيش كهرباء في الأرض ومسافة <span class="ltr">5 km</span>.</li>
+            <li><strong>سلسلة التبريد (Cold Chain):</strong> مثالنا (أدوية وأكل). <strong>القيد:</strong> السجل لازم يعيش لو النت قطع ويكون مقبول قانونياً.</li>
+            <li><strong>مراقبة المرضى (Patient Telemetry):</strong> أجهزة رسم قلب (<span class="ltr">ECG</span>) وأكسجين (<span class="ltr">SpO2</span>) عبر <span class="ltr">BLE</span> للموبايل ومنه للمستشفى. <strong>القيد:</strong> سرعة الإنذار (<span class="ltr">Latency</span>) وقوانين سرية بيانات المرضى.</li>
+            <li><strong>مراقبة المصانع (Industry 4.0):</strong> حساسات اهتزاز على مواتير بتقيس بآلاف المرات في الثانية (<span class="ltr">kHz</span>) وتلخصها عند الـ Edge. <strong>القيد:</strong> <span class="ltr">Bandwidth</span> — مستحيل تبعت الاهتزاز الخام للكلاود!</li>
+          </ul>
+        `,
+        whyHere: `بيوريك إن نفس الـ IoT بيطلع منه تصميمات مختلفة تماماً حسب القيد اللي بيحكم كل مجال (المثال الرابع بتاع المواتير جه شبهه بالضبط في شيت الميد ترم!).`
+      },
+      {
+        pdfPage: 12,
+        slideNum: 13,
+        section: 2,
+        category: 'مجالات وتطبيقات',
+        catStyle: 'cyan',
+        enTitle: 'Two more, because they scale differently',
+        translator: `
+          <p>مجالين كمان مهمين لأن حجمهم (Scale) بيغيّر قواعد اللعبة:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>العدادات الذكية (Smart Metering):</strong> ملايين الأجهزة (<span class="ltr">10^7</span>)، قراءة كل 30 دقيقة، عمر <span class="ltr">15 سنة</span>، ومستحيل تزور كل عداد بإيدك. <strong>التحدي هنا مش حجم البيانات</strong>، التحدي هو <strong>إدارة الأسطول (Fleet Management)</strong>: التفعيل، تغيير المفاتيح الأمنية، وتحديث الـ Firmware عن بُعد.</li>
+            <li><strong>أعمدة الإنارة الذكية (Street Lighting):</strong> عشرات الآلاف على شبكة <span class="ltr">Mesh</span>. <strong>التحدي:</strong> الإتاحة والتوجيه (<span class="ltr">Availability &amp; Mesh Routing</span>)؛ لأن لو عمود فصل، الشارع بيضلم والناس في الشارع بتشوف العطل قبل ما أنت تشوفه على الداشبورد!</li>
+          </ul>
+        `,
+        whyHere: `بيختم المجالات الستة بقاعدة ذهبية: مهما اختلف المجال، أصعب 3 مشاكل في الـ IoT هم دايماً: <strong>الطاقة (Power)، الاعتمادية تحت شبكة وحشة، وإدارة أسطول مش هتقدر تزوره</strong>.`,
+        highlights: [
+          'أصعب 3 مشاكل متكررة في كل مجالات الـ IoT: الطاقة + الشبكة الرديئة + إدارة أسطول لا يُزار.'
+        ]
+      },
+      {
+        pdfPage: 13,
+        slideNum: 14,
+        section: 2,
+        category: 'مغالطة شائعة',
+        catStyle: 'rose',
+        enTitle: 'A COMMON BELIEF: "IoT just means putting Wi-Fi on things."',
+        translator: `
+          <p><strong>المغالطة:</strong> ناس كتير فاكرة إن الـ IoT معناه «اركب Wi-Fi على أي حاجة وخلاص».</p>
+          <p class="mt-2"><strong>الحقيقة:</strong> التوصيل بالشبكة (<span class="ltr">Connectivity</span>) هو طبقة واحدة بس من 5 طبقات، وغالباً <strong>مش هي اللي بتبوظ النظام</strong>! المشاكل اللي بتوجع الدماغ فعلاً في ثلاجة اللقاحات هي: ميزانية البطارية، حساس توثق فيه بدقة <span class="ltr">±0.5°C</span>، بدروم مافيهوش شبكة، ومفتش هيسألك على السجلات بعد 3 سنين. أما الـ Wi-Fi نفسه؟ ده مجرد <strong>سطر إعدادات (Configuration)</strong>.</p>
+        `,
+        whyHere: `صناديق "A Common Belief" عند د. أحمد سعيد هي مصدر أسئلة التصحيح والتعليل في الامتحانات؛ هنا بيكسر النظرة السطحية للـ IoT.`
+      },
+      {
+        pdfPage: 14,
+        slideNum: 15,
+        section: 3,
+        category: 'فاصل قسم',
+        catStyle: 'section',
+        isDivider: true,
+        enTitle: 'The shape of an IoT system',
+        translator: `
+          <p><strong>بوابة القسم الثالث:</strong> دلوقتي هنشوف «الهيكل المعماري» لأي نظام IoT. إزاي بنقسّمه لطبقات (<span class="ltr">3-Layer</span> و <span class="ltr">5-Layer</span>)؟ وإزاي بنقرر الكود يشتغل فين بالضبط: على الجهاز (<span class="ltr">Edge</span>)، ولا في العيادة (<span class="ltr">Fog</span>)، ولا في السيرفر (<span class="ltr">Cloud</span>)؟</p>
+          <p class="mt-2">وكمان في القسم ده أول مسألة حسابية مهمة جداً (حجم بيانات الـ 500 ثلاجة).</p>
+        `,
+        whyHere: `ده القسم اللي بيجي منه سؤال الـ <strong>Architecture Decision (Q3)</strong> في الميد ترم والفاينل.`
+      },
+      {
+        pdfPage: 15,
+        slideNum: 16,
+        section: 3,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'One reading, all the way up',
+        translator: `
+          <p>تتبع رحلة «قراءة حرارة واحدة» من تحت لفوق عبر 4 محطات:</p>
+          <ol class="list-decimal list-inside space-y-1 mt-2">
+            <li><strong><span class="ltr">Perception</span>:</strong> الحساس + الـ MCU + المشغّل (Actuator).</li>
+            <li><strong><span class="ltr">Network</span>:</strong> الـ Wi-Fi أو <span class="ltr">6LoWPAN</span> والـ <span class="ltr">IP/TCP</span>.</li>
+            <li><strong><span class="ltr">Processing</span>:</strong> الـ Broker وقواعد الإنذار والتخزين.</li>
+            <li><strong><span class="ltr">Application</span>:</strong> الداشبورد والتنبيهات والسجلات.</li>
+          </ol>
+          <p class="mt-2"><strong>اللي ماشي على السلك (What is on the wire):</strong> المنتج النهائي كله هو صف واحد متخزن حجمه <span class="ltr">30 bytes</span> (القراءة + الوقت + رقم الثلاجة)، لكن عشان يمشي في الشبكة بيتغلف بهيدرز كتير (<span class="ltr">MQTT + IPv4/TCP + 802.11 MAC</span>).</p>
+        `,
+        whyHere: `بيديك صورة بصرية سريعة للرحلة الكاملة اللي هنفصّصها في المحاضرات من L2 لـ L10.`
+      },
+      {
+        pdfPage: 16,
+        slideNum: 17,
+        section: 3,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'Three layers, or five?',
+        translator: `
+          <p>فيه نموذجين مشهورين لوصف طبقات الـ IoT:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>نموذج الـ 3 طبقات (بسيط يتحفظ في الدماغ):</strong> <span class="ltr">Perception</span> (إزاي العالم الفيزيائي بيدخل؟)، <span class="ltr">Network</span> (إزاي البيانات بتتحرك؟)، <span class="ltr">Application</span> (النظام ده معمول ليه؟).</li>
+            <li><strong>نموذج الـ 5 طبقات (الأدق — من فوق لتحت):</strong> <span class="ltr">Business</span> (مين بيدفع وإيه الالتزام القانوني؟) ← <span class="ltr">Application</span> ← <strong><span class="ltr">Processing</span></strong> (Brokers، قواعد، تخزين، تحليلات) ← <span class="ltr">Transport</span> ← <span class="ltr">Perception</span>.</li>
+          </ul>
+          <p class="mt-2"><strong>ليه فصلنا طبقة الـ <span class="ltr">Processing</span> لوحدها؟</strong> لأن معظم الشغل الهندسي الحقيقي موجود فيها! نموذج الـ 3 طبقات بيخبيها جوه كلمة «Application» فالمبتدئين ما بياخدوش بالهم منها.</p>
+        `,
+        whyHere: `السؤال ده جه نصاً في الميد ترم وشيت المراجعة! ركز على ترتيب الـ 5 طبقات من فوق لتحت، وليه فصلنا الـ Processing.`,
+        highlights: [
+          'الـ 5 طبقات من فوق لتحت: Business → Application → Processing → Transport → Perception.'
+        ]
+      },
+      {
+        pdfPage: 17,
+        slideNum: 18,
+        section: 3,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'Edge, fog, cloud, a continuum, not three boxes',
+        translator: `
+          <p>الـ Edge والـ Fog والـ Cloud مش 3 صناديق منفصلة؛ ده <strong>تدرج متصل (Continuum)</strong>:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong><span class="ltr">Edge</span> (على الجهاز نفسه — عقدة الثلاجة):</strong> سرعة بالـ <span class="ltr">µs–ms</span>، رامات بالـ <span class="ltr">KB</span>، شايف ثلاجة واحدة دلوقتي، وبيفضل شغال حتى لو النت قطع.</li>
+            <li><strong><span class="ltr">Fog</span> (في الشبكة المحلية — بوابة العيادة):</strong> سرعة بالـ <span class="ltr">ms</span>، شايف كل أجهزة العيادة، بيخزّن مؤقتاً (Buffers)، يجمع، ويترجم بروتوكولات.</li>
+            <li><strong><span class="ltr">Cloud</span> (في مركز البيانات — داشبورد المنطقة):</strong> تأخير <span class="ltr">tens–hundreds ms</span>، شايف الأسطول كله وكل التاريخ، وطاقة حسابية وتخزين شبه لا نهائيين.</li>
+          </ul>
+          <p class="mt-2"><strong>قاعدة المفاضلة:</strong> كل ما تتحرك ناحية الـ Cloud بتكسب <strong>سياق وسعة (Context &amp; Capacity)</strong>، وبتخسر <strong>السرعة، الاستقلالية، والخصوصية (Latency, Autonomy, Privacy)</strong>.</p>
+        `,
+        whyHere: `مفيش مكان «صح دايماً» للحساب؛ فيه مكان صح <em>للحساب ده بالذات</em>.`
+      },
+      {
+        pdfPage: 18,
+        slideNum: 19,
+        section: 3,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'The same reading, two paths',
+        translator: `
+          <p>مقارنة عملية بالأرقام لنفس قراءة الحرارة في طريقين مختلفين:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>قرار على الـ <span class="ltr">EDGE</span> (Sensor → MCU decides → Buzzer):</strong> تأخير الإنذار <span class="ltr">2 ms</span>، استهلاك بيانات <span class="ltr">4.3 KB</span>/ثلاجة/يوم، وشغال لو النت قطع: <strong>نعم</strong>.</li>
+            <li><strong>قرار على الـ <span class="ltr">CLOUD</span> (Sensor → Gateway → Internet → Cloud rule → Buzzer):</strong> تأخير الإنذار <span class="ltr">~350 ms</span>، استهلاك بيانات <span class="ltr">43 KB</span>/ثلاجة/يوم (10 أضعاف!)، وشغال لو النت قطع: <strong>لأ</strong>.</li>
+          </ul>
+          <p class="mt-2">التصميمين صح، بس لأسئلة مختلفة: «هل الثلاجة دي سخنة دلوقتي؟» ده سؤال <strong>Edge</strong>. «أنهي عيادات التزامها أسوأ الربع ده؟» ده سؤال <strong>Cloud</strong>. الغلطة إنك تجاوب واحد منهم بالتاني.</p>
+        `,
+        whyHere: `بتديك الأرقام الملموسة اللي تقدر تدعم بيها إجابتك في أي سؤال معماري.`,
+        highlights: [
+          'Edge: 2 ms latency · 4.3 KB/day · Works offline = YES.',
+          'Cloud: ~350 ms latency · 43 KB/day · Works offline = NO.'
+        ]
+      },
+      {
+        pdfPage: 19,
+        slideNum: 20,
+        section: 3,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'Four reasons to push computation down (and one up)',
+        translator: `
+          <p><strong>4 أسباب تخليك تنزّل الحسابات تحت عند الـ Edge:</strong></p>
+          <ol class="list-decimal list-inside space-y-1 mt-1.5">
+            <li><strong><span class="ltr">Latency</span> (السرعة):</strong> الإنذار لازم يضرب قبل ما اللقاحات تبوظ، مش بعد رحلة رايح جاي في نت زحمة.</li>
+            <li><strong><span class="ltr">Bandwidth cost</span> (تكلفة الباندويدث):</strong> 500 ثلاجة قراءة/دقيقة رخيصة، لكن 500 موتور بـ <span class="ltr">10 kHz</span> اهتزاز مستحيل تتبعت خام — لخّصها عند المصدر.</li>
+            <li><strong><span class="ltr">Privacy</span> (الخصوصية):</strong> القراءة اللي ما طلعتش بره العيادة مستحيل تتسرّب من الكلاود.</li>
+            <li><strong><span class="ltr">Availability</span> (الإتاحة):</strong> نت البدروم هيفصل أكيد؛ لو جهازك ما بيعرفش يقرر لوحده يبقى اخترت إنه يقف مع النت.</li>
+          </ol>
+          <p class="mt-2"><strong>وسبب واحد يخلّيك تطلع الحسابات فوق للـ Cloud:</strong> الـ <strong><span class="ltr">Context</span> (السياق)</strong> — مفيش ثلاجة واحدة لوحدها تعرف إن أدائها أسوأ من باقي الـ 500 ثلاجة الشهر ده.</p>
+        `,
+        whyHere: `السؤال ده جه حرفياً في شيت الميد ترم (Question 2b): اذكر الـ 4 أسباب للـ Edge مع جملة عن الثلاجة + سبب واحد للـ Cloud.`
+      },
+      {
+        pdfPage: 20,
+        slideNum: 21,
+        section: 3,
+        category: 'مغالطة شائعة',
+        catStyle: 'rose',
+        enTitle: 'A COMMON BELIEF: "We\'ll collect everything and figure out what it means later."',
+        translator: `
+          <p><strong>المغالطة:</strong> «خلينا نجمع كل البيانات الممكنة وبعدين نبقى نشوف هنعمل بيها إيه».</p>
+          <p class="mt-2"><strong>ليه ده غلط في الـ IoT؟</strong> لـ 3 أسباب: (1) التخزين بيكلف فلوس للأبد، (2) الإرسال بيسحب بطارية، (3) قوانين الخصوصية بتعتبر أي بيانات ملهاش مبرر <strong>عبء قانوني (Liability)</strong> مش ثروة.</p>
+          <p class="mt-2"><strong>البديل الصح:</strong> سجّل كل حاجة مؤقتاً على الـ Edge (عشان لو احتجت تعمل Debugging)، وابعت للكلاود بس الخانات اللي بتجاوب على سؤال محدد أنت متفق عليه من قبل ما تركّب الجهاز.</p>
+        `,
+        whyHere: `بتعلمك الانضباط الهندسي في تصميم البيانات قبل ما تكتب سطر كود واحد.`
+      },
+      {
+        pdfPage: 21,
+        slideNum: 22,
+        section: 3,
+        category: 'مسألة محلولة',
+        catStyle: 'emerald',
+        enTitle: 'Worked example: does this need a cloud platform?',
+        translator: `
+          <p>تعال نحسبها بالورقة والقلم لأسطول <span class="ltr">500</span> ثلاجة، قراءة واحدة كل دقيقة، وحجم القراءة <span class="ltr">30 bytes</span>:</p>
+          <ul class="list-disc list-inside space-y-1 mt-2">
+            <li>القراءات في اليوم: <span class="ltr">500 × 60 × 24 = 720,000</span> قراءة/يوم.</li>
+            <li>البايتات في اليوم: <span class="ltr">720,000 × 30 = 21.6 MB/day</span>.</li>
+            <li>في السنة: <span class="ltr">21.6 MB × 365 ≈ 7.9 GB/year</span>.</li>
+          </ul>
+          <p class="mt-2"><strong>المفاجأة:</strong> <span class="ltr">7.9 GB</span> في السنة ده ولا حاجة! دول يتحطوا على موبايل. يعني <strong>بحجم البيانات لوحده، مش محتاجين Cloud Platform</strong>، ملف على سيرفر يكفي.</p>
+          <p class="mt-2"><strong>طب ليه برضه هنبني منصة كلاود؟</strong> عشان 4 ضمانات: <strong>الاعتمادية</strong> (مفيش قراءة تضيع)، <strong>الصلاحيات</strong> (مين يشوف أنهي عيادة)، <strong>التنبيه السريع</strong>، و<strong>الدليل القانوني</strong> للمفتش بعد 3 سنين.</p>
+        `,
+        whyHere: `دي القاعدة اللي بتحل بيها نص سؤال Q3 في الامتحان: <strong>«المعمارية بتُختار بالضمانات اللي وعدت بيها، مش بحجم البيانات»</strong>.`,
+        highlights: [
+          '500 fridges × 1/min × 30 B = 21.6 MB/day ≈ 7.9 GB/year.',
+          'حجم البيانات لوحده لا يبرر الكلاود — الضمانات (Reliability, Access Control, Alerting, Evidence) هي المبرر.'
+        ]
+      },
+      {
+        pdfPage: 22,
+        slideNum: 23,
+        section: 4,
+        category: 'فاصل قسم',
+        catStyle: 'section',
+        isDivider: true,
+        enTitle: 'What is actually in your hand',
+        translator: `
+          <p><strong>بوابة القسم الرابع:</strong> كفاية كلام من فوق السحاب؛ دلوقتي هننزل نفتح الشريحة السودة ونمسك بوردة الـ <strong>Arduino Uno</strong> اللي في إيدك حتة حتة.</p>
+          <p class="mt-2">في الـ 12 سلايد الجايين هتفهم: إيه اللي جوه الـ <span class="ltr">ATmega328P</span>؟ يعني إيه <span class="ltr">2 KB RAM</span>؟ إزاي الـ <span class="ltr">GPIO</span> بيتحكم في الكهرباء؟ وإيه البنات اللي ممكن تخدعك أو تتحرق منك على البوردة؟</p>
+        `,
+        whyHere: `ده الجسر اللي بيجهزك للمعمل ولـ Lecture 2 (Bare Metal C).`
+      },
+      {
+        pdfPage: 23,
+        slideNum: 24,
+        section: 4,
+        category: 'مصطلح · Vocabulary',
+        catStyle: 'cyan',
+        enTitle: 'Microcontroller (MCU)',
+        translator: `
+          <p><strong>التعريف:</strong> كمبيوتر كامل على شريحة واحدة (معالج + رامات + تخزين + مداخل/مخارج I/O)، مصمم عشان <strong>يتحكم في حاجات فيزيائية</strong> مش عشان يشغّل برامج لمستخدم.</p>
+          <p class="mt-2"><strong>التشبيه البرمجي:</strong> كمبيوتر صغير من غير شاشة.</p>
+          <p class="mt-1.5"><strong>فين التشبيه ده بينهار؟</strong> مافيهوش نظام تشغيل (No OS)، وكمان «التخزين» بتاعه (<span class="ltr">Flash</span>) هو المكان اللي برنامجك عايش فيه، مش مكان تحط فيه ملفات زي الهارد ديسك.</p>
+        `,
+        whyHere: `كروت الـ Vocabulary بتاعة الدكتور دايماً بتديك التشبيه عشان تفهم بسرعة، وبعدين تكسره في «Where it breaks» عشان ما تغلطش غلطات المبتدئين.`
+      },
+      {
+        pdfPage: 24,
+        slideNum: 25,
+        section: 4,
+        category: 'هاردوير وبوردة',
+        catStyle: 'cyan',
+        enTitle: 'Open the chip',
+        translator: `
+          <p>لو فتحنا شريحة الـ <span class="ltr">ATmega328P</span> اللي على الأردوينو Uno هنلاقي جواها:</p>
+          <ul class="list-disc list-inside space-y-1 mt-2">
+            <li>معالج <span class="ltr">8-bit AVR</span> بسرعة <span class="ltr">16 MHz</span>.</li>
+            <li>ذاكرة <span class="ltr">Flash 32 KB</span> (لبرنامجك)، <span class="ltr">SRAM 2 KB</span> (لمتغيراتك)، <span class="ltr">EEPROM 1 KB</span> (لإعدادات تفضل محفوظة لما الكهرباء تفصل).</li>
+            <li>ملحقات مدمجة (<span class="ltr">Peripherals</span>): Timers، ADC، UART، SPI، I2C.</li>
+            <li><span class="ltr">23 GPIO</span> كل بن بيتحكم فيه 3 ريجسترات.</li>
+          </ul>
+          <p class="mt-2">مثال عملي: بن <span class="ltr">19</span> على الشريحة هو <span class="ltr">PB5</span> اللي بنسميه على البوردة <span class="ltr">"D13"</span>. لما تكتب <span class="ltr">1</span> في البت بتاعه في ريجستر <span class="ltr">PORTB</span>، أنت فعلياً بتطلع <span class="ltr">5 V</span> على سلك نحاس! <strong>«كل حاجة فوق البن سوفتوير؛ البن نفسه فيزياء»</strong>.</p>
+        `,
+        whyHere: `بتفك السحر؛ الكود اللي بتكتبه في C مش «سحر» — ده بيتحول لفولت حقيقي على رجل نحاس.`
+      },
+      {
+        pdfPage: 25,
+        slideNum: 26,
+        section: 4,
+        category: 'مصطلح · Vocabulary',
+        catStyle: 'cyan',
+        enTitle: 'Firmware',
+        translator: `
+          <p><strong>التعريف:</strong> البرنامج الوحيد اللي بيمثل سلوك الجهاز كله، بيتحرق (<span class="ltr">Burned</span>) جوه الـ <span class="ltr">Flash</span> ويشتغل أوتوماتيك أول ما توصل الكهرباء.</p>
+          <p class="mt-2"><strong>التشبيه البرمجي:</strong> التطبيق كله، بس من غير نظام تشغيل تحته.</p>
+          <p class="mt-1.5"><strong>فين التشبيه بينهار؟</strong> مفيش أي حاجة تانية شغالة جنبه؛ لو برنامجك عمل Crash، <strong>المنتج كله مات</strong> ومش هيقوم غير لما حد يشيل الفيشة ويرجعها (Power-cycle).</p>
+        `,
+        whyHere: `بتفهمك ليه في الـ Embedded الـ Crash مش «رسالة خطأ وتقفل الويندو» — ده جهاز ميت في بدروم محدش جنبه.`
+      },
+      {
+        pdfPage: 26,
+        slideNum: 27,
+        section: 4,
+        category: 'مصطلح · Vocabulary',
+        catStyle: 'cyan',
+        enTitle: 'Flash and SRAM',
+        translator: `
+          <p><strong><span class="ltr">Flash</span>:</strong> ذاكرة غير متطايرة (<span class="ltr">Non-volatile</span>) بتحفظ الكود المترجم بتاعك حتى لو فصلت الكهرباء. (وتقدر تحفظ فيها الثوابت مباشرة عشان توفر رامات، ودي خدعة هناخدها في L2).</p>
+          <p class="mt-1.5"><strong><span class="ltr">SRAM</span>:</strong> ذاكرة متطايرة (<span class="ltr">Volatile</span>) بتحفظ المتغيرات بتاعتك طول ما البرنامج شغال، وبتتمسح أول ما الكهرباء تقطع.</p>
+          <p class="mt-2"><strong>فين تشبيه (Disk و RAM) بينهار؟</strong> المساحات هنا <span class="ltr">32 KB</span> و <span class="ltr">2 KB</span> بس — يعني تقريباً <strong>واحد على مليون</strong> من مساحة اللابتوب بتاعك!</p>
+        `,
+        whyHere: `عشان تبدأ تحترم كل بايت واحد بتحجزه في الكود.`
+      },
+      {
+        pdfPage: 27,
+        slideNum: 28,
+        section: 4,
+        category: 'هاردوير وبوردة',
+        catStyle: 'emerald',
+        enTitle: '2 KB, what actually fits',
+        translator: `
+          <p>إيه اللي فعلاً يكفي جوه <span class="ltr">2 KB SRAM</span> على الأردوينو Uno؟ تعال نعد البايتات:</p>
+          <ul class="list-disc list-inside space-y-1 mt-2">
+            <li><span class="ltr">int x;</span> = <strong><span class="ltr">2 bytes</span></strong> (مش 4 زي اللابتوب!).</li>
+            <li>اسمك كنص <span class="ltr">"Ahmed Said"</span> = <span class="ltr">11 bytes</span> (بالـ null terminator).</li>
+            <li>ساعة قراءات (قراءة كل دقيقة) = <span class="ltr">120 bytes</span> (6% من الرام كلها!).</li>
+            <li>تويتة واحدة (280 حرف) = <span class="ltr">281 bytes</span> (14%).</li>
+            <li>مكتبة الـ <span class="ltr">Serial</span> قبل ما تطبع حرف واحد = <span class="ltr">~157 bytes</span>.</li>
+          </ul>
+          <p class="mt-2">كده <span class="ltr">~570 bytes</span> (28% من الرام) طاروا ولسه ما كتبتش برنامجك! وكمان <span class="ltr">printf</span> مع <span class="ltr">float</span> بتاكل <span class="ltr">~1.5 KB</span> من الـ Flash.</p>
+          <p class="mt-2"><strong>كارثة امتلاء الـ SRAM:</strong> مفيش Exception بيطلع! الـ Stack بينزل لتحت والـ Heap بيطلع لفوق لحد ما يخبطوا في بعض، فتلاقي متغير قيمته اتغيرت لوحدها أو البوردة بتعمل Reboot في Loop.</p>
+        `,
+        whyHere: `بيزرع فيك عادة هندسية مهمة: <strong>اقرأ تقرير حجم الذاكرة بعد كل Build</strong>، ما تعديهوش بعينك وخلاص.`,
+        highlights: [
+          'على الـ Uno: الـ int = 2 bytes، ومكتبة Serial لوحدها بتاخد ~157 B من الـ 2048 B.',
+          'امتلاء الـ SRAM ما بيرميش Error — بيعمل Silent Corruption أو Reboot Loop.'
+        ]
+      },
+      {
+        pdfPage: 28,
+        slideNum: 29,
+        section: 4,
+        category: 'هاردوير وبوردة',
+        catStyle: 'cyan',
+        enTitle: 'Two ways to wire a computer',
+        translator: `
+          <p>مقارنة سريعة بين معماريتين لتوصيل المعالج بالذاكرة:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong><span class="ltr">von Neumann</span> (اللابتوب بتاعك):</strong> البرنامج والبيانات في مساحة ذاكرة واحدة وعلى <strong>سلك (Bus) واحد</strong>. فلو عندك أمرين بيقرأوا بيانات، لازم يمشوا بالدور: <span class="ltr">fetch → data → fetch → data</span> = <strong><span class="ltr">4 cycles</span></strong>.</li>
+            <li><strong><span class="ltr">Harvard</span> (شريحة الـ <span class="ltr">ATmega328P</span>):</strong> سلك منفصل للـ <span class="ltr">Flash</span> (البرنامج) وسلك منفصل للـ <span class="ltr">SRAM</span> (البيانات). فالمعالج يجيب الأمر ويقرأ البيانات <strong>في نفس الوقت</strong>: <span class="ltr">(fetch+data) → (fetch+data)</span> = <strong><span class="ltr">2 cycles</span></strong>.</li>
+          </ul>
+        `,
+        whyHere: `بتفهمك ليه الـ AVR سريع رغم تردده القليل، وليه العناوين في الـ Flash والـ SRAM منفصلة (هنحتاجها في L2).`
+      },
+      {
+        pdfPage: 29,
+        slideNum: 30,
+        section: 4,
+        category: 'مصطلح · Vocabulary',
+        catStyle: 'cyan',
+        enTitle: 'GPIO pin',
+        translator: `
+          <p><strong>التعريف:</strong> <span class="ltr">General-Purpose Input/Output</span> — رجل كهرباء حقيقية تقدر تبرمجها تطلع فولت عالي (1) أو واطي (0)، أو تقرأ الفولت اللي عليها.</p>
+          <p class="mt-2">على الـ AVR، كل بن عبارة عن بت واحدة في 3 ريجسترات: <span class="ltr">DDRx</span> (دخل ولا خرج؟)، <span class="ltr">PORTx</span> (أنا مطلّع عليه إيه؟)، <span class="ltr">PINx</span> (إيه الفولت الحقيقي اللي على السلك دلوقتي؟).</p>
+          <p class="mt-2"><strong>التشبيه:</strong> متغير <span class="ltr">boolean</span> تقدر تلمسه بإيدك. <strong>فين بينهار؟</strong> ليه حدود تيار، ومستوى فولت، وممكن <strong>يتحرق فعلياً</strong>.</p>
+        `,
+        whyHere: `ده التمهيد المباشر لسؤال الـ <strong>Register Trace (Q4)</strong> في الميد ترم والفاينل.`
+      },
+      {
+        pdfPage: 30,
+        slideNum: 31,
+        section: 4,
+        category: 'تحذير هاردوير',
+        catStyle: 'rose',
+        enTitle: 'What a pin can and cannot do',
+        translator: `
+          <p>الأرقام دي من الـ Datasheet بتاعة الـ <span class="ltr">ATmega328P</span> عند <span class="ltr">5 V</span> ولازم تبقى في دماغك دايماً:</p>
+          <ul class="list-disc list-inside space-y-1 mt-2">
+            <li>التيار الموصى بيه للبن الواحد: <strong><span class="ltr">20 mA</span></strong> (ده هدف التصميم).</li>
+            <li>الحد الأقصى المطلق للبن الواحد: <strong><span class="ltr">40 mA</span></strong> (دي حافة الهاوية — حد التلف مش هدف تصميم!).</li>
+            <li>الحد الأقصى للشريحة كلها: <strong><span class="ltr">200 mA</span></strong> (يعني 8 ليدات × 20 mA = 160 mA قربت جداً من الخطر، وفيه حدود للبورت كمان).</li>
+            <li>الفولت عشان البن يقراه <span class="ltr">HIGH</span>: لازم <span class="ltr">≥ 3.0 V</span>، وعشان يقراه <span class="ltr">LOW</span>: لازم <span class="ltr">≤ 1.5 V</span>.</li>
+          </ul>
+          <p class="mt-2"><strong>القاعدة الذهبية:</strong> «لو الحاجة <strong>بتتحرك، أو بتسخن، أو بتعمل صوت عالي</strong> (موتور، سخان، ريلاي)، ممنوع توصلها على البن مباشرة» — لازم تعدي على ترانزستور أو Driver IC (هناخدها في L4).</p>
+        `,
+        whyHere: `عشان تبطل توصل مواتير على بنات الأردوينو وتحرقها؛ البن بيدي إشارة تحكم بس مش طاقة تشغيل.`,
+        highlights: [
+          '20 mA موصى/بن | 40 mA أقصى مطلق (تلف)/بن | 200 mA للشريحة كلها.',
+          'HIGH ≥ 3.0 V (0.6 Vcc) | LOW ≤ 1.5 V (0.3 Vcc).'
+        ]
+      },
+      {
+        pdfPage: 31,
+        slideNum: 32,
+        section: 4,
+        category: 'هاردوير وبوردة',
+        catStyle: 'cyan',
+        enTitle: 'The board in your hand, part by part',
+        translator: `
+          <p>جولة سريعة على الـ 15 جزء المرقمين على بوردة الـ Arduino Uno:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>(1–2) الكمبيوتر:</strong> شريحة الـ <span class="ltr">ATmega328P</span> والكريستالة <span class="ltr">16 MHz</span> اللي بتديله النبض.</li>
+            <li><strong>(3–6) الكهرباء:</strong> مدخل USB (<span class="ltr">5 V</span> بفيوز <span class="ltr">500 mA</span>)، مدخل الـ Barrel Jack (<span class="ltr">7–12 V</span>)، منظم الـ <span class="ltr">5 V</span> (بيحرق فرق الفولت كحرارة!)، والمكثفات اللي بتثبت الفولت.</li>
+            <li><strong>(7–8) الجسر للابتوب:</strong> شريحة <span class="ltr">ATmega16U2</span> — ده مايكروكنترولر تاني شغلته الوحيدة يمثل إنه Serial Port عشان ينقل الكود من اللابتوب للـ 328P.</li>
+            <li><strong>(9–12) الـ Headers:</strong> البنات الديجيتال (0–13)، الباور، الأنالوج (A0–A5)، وبنات <span class="ltr">ICSP</span> للبرمجة بدون Bootloader.</li>
+            <li><strong>(13–15) تلات حاجات بتكدب عليك:</strong> لمبة <span class="ltr">ON</span> (معناها فيه فولت ما، مش بالضرورة الفولت الصح!)، لمبة <span class="ltr">L</span> (متوصلة على بن 13 فبن 13 عليه حمل جاهز!)، وزرار <span class="ltr">RESET</span> (بيمسح كل المتغيرات بصمت).</li>
+          </ul>
+        `,
+        whyHere: `لما تمسك البوردة في المعمل، تبقى عارف كل قطعة بتعمل إيه ومين اللي ممكن يخدعك وقت الـ Debugging.`
+      },
+      {
+        pdfPage: 32,
+        slideNum: 33,
+        section: 4,
+        category: 'هاردوير وبوردة',
+        catStyle: 'cyan',
+        enTitle: 'The Uno pinout: what each pin is allowed to be',
+        translator: `
+          <p>خريطة بنات الـ Uno بتوضحلك الوظيفة الإضافية لكل بن (زي علامة <span class="ltr">~</span> للـ PWM، وبنات <span class="ltr">A4/A5</span> للـ I2C، وبنات <span class="ltr">10–13</span> للـ SPI، و <span class="ltr">2, 3</span> للـ Interrupts).</p>
+          <p class="mt-2"><strong>تلات بنات هيعضّوك لو ما خدتش بالك (متعلمين بالأحمر):</strong></p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li><strong>بن <span class="ltr">0 (RX)</span> وبن <span class="ltr">1 (TX)</span>:</strong> دول مسار رفع الكود من اللابتوب! أي حاجة هتوصلها عليهم هتتخانق مع المبرمج وتمنع الكود يترفع.</li>
+            <li><strong>بن <span class="ltr">13</span>:</strong> متوصل عليه أصلاً الـ LED بتاعة البوردة بمقاومتها، فبيبقى وحش جداً لو استخدمته كـ Input وممكن يديك تصرف مفاجئ كـ Output.</li>
+          </ul>
+        `,
+        whyHere: `بتوفر عليك ساعات من التدوير على «ليه الكود مش راضي يترفع؟» في المعمل.`
+      },
+      {
+        pdfPage: 33,
+        slideNum: 34,
+        section: 4,
+        category: 'تحذير هاردوير',
+        catStyle: 'rose',
+        enTitle: 'The power pins, read slowly',
+        translator: `
+          <p>بنات الباور على الأردوينو شكلها بريء بس فيها 3 أفخاخ خطيرة:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong><span class="ltr">3V3</span> مش مصدر طاقة حقيقي!</strong> ده منظم صغير جوه شريحة الـ USB وآخره <strong><span class="ltr">50 mA</span></strong> بس. يشغّل حساس بسيط، لكن <strong>مستحيل يشغّل ESP32</strong> اللي بيسحب <span class="ltr">250 mA</span> لحظياً وقت إرسال الـ Wi-Fi.</li>
+            <li><strong><span class="ltr">5V</span> ثنائي الاتجاه وخطير:</strong> لو دخلت عليه <span class="ltr">5 V</span> من مصدر خارجي وأنت موصل الـ USB، أنت بتعدي الفيوز وبتدفع كهرباء الباور سبلاي جوه لابتوبك!</li>
+            <li><strong><span class="ltr">VIN</span> عند <span class="ltr">12 V</span> مش ببلاش:</strong> المنظم بيحرق فرق <span class="ltr">7 V</span> كحرارة؛ عند <span class="ltr">200 mA</span> ده بيعمل <span class="ltr">1.4 W</span> حرارة على قطعة قد حباية الرز!</li>
+          </ul>
+          <p class="mt-2"><strong>العادة اللي تبدأها من دلوقتي:</strong> قبل ما توصل أي قطعة اسأل: «التيار بتاعها جاي منين؟ وقد إيه في أسوأ حالة؟»</p>
+        `,
+        whyHere: `مراجعة هادية لبنات الباور عشان ما تحرقش اللابتوب أو المنظم في أول تجربة.`,
+        highlights: [
+          '3V3 max = 50 mA | USB 5V max = 500 mA | VIN = 7–12 V (يحرق الفرق حرارة).'
+        ]
+      },
+      {
+        pdfPage: 34,
+        slideNum: 35,
+        section: 4,
+        category: 'تحذير هاردوير',
+        catStyle: 'rose',
+        enTitle: 'The sentence you will hear all semester',
+        translator: `
+          <p class="text-base font-bold text-accentRose">«إشارة 5 V داخلة على بن 3.3 V بتدمّر البن.»</p>
+          <p class="mt-2">الـ <strong>Arduino Uno</strong> منطقه <span class="ltr">5 V</span> (خرجه 5 فولت). أما الـ <strong>ESP32</strong> والـ <strong>Raspberry Pi</strong> فمنطقهم <span class="ltr">3.3 V</span> وبناتهم <strong>غير متحملة للـ 5 V</strong>.</p>
+          <p class="mt-2">لو عايز توصل بينهم: لازم <strong><span class="ltr">Level Shifter</span></strong> (مخصوص للاتجاهين زي I2C)، أو <strong><span class="ltr">Resistor Divider</span></strong> (لإشارة بطيئة في اتجاه واحد). ممنوع سلك مباشر (<span class="ltr">Bare wire</span>) أبداً.</p>
+        `,
+        whyHere: `الجملة دي جت سؤال مباشر في شيت الميد ترم (Question 2d) — احفظها زي اسمك.`
+      },
+      {
+        pdfPage: 35,
+        slideNum: 36,
+        section: 5,
+        category: 'فاصل قسم',
+        catStyle: 'section',
+        isDivider: true,
+        enTitle: 'Three tiers ...as a decision, not a catalogue',
+        translator: `
+          <p><strong>بوابة القسم الخامس والأخير:</strong> دلوقتي هنقارن بين التلات مستويات من البوردات: <strong>Arduino Uno</strong> و <strong>ESP32</strong> و <strong>Raspberry Pi</strong>.</p>
+          <p class="mt-2">الدكتور بينبهك من العنوان: إحنا مش بنحفظهم كـ «كتالوج مبيعات»، إحنا بنفهمهم كـ <strong>قرار هندسي</strong> عشان تعرف تختار الصح في كل جزء من النظام، وهنختم بتمهيد لـ Lecture 2.</p>
+        `,
+        whyHere: `القسم ده هو اللي بتجاوب منه على «اختار البوردة المناسبة وبرر اختيارك برقم» في الامتحان.`
+      },
+      {
+        pdfPage: 36,
+        slideNum: 37,
+        section: 5,
+        category: 'هاردوير وبوردة',
+        catStyle: 'cyan',
+        enTitle: 'The three boards, actual size, actual parts',
+        translator: `
+          <p>بص على التلات بوردات بحجمهم وقطعهم الحقيقية:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong><span class="ltr">Arduino Uno R3</span> (<span class="ltr">68×53 mm</span>):</strong> شريحة 8-bit واحدة، منظم، وجسر USB. مفيش راديو، مفيش نظام ملفات يبوظ لو الكهرباء قطعت.</li>
+            <li><strong><span class="ltr">ESP32 DevKit v1</span> (<span class="ltr">52×28 mm</span>):</strong> العلبة المعدن اللي فوق دي هي <strong>الراديو (Wi-Fi + BLE)</strong> مدمج مع المعالج على شريحة واحدة بـ <span class="ltr">3.3 V</span>.</li>
+            <li><strong><span class="ltr">Raspberry Pi 3 B+</span> (<span class="ltr">85×56 mm</span>):</strong> إيثرنت، 4 USB، HDMI، وكارت SD عليه نظام Linux. ده <strong>كمبيوتر كامل</strong>.</li>
+          </ul>
+          <p class="mt-2 text-textMuted text-xs">ملاحظة عميقة تحت: التلاتة معماريتهم <span class="ltr">Harvard</span>، بس الـ Uno هو الوحيد اللي بيجبرك تهتم بده (نفس العنوان ممكن يشاور على بايت في Flash أو SRAM)، الـ ESP32 بيوحدهم في مساحة 32-bit، والـ Pi عنده MMU بيخفي القصة كلها.</p>
+        `,
+        whyHere: `بتخليك تربط الشكل الفيزيائي للبوردة بقدراتها وقيودها.`
+      },
+      {
+        pdfPage: 37,
+        slideNum: 38,
+        section: 5,
+        category: 'مقارنة',
+        catStyle: 'emerald',
+        enTitle: 'Feel the difference, don\'t read it',
+        translator: `
+          <p>الرسم البياني ده مرسوم على <strong>مقياس لوغاريتمي (Logarithmic scale)</strong> ليه؟ لأن الـ Raspberry Pi عنده <strong><span class="ltr">500,000</span> ضعف</strong> رامات الـ Uno (<span class="ltr">1 GB</span> ضد <span class="ltr">2 KB</span>)! لو رسمناه عادي الـ Uno هيختفي ومش هتشوفه أصلاً.</p>
+          <p class="mt-2">بص على الفجوة الضخمة بين التلاتة في الـ 4 محاور: الـ RAM، سرعة المعالج (Clock)، التيار النشط (Active Current)، وزمن الإقلاع (Time to boot).</p>
+        `,
+        whyHere: `عشان «تحس» بحجم القفزة لما تقرر تطلع من بوردة للي فوقها؛ كل قفزة ليها تمن غالي في الطاقة والوقت.`,
+        highlights: [
+          'RAM: 2 KB (Uno) | 520 KB (ESP32) | 1 GB (RPi).',
+          'Boot Time: ~1 µs (Uno) | 300 ms (ESP32) | 30 s (RPi).'
+        ]
+      },
+      {
+        pdfPage: 38,
+        slideNum: 39,
+        section: 5,
+        category: 'مقارنة',
+        catStyle: 'emerald',
+        enTitle: 'The three tiers, side by side',
+        translator: `
+          <p>ده الجدول المرجعي الشامل اللي بيقارن التلات بوردات جنب بعض:</p>
+          <ul class="list-disc list-inside space-y-1.5 mt-2">
+            <li><strong>المعالج والذاكرة:</strong> Uno (<span class="ltr">8-bit @ 16 MHz, 2 KB RAM, 32 KB Flash</span>) | ESP32 (<span class="ltr">dual-core 32-bit @ 240 MHz, 520 KB RAM, 4 MB Flash</span>) | RPi (<span class="ltr">quad-core 64-bit @ 1.4 GHz, 1 GB RAM, microSD</span>).</li>
+            <li><strong>نظام التشغيل والراديو:</strong> Uno (بدون OS، بدون راديو) | ESP32 (بدون OS أو <span class="ltr">FreeRTOS</span>، و Wi-Fi + BLE) | RPi (<span class="ltr">Linux</span>، و Wi-Fi + BT + Ethernet).</li>
+            <li><strong>التيار وتحمل انقطاع الكهرباء:</strong> Uno (<span class="ltr">~45 mA</span>، بيتحمل القطع المفاجئ) | ESP32 (<span class="ltr">~120 mA</span>، بيتحمل القطع المفاجئ) | RPi (<span class="ltr">~400 mA+</span>، <strong>نظام الملفات ممكن يبوظ</strong> لو الكهرباء قطعت فجأة!).</li>
+          </ul>
+        `,
+        whyHere: `الجدول ده هو «بنك الأرقام» اللي هتسحب منه أي رقم تحتاجه لتبرير اختيارك في الامتحان (والدكتور بينوه إن تيارات المعمل في Lab 8 هتختلف عن أرقام البوردة الجاهزة).`
+      },
+      {
+        pdfPage: 39,
+        slideNum: 40,
+        section: 5,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'The decision rule',
+        translator: `
+          <p class="font-bold text-accentEmerald">القاعدة الذهبية: «اختار أصغر حاجة تقدر تعمل الشغلانة، لأن كل درجة لفوق بتكلفك طاقة، ووقت إقلاع، وتوقعية (Predictability).»</p>
+          <p class="mt-2">اسأل الـ 4 أسئلة دول بالترتيب: (1) إيه أسوأ حالة لازم يعملها؟ (2) بياخد كهرباء إزاي؟ (3) لازم يفضل يعمل إيه لو النت قطع؟ (4) مين هيعمله صيانة وكل قد إيه؟</p>
+          <p class="mt-2"><strong>تطبيقها على ثلاجة اللقاحات:</strong></p>
+          <ul class="list-disc list-inside space-y-1 mt-1">
+            <li>حساس الثلاجة → <strong>Uno-class أو ESP32</strong> (بطارية، يصحى بسرعة، ما يبوظش لو البطارية اتشالت).</li>
+            <li>بوابة العيادة → <strong>Raspberry Pi</strong> (كهرباء حائط، محتاج نظام ملفات يخزّن أيام، بيتكلم بروتوكولين، وفيه موظف في العيادة).</li>
+            <li>داشبورد المنطقة → <strong>سيرفر</strong> (مش بوردة أصلاً).</li>
+          </ul>
+        `,
+        whyHere: `نفس النظام الواحد استخدم التلات مستويات سوا، وكل اختيار فرضه «قيد» مش تفضيل شخصي. (السؤال 11 في شيت الميد ترم جه نصاً من القاعدة دي!).`
+      },
+      {
+        pdfPage: 40,
+        slideNum: 41,
+        section: 5,
+        category: 'مغالطة شائعة',
+        catStyle: 'rose',
+        enTitle: 'A COMMON BELIEF: "A Raspberry Pi is a good sensor node."',
+        translator: `
+          <p><strong>المغالطة:</strong> «الراسبيري باي ينفع يبقى Sensor Node كويس جوه الثلاجة».</p>
+          <p class="mt-2"><strong>تدمير المغالطة بالأرقام:</strong></p>
+          <ul class="list-disc list-inside space-y-1 mt-1.5">
+            <li>بيسحب <span class="ltr">400 mA</span> عند <span class="ltr">5 V</span> = <strong><span class="ltr">2 Watts</span></strong>. بطاريتين AA فيهم حوالي <span class="ltr">3 Wh</span> → يعني البطارية هتموت في <strong><span class="ltr">~90 دقيقة</span></strong> بس!</li>
+            <li>بياخد <strong><span class="ltr">30 ثانية</span></strong> عشان يفتح (Boot)، فمستحيل ينام ويصحى كل دقيقة عشان يقرأ الحرارة.</li>
+            <li>لو الكهرباء قطعت فجأة، كارت الـ SD ونظام الملفات ممكن يبوظوا (<span class="ltr">Filesystem corruption</span>).</li>
+          </ul>
+          <p class="mt-2"><strong>فين مكانه الصح؟</strong> في الـ <strong>Clinic Gateway</strong> (كهرباء دايمة، تخزين، بروتوكولات متعددة، وموظف موجود في المكان — هنبنيه في L9).</p>
+        `,
+        whyHere: `السلايد دي جت نصاً في الميد ترم (Question 2b): «اذكر سببين ليه RPi 3 B+ اختيار وحش كـ sensor node بالبطارية وادعم سبب واحد على الأقل برقم».`,
+        highlights: [
+          '400 mA × 5 V = 2 W → بطاريتين AA (3 Wh) يخلصوا في ~90 دقيقة.',
+          'زمن الإقلاع = 30 ثانية | انقطاع الكهرباء المفاجئ يبوظ الـ Filesystem.'
+        ]
+      },
+      {
+        pdfPage: 41,
+        slideNum: 42,
+        section: 5,
+        category: 'معمارية ومفاهيم',
+        catStyle: 'cyan',
+        enTitle: 'What "no operating system" means',
+        translator: `
+          <p>إيه اللي فعلياً بيتغير في حياتك كمبرمج لما الـ OS يختفي؟ 5 فروق حاسمة بين اللابتوب والـ Uno:</p>
+          <ol class="list-decimal list-inside space-y-1.5 mt-2">
+            <li><strong>الجدولة:</strong> اللابتوب الـ OS بيوزع الوقت بين البرامج؛ على الـ Uno برنامجك هو الوحيد و <span class="ltr">main()</span> شغالة للأبد.</li>
+            <li><strong>حماية الذاكرة:</strong> اللابتوب ذاكرته افتراضية ومحمية؛ الـ Uno مساحة واحدة مسطحة مفيش حاجة بتحمي حاجة.</li>
+            <li><strong>الـ Crash:</strong> على اللابتوب بيقفل برنامجك بس؛ على الـ Uno المنتج كله بيموت لحد ما حد يفصل الكهرباء.</li>
+            <li><strong>الـ <span class="ltr">malloc</span>:</strong> على اللابتوب رخيص ومفتوح؛ على الـ Uno بيعمل تفتيت للذاكرة (<span class="ltr">Fragmentation</span>) وغالباً بيكون غلطة.</li>
+            <li><strong>التوقيت:</strong> اللابتوب ممكن يوقفك <span class="ltr">10 ms</span> فجأة؛ على الـ Uno التوقيت ملكك لأقرب نبضة Clock!</li>
+          </ol>
+        `,
+        whyHere: `دي جت سؤال مباشر في شيت الميد ترم (Question 2i)، وهي البوابة المباشرة اللي بتسلمك لـ Lecture 2 (Bare Metal).`
+      },
+      {
+        pdfPage: 42,
+        slideNum: 43,
+        section: 5,
+        category: 'مصطلح · Vocabulary',
+        catStyle: 'cyan',
+        enTitle: 'Sensor and actuator',
+        translator: `
+          <p><strong>الحساس (<span class="ltr">Sensor</span>):</strong> بيحوّل كمية فيزيائية (حرارة، ضوء، حركة) لإشارة كهربائية.</p>
+          <p class="mt-1"><strong>المشغّل (<span class="ltr">Actuator</span>):</strong> بيحوّل إشارة كهربائية لفعل فيزيائي (نور، صوت، حركة موتور).</p>
+          <p class="mt-2"><strong>التشبيه البرمجي:</strong> <span class="ltr">Input</span> و <span class="ltr">Output</span>.</p>
+          <p class="mt-1.5"><strong>فين التشبيه بينهار؟</strong> المدخل في السوفتوير دقيق وفوري؛ أما حساس الحرارة الحقيقي فدقته <span class="ltr">±0.5°C</span>، بياخد <span class="ltr">750 ms</span> عشان يحوّل القراءة، بيخرف مع العمر (<span class="ltr">Drifts</span>)، والأطرف: <strong>هو بيقيس درجة حرارة نفسه مش درجة حرارة اللقاح!</strong></p>
+        `,
+        whyHere: `قفلة ممتازة لـ Lecture 1 بتلخص فلسفة الكورس كله: العالم الفيزيائي بطيء ومزعج ومش مثالي، وده اللي هنتعلم نتعامل معاه في Lecture 3.`
+      }
+    ];
+
+    // ==================== STATE & DOM ELEMENTS ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topSlideBadge = document.getElementById('topSlideBadge');
+    const topSectionLabel = document.getElementById('topSectionLabel');
+    const progressBar = document.getElementById('progressBar');
+    const bottomSlideTitle = document.getElementById('bottomSlideTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Drawer elements
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    // Category badge styles
+    function getBadgeClasses(style) {
+      switch (style) {
+        case 'rose':
+          return 'bg-accentRose/15 text-accentRose border-accentRose/30';
+        case 'emerald':
+          return 'bg-accentEmerald/15 text-accentEmerald border-accentEmerald/30';
+        case 'section':
+          return 'bg-accentAmber/15 text-accentAmber border-accentAmber/30';
+        default:
+          return 'bg-accentCyan/15 text-accentCyan border-accentCyan/30';
+      }
+    }
+
+    // Show non-blocking toast message
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastMsg.classList.add('hidden');
+      }, 2600);
+    }
+
+    // Render current slide
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(sec => sec.id === s.section);
+
+      // Update top & bottom bars
+      topSlideBadge.textContent = `${s.slideNum} / 53`;
+      topSectionLabel.textContent = sec ? sec.name : '';
+      bottomSlideTitle.textContent = s.enTitle;
+      const pct = ((index + 1) / SLIDES.length) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === SLIDES.length - 1;
+
+      // Build optional highlights strip
+      let highlightsHTML = '';
+      if (s.highlights && s.highlights.length > 0) {
+        const isDanger = s.catStyle === 'rose';
+        const borderCol = isDanger ? 'border-accentRose/30 bg-accentRose/[0.06]' : 'border-accentEmerald/30 bg-accentEmerald/[0.06]';
+        const titleCol = isDanger ? 'text-accentRose' : 'text-accentEmerald';
+        const headingText = isDanger ? 'قواعد وتحذيرات تثبتها من السلايد' : 'أرقام وقواعد تثبتها من السلايد';
+        highlightsHTML = `
+          <section class="rounded-2xl border ${borderCol} p-3.5 sm:p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2 h-2 rounded-full ${isDanger ? 'bg-accentRose' : 'bg-accentEmerald'}"></span>
+              <h3 class="text-xs sm:text-sm font-bold ${titleCol}">${headingText}</h3>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-textMain/95 leading-relaxed">
+              ${s.highlights.map(item => `<li class="flex items-start gap-2"><span class="${titleCol} mt-0.5">•</span><span>${item}</span></li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      // Optional PDF skip note on Slide 3
+      let skipNoteHTML = '';
+      if (s.skipNote) {
+        skipNoteHTML = `
+          <div class="rounded-xl bg-surface border border-borderCol px-3 py-2 text-[11px] text-textMuted flex items-start gap-2">
+            <span class="text-accentAmber mt-0.5">ⓘ</span>
+            <span>${s.skipNote}</span>
+          </div>
+        `;
+      }
+
+      // Card 1 heading adapts for Section Dividers
+      const card1Title = s.isDivider
+        ? 'بوابة قسم جديد — خريطة المرشد'
+        : 'المترجم والشارح (إيه اللي بيحصل فعلياً؟)';
+      const card1Accent = s.isDivider ? 'text-accentAmber' : 'text-accentCyan';
+      const card1Dot = s.isDivider ? 'bg-accentAmber' : 'bg-accentCyan';
+
+      // Re-trigger animation cleanly
+      slideContainer.classList.remove('animate-slide');
+      void slideContainer.offsetWidth;
+      slideContainer.classList.add('animate-slide');
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header -->
+        <div class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${getBadgeClasses(s.catStyle)}">
+              ${s.category}
+            </span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-accentCyan bg-accentCyan/10 px-2.5 py-0.5 rounded-md border border-accentCyan/20">
+                سلايد <span class="ltr-plain">${s.slideNum} / 53</span>
+              </span>
+              <span class="text-[11px] text-textMuted bg-canvas px-2 py-0.5 rounded-md border border-borderCol">
+                PDF صفحة <span class="ltr-plain">${s.pdfPage}</span> من <span class="ltr-plain">42</span>
+              </span>
+            </div>
+          </div>
+          <h1 class="ltr-plain text-base sm:text-lg font-semibold text-white leading-snug text-left" dir="ltr">
+            ${s.enTitle}
+          </h1>
+        </div>
+
+        ${skipNoteHTML}
+
+        <!-- Card 1: Translator & Explainer -->
+        <section class="rounded-2xl bg-surface border border-borderCol p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b border-borderCol/70">
+            <span class="w-2 h-2 rounded-full ${card1Dot}"></span>
+            <h2 class="text-xs sm:text-sm font-bold ${card1Accent}">${card1Title}</h2>
+          </div>
+          <div class="text-sm sm:text-[15px] text-textMain/95 leading-[1.85] space-y-1">
+            ${s.translator}
+          </div>
+        </section>
+
+        <!-- Card 2: Why Dr. Ahmed Said put this slide here -->
+        <section class="rounded-2xl bg-surface border border-accentAmber/25 p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-accentAmber"></span>
+            <h2 class="text-xs sm:text-sm font-bold text-accentAmber">ليه الدكتور حط السلايد دي هنا؟</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-textMain/90 leading-[1.8]">
+            ${s.whyHere}
+          </p>
+        </section>
+
+        ${highlightsHTML}
+      `;
+
+      // Scroll smoothly to top of viewport on slide change
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Persist last visited slide in localStorage
+      try {
+        localStorage.setItem('ai345_l1_last_idx', String(index));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== TOC DRAWER LOGIC ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const secSlides = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const plainTranslator = s.translator.replace(/<[^>]+>/g, ' ').toLowerCase();
+          return (
+            String(s.slideNum).includes(q) ||
+            String(s.pdfPage).includes(q) ||
+            s.enTitle.toLowerCase().includes(q) ||
+            s.category.toLowerCase().includes(q) ||
+            plainTranslator.includes(q) ||
+            (s.highlights && s.highlights.join(' ').toLowerCase().includes(q))
+          );
+        });
+
+        if (secSlides.length === 0) return;
+
+        const groupEl = document.createElement('div');
+        groupEl.className = 'space-y-1.5';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'text-[11px] font-bold text-accentCyan/90 px-2 pt-1 pb-0.5 sticky top-0 bg-canvas/95 backdrop-blur-xs';
+        titleEl.textContent = sec.name;
+        groupEl.appendChild(titleEl);
+
+        secSlides.forEach(s => {
+          const idx = SLIDES.indexOf(s);
+          const isActive = idx === currentIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-accentCyan/15 border-accentCyan/40 text-white'
+              : 'bg-surface/60 hover:bg-surfaceHover border-borderCol/60 text-textMain/85'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="ltr-plain text-xs font-medium truncate text-left" dir="ltr">${s.enTitle}</div>
+              <div class="text-[10px] text-textMuted mt-0.5">${s.category} · PDF ${s.pdfPage}</div>
+            </div>
+            <span class="ltr-plain text-[11px] font-semibold px-2 py-0.5 rounded-md flex-shrink-0 ${
+              isActive ? 'bg-accentCyan text-canvas' : 'bg-canvas text-textMuted border border-borderCol'
+            }">
+              ${s.slideNum}
+            </span>
+          `;
+
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+
+          groupEl.appendChild(btn);
+        });
+
+        tocList.appendChild(groupEl);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p class="text-xs text-textMuted text-center py-8">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.remove('hidden');
+      tocDrawer.classList.remove('translate-x-full');
+      tocSearch.focus();
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.add('hidden');
+      tocDrawer.classList.add('translate-x-full');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    // Jump to printed slide number
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      const foundIdx = SLIDES.findIndex(s => s.slideNum === val);
+      if (foundIdx !== -1) {
+        renderSlide(foundIdx);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else if (val === 2) {
+        showToast('سلايد 2/53 مش موجودة في ملف الـ PDF الأصلي — بننقلك لسلايد 3.');
+        renderSlide(1);
+        jumpInput.value = '';
+      } else {
+        showToast(`رقم السلايد ${val} مش موجود في الملف (المتاح: 1، ومن 3 لـ 43).`);
+      }
+    });
+
+    // Keyboard navigation (RTL natural: ArrowLeft = Next, ArrowRight = Prev, '/' = Search, Escape = Close drawer)
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === jumpInput || document.activeElement === tocSearch) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const saved = parseInt(localStorage.getItem('ai345_l1_last_idx'), 10);
+        if (!isNaN(saved) && saved >= 0 && saved < SLIDES.length) {
+          startIdx = saved;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>

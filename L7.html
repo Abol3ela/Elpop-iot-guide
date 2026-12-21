@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI345 · L07 MQTT — Interactive Study Companion</title>
+
+  <!-- Google Fonts: IBM Plex Sans Arabic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #131A26;
+      --bg-surface-alt: #192233;
+      --border: #1F2A3D;
+      --text-main: #E6EDF7;
+      --text-muted: #94A3B8;
+      --cyan: #38BDF8;
+      --amber: #FBBF24;
+      --emerald: #34D399;
+      --rose: #FB7185;
+      --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #364766; }
+
+    /* Remove number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Inline LTR technical chips */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-size: 0.83em;
+      background-color: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      padding: 0.06rem 0.38rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .ltr-plain {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+    }
+
+    /* ==================== TOP STICKY HEADER ==================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+    }
+
+    .header-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 0.6rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-surface-alt);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+
+    .btn-icon:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .course-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.28rem 0.5rem;
+      border-radius: 0.45rem;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.3rem 0.55rem;
+      border-radius: 0.45rem;
+      background: var(--bg-surface);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .jump-form {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .jump-form:focus-within {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .jump-input {
+      width: 3.4rem;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.32rem 0.35rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .jump-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .jump-btn {
+      background: var(--bg-surface-alt);
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-ar);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.32rem 0.5rem;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .jump-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+    }
+
+    .nav-mini-btn {
+      padding: 0.35rem 0.55rem;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(36, 48, 71, 0.65);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 1.82%;
+      background: linear-gradient(to left, var(--cyan), var(--emerald));
+      transition: width 0.25s ease-out;
+    }
+
+    /* ==================== TOAST ==================== */
+    .toast {
+      position: fixed;
+      top: 4.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--bg-surface-alt);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 1rem 0.85rem 5.75rem 0.85rem;
+    }
+
+    .slide-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      animation: slideIn 0.18s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1rem 1.15rem;
+    }
+
+    .card-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.65rem;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+    }
+
+    .pill-cyan { background: rgba(56, 189, 248, 0.13); color: var(--cyan); border-color: rgba(56, 189, 248, 0.28); }
+    .pill-amber { background: rgba(245, 158, 11, 0.13); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+    .pill-emerald { background: rgba(52, 211, 153, 0.13); color: var(--emerald); border-color: rgba(52, 211, 153, 0.28); }
+    .pill-rose { background: rgba(251, 113, 133, 0.13); color: var(--rose); border-color: rgba(251, 113, 133, 0.3); }
+
+    .slide-badge-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 0.18rem 0.55rem;
+      border-radius: 0.45rem;
+      direction: ltr;
+    }
+
+    .en-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.4;
+      text-align: left;
+      direction: ltr;
+    }
+
+    .ar-subtitle {
+      margin: 0.35rem 0 0 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(36, 48, 71, 0.85);
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .dot-cyan { background: var(--cyan); }
+    .dot-amber { background: var(--amber); }
+    .dot-emerald { background: var(--emerald); }
+    .dot-rose { background: var(--rose); }
+
+    .card-heading {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .text-cyan { color: var(--cyan); }
+    .text-amber { color: var(--amber); }
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+
+    .prose {
+      font-size: 0.94rem;
+      line-height: 1.85;
+      color: var(--text-main);
+    }
+
+    .prose p { margin: 0 0 0.65rem 0; }
+    .prose p:last-child { margin-bottom: 0; }
+
+    .prose ul, .prose ol {
+      margin: 0.45rem 0 0.65rem 0;
+      padding-right: 1.35rem;
+    }
+
+    .prose li {
+      margin-bottom: 0.38rem;
+    }
+
+    .prose li:last-child { margin-bottom: 0; }
+
+    /* Purpose box */
+    .card-purpose {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    /* Traps & Numbers callout */
+    .card-traps {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .trap-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .trap-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+
+    /* Myth / Common Belief contrast box */
+    .myth-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+
+    .myth-box {
+      border-radius: 0.85rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    .myth-wrong {
+      background: rgba(251, 113, 133, 0.08);
+      border: 1px solid rgba(251, 113, 133, 0.32);
+    }
+
+    .myth-right {
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    /* Code / Packet / Formula LTR boxes */
+    .code-block {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      background: #080c13;
+      color: #e6edf7;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .formula-block {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      background: rgba(52, 211, 153, 0.07);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    .mini-table th {
+      background: #080c13;
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Interactive Review Q&A Accordion */
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .qa-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+
+    .qa-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      direction: ltr;
+      transition: background 0.15s;
+    }
+
+    .qa-toggle:hover {
+      background: rgba(25, 34, 51, 0.7);
+    }
+
+    .qa-q-text {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .qa-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--cyan);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .qa-card.open .qa-chevron {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.65rem 0.85rem 0.8rem 0.85rem;
+      border-top: 1px solid rgba(36, 48, 71, 0.7);
+      background: rgba(52, 211, 153, 0.05);
+    }
+
+    .qa-card.open .qa-answer {
+      display: block;
+    }
+
+    .qa-a-en {
+      margin: 0;
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--emerald);
+      line-height: 1.6;
+    }
+
+    .qa-a-ar {
+      margin: 0.45rem 0 0 0;
+      padding-top: 0.4rem;
+      border-top: 1px dashed rgba(36, 48, 71, 0.8);
+      font-size: 0.8rem;
+      color: #fcd34d;
+      line-height: 1.6;
+    }
+
+    .btn-toggle-all {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-family: var(--font-ar);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+
+    .btn-toggle-all:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    /* ==================== STICKY BOTTOM FOOTER ==================== */
+    .bottom-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .footer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.75rem;
+      font-family: var(--font-ar);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .footer-btn-prev {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .footer-btn-prev:hover:not(:disabled) {
+      background: var(--bg-surface-alt);
+    }
+
+    .footer-btn-next {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--cyan);
+    }
+
+    .footer-btn-next:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .footer-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .footer-center {
+      min-width: 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .footer-title-preview {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .footer-hint {
+      font-size: 0.66rem;
+      color: rgba(147, 164, 190, 0.65);
+      margin-top: 0.15rem;
+    }
+
+    /* ==================== SIDEBAR DRAWER ==================== */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 50;
+      height: 100%;
+      width: 88vw;
+      max-width: 360px;
+      background: var(--bg-canvas);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.6);
+      transform: translateX(100%);
+      transition: transform 0.22s ease-out;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .drawer-sub {
+      margin: 0.15rem 0 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .drawer-search-wrap {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-search {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .drawer-search:focus {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.65rem 0.75rem 1.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .toc-sec-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--cyan);
+      padding: 0.25rem 0.4rem;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 15, 23, 0.95);
+    }
+
+    .toc-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .toc-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.7rem;
+      background: rgba(19, 26, 38, 0.75);
+      border: 1px solid rgba(36, 48, 71, 0.75);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: right;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .toc-item:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    .toc-item.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .toc-item-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toc-item-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 0.4rem;
+      background: var(--bg-canvas);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .toc-item.active .toc-item-num {
+      background: var(--cyan);
+      color: var(--bg-canvas);
+      border-color: var(--cyan);
+    }
+
+    @media (max-width: 520px) {
+      .course-badge, .footer-hint, .nav-mini-btn { display: none; }
+      .footer-title-preview { max-width: 130px; }
+      .card { padding: 0.85rem 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== COMPACT STICKY TOP BAR ==================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <!-- Start: Home + Sidebar toggle + Course badge -->
+      <div class="header-group">
+        <a href="index.html" class="btn-icon" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" style="text-decoration:none;">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </a>
+        <button id="openDrawerBtn" type="button" class="btn-icon" title="فتح الفهرس والبحث (اختصار /)">
+          <span>☰</span>
+          <span>الفهرس</span>
+        </button>
+        <span class="course-badge">AI345 · L07 MQTT</span>
+      </div>
+
+      <!-- Center: Slide counter + Quick jump -->
+      <div class="header-group">
+        <span id="topSlideBadge" class="slide-counter">1 / 55</span>
+        <form id="jumpForm" class="jump-form">
+          <input id="jumpInput" type="number" min="1" max="55" placeholder="1–55" aria-label="اكتب رقم السلايد" class="jump-input" />
+          <button type="submit" class="jump-btn">روح</button>
+        </form>
+      </div>
+
+      <!-- End: Compact Prev / Next -->
+      <div class="header-group">
+        <button id="topPrevBtn" type="button" class="btn-icon nav-mini-btn" title="السابق (→)">→</button>
+        <button id="topNextBtn" type="button" class="btn-icon nav-mini-btn" title="التالي (←)">←</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Notification -->
+  <div id="toastMsg" class="toast"></div>
+
+  <!-- ==================== MAIN SLIDE VIEWPORT ==================== -->
+  <main class="main-wrap">
+    <article id="slideContainer" class="slide-stack"></article>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM FOOTER ==================== -->
+  <footer class="bottom-footer">
+    <div class="footer-inner">
+      <button id="prevBtn" type="button" class="footer-btn footer-btn-prev">السابق →</button>
+      <div class="footer-center">
+        <span id="bottomSlideTitle" class="footer-title-preview">MQTT</span>
+        <span class="footer-hint">← التالي · → السابق · / بحث</span>
+      </div>
+      <button id="nextBtn" type="button" class="footer-btn footer-btn-next">← التالي</button>
+    </div>
+  </footer>
+
+  <!-- ==================== COLLAPSIBLE SIDEBAR INDEX ==================== -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="tocDrawer" class="drawer" aria-label="فهرس المحاضرة السابعة">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title">فهرس المحاضرة السابعة (L07)</h2>
+        <p class="drawer-sub">55 سلايد · مطابقة 1-لـ-1 مع الـ PDF</p>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="btn-icon" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="drawer-search-wrap">
+      <input id="tocSearch" type="text" class="drawer-search" placeholder="ابحث (QoS, LWT, retain, 503, 24 B, ACL, 8883, LoRa...)" />
+    </div>
+    <div id="tocList" class="drawer-list"></div>
+  </aside>
+
+  <!-- ==================== COMPLETE 55-SLIDE DATASET & VANILLA JS ==================== -->
+  <script>
+    const SECTIONS = [
+      { id: 1, name: 'الغلاف والمدخل' },
+      { id: 2, name: 'مراجعة سريعة (Recap)' },
+      { id: 3, name: 'الحساسات والمشغّلات' },
+      { id: 4, name: 'ليه Request/Response فاشل؟' },
+      { id: 5, name: 'كيف يعمل MQTT من الداخل؟' },
+      { id: 6, name: 'الحالة والاعتمادية (State & Reliability)' },
+      { id: 7, name: 'التشغيل الحقيقي والأمان' },
+      { id: 8, name: 'المعمل والمراجعة (Q1–Q35)' },
+      { id: 9, name: 'المسائل المحلولة (Exercises 1–4)' },
+      { id: 10, name: 'الخاتمة' }
+    ];
+
+    const SLIDES = [
+      // ==================== 1. الغلاف والمدخل (1-3) ====================
+      {
+        num: 1, section: 1, tone: 'cyan',
+        enTitle: 'MQTT — Publish, subscribe, and stop asking',
+        arSub: 'انشر، اشترك، وبطّل تسأل — وسيط واحد بين كل جهاز وكل مستهلك',
+        translator: `
+          <p>دي المحاضرة السابعة (ملف 06) وعنوانها بيلخص الفلسفة كلها: <strong>«انشر، اشترك، وبطّل تسأل»</strong>. بدل ما كل جهاز يفضل يسأل السيرفر كل شوية أو يتصل بكل مستهلك لوحده، هنحط وسيط واحد (<strong><span class="ltr">Broker</span></strong>) في النص بين كل الأجهزة وكل المستهلكين.</p>
+        `,
+        whyHere: `تمهيد للتحول الكبير من نموذج <span class="ltr">Request/Response</span> بتاع HTTP في L6 لنموذج <span class="ltr">Pub/Sub</span> اللي اتبنى مخصوص لإنترنت الأشياء.`
+      },
+      {
+        num: 2, section: 1, tone: 'cyan',
+        enTitle: 'Devices that vanish, consumers nobody has met',
+        arSub: 'أجهزة بتختفي ومستهلكين محدش قابلهم لسه',
+        translator: `
+          <p>السؤال المركزي للمحاضرة: <strong>«إزاي ألف جهاز بيناموا ويتحركوا ويفصلوا فجأة يقدروا يوصلوا بياناتهم لعدد غير معروف من المستهلكين (ممكن يكونوا لسه ماتبرمجوش أصلاً)؟»</strong></p>
+        `,
+        whyHere: `الدكتور بيبدأ كل محاضرة بسؤال هندسي واحد؛ كل سلايد جاية هي قطعة من إجابة السؤال ده.`
+      },
+      {
+        num: 3, section: 1, tone: 'cyan',
+        enTitle: 'Where we are',
+        arSub: 'مكاننا على خريطة الكورس',
+        translator: `
+          <p>إحنا لسه في مرحلة <strong><span class="ltr">Connect (L6, L7, L8)</span></strong>. الأسبوع اللي فات (L6) حسبنا تكلفة HTTP ولقيناه غالي (<span class="ltr">341 B</span>) وبيمشي في اتجاه واحد بس بسبب الـ NAT. النهارده بناخد البروتوكول اللي الصناعة بنته مخصوص عشان المشكلة دي بالضبط: <strong><span class="ltr">MQTT</span></strong>.</p>
+        `,
+        whyHere: `ربط مباشر مع L6 عشان تفهم إن MQTT مش مجرد بروتوكول تاني، ده "رد فعل هندسي" على عيوب HTTP.`
+      },
+
+      // ==================== 2. مراجعة سريعة (4-5) ====================
+      {
+        num: 4, section: 2, tone: 'cyan', isDivider: true,
+        enTitle: 'Recap: the device nobody can reach',
+        arSub: 'مراجعة سريعة: الجهاز اللي محدش يعرف يوصله',
+        translator: `
+          <p>صفحة فاصلة بترجعك بسرعة لمشكلة الـ <span class="ltr">NAT</span> اللي ختمنا بيها L6: الجهاز اللي جوه العيادة محدش من بره يعرف ينادي عليه.</p>
+        `,
+        whyHere: `تهيئة ذهنية قبل ما نوري إن MQTT بيحل مشكلة الاتجاهين على نفس الاتصال.`
+      },
+      {
+        num: 5, section: 2, tone: 'emerald',
+        enTitle: 'The direction problem',
+        arSub: 'مشكلة الاتجاه والـ NAT: إزاي الأوامر توصل للجهاز؟',
+        translator: `
+          <p>ثلاجة العيادة واخدة IP داخلي (<span class="ltr">192.168.1.42</span>) ورا راوتر NAT (<span class="ltr">203.0.113.9</span>)، والسيرفر بره (<span class="ltr">203.0.113.200</span>). مقارنة 3 طرق لإرسال أوامر للجهاز:</p>
+          <ul>
+            <li><strong><span class="ltr">Poll</span>:</strong> الجهاز يسأل كل <span class="ltr">N</span> ثانية «في حاجة ليا؟» ← بسيط لكن فيه تأخير متوسطه <span class="ltr">N/2</span> وبتدفع طاقة وبايتات على ردود فاضية.</li>
+            <li><strong><span class="ltr">Webhook</span>:</strong> السيرفر يتصل بالجهاز ← <strong>مستحيل</strong> لأن الـ NAT بيمنع الدخول والجهاز نايم أصلاً.</li>
+            <li><strong><span class="ltr">Long-lived connection</span> (الحل ✓):</strong> الجهاز هو اللي يفتح اتصال لبره ويسيبه مفتوح؛ القراءات تطلع والأوامر ترجع في نفس الماسورة (ده بالضبط <strong>MQTT</strong> و <strong>WebSocket</strong>)، وتكلفته بس رسالة <span class="ltr">keep-alive</span> خفيفة تقول «أنا لسه هنا».</li>
+          </ul>
+        `,
+        whyHere: `القاعدة الذهبية: الجهاز دايماً يبدأ الاتصال للخارج، والأوامر ترجع في نفس الماسورة.`,
+        traps: ['Poll latency = N/2 وبتدفع لكل رد فاضي | Webhook مستحيل ورا NAT | الحل: Long-lived outbound connection.']
+      },
+
+      // ==================== 3. الحساسات والمشغّلات (6-10) ====================
+      {
+        num: 6, section: 3, tone: 'cyan', isDivider: true,
+        enTitle: 'Sensors and actuators: the two ends',
+        arSub: 'الحساسات والمشغّلات: طرفا النظام',
+        translator: `
+          <p>فاصل بيجمعلك طرفي أي نظام IoT (اللي بيقيس واللي بينفّذ) قبل ما نربطهم بالـ Broker.</p>
+        `,
+        whyHere: `عشان وإحنا بنصمم الـ Topics والـ QoS بعد شوية تبقى عارف إن فيه بيانات طالعة (Sensors) وأوامر نازلة (Actuators).`
+      },
+      {
+        num: 7, section: 3, tone: 'cyan',
+        enTitle: 'A node is a sensor, a decision and an actuator',
+        arSub: 'العقدة = حساس + قرار + مشغّل',
+        translator: `
+          <p>الصورة الكاملة للـ Node: الحساس واصل على Pin أو Bus، والبوردة نايمة <strong>59 ثانية من كل 60 ثانية</strong>. القراءات بتطلع لفوق (UP) عبر راوتر الـ NAT للسيرفر، والأوامر بتنزل لتحت (DOWN) في نفس الاتصال، وبعدين البوردة تتحكم في المشغّل (<span class="ltr">Actuator</span>) عبر <strong><span class="ltr">Driver</span></strong> (زي MOSFET أو Relay) مش من الـ Pin مباشرة.</p>
+        `,
+        whyHere: `تذكير بإن الدائرة مقفولة (Closed Loop): قراءات لفوق وأوامر لتحت على اتصال واحد.`
+      },
+      {
+        num: 8, section: 3, tone: 'cyan',
+        enTitle: 'What can a sensor measure?',
+        arSub: 'إيه اللي الحساس يقدر يقيسه؟',
+        translator: `
+          <p>خريطة سريعة لأشهر 6 عائلات حساسات وحجم القراءة ووسيلة التوصيل. والقاعدة: تختار الحساس حسب اللي عايز تقيسه، والواجهة بتتبعه (Analogue → ADC، Digital → Bus، Pulse → Timer).</p>
+        `,
+        whyHere: `بتلمّلك L3 و L4 في جدول واحد وتمهّد لحساب حجم البيانات في السلايد الجاية.`,
+        table: {
+          title: 'عائلات الحساسات الستة',
+          headers: ['الكمية', 'أمثلة حساسات', 'الواجهة', 'حجم القراءة'],
+          rows: [
+            ['Temperature', '<span class="ltr">DS18B20, TMP36, thermistor</span>', '1-Wire / Analogue', '<span class="ltr">2 B</span>'],
+            ['Light', '<span class="ltr">LDR, photodiode, BH1750</span>', 'Analogue / I2C', '<span class="ltr">2 B</span>'],
+            ['Humidity & Pressure', '<span class="ltr">BME280, SHT31</span>', 'I2C / SPI', '<span class="ltr">6 B</span>'],
+            ['Motion & Tilt', '<span class="ltr">MPU-6050</span>', 'I2C / SPI', '<span class="ltr">6 B, 100×/s</span>'],
+            ['Distance & Presence', '<span class="ltr">HC-SR04, PIR, reed switch</span>', 'Pulse / Digital pin', '<span class="ltr">1 bit – 2 B</span>'],
+            ['Air & Gas', '<span class="ltr">MQ-2, SCD40 (CO2), PM2.5</span>', 'Analogue / I2C / UART', '<span class="ltr">2 – 8 B</span>']
+          ]
+        }
+      },
+      {
+        num: 9, section: 3, tone: 'rose',
+        enTitle: 'The problem: sensors make more data than the link can carry',
+        arSub: 'الحساسات بتنتج بيانات أكتر بكتير مما الشبكة تقدر تشيله',
+        translator: `
+          <p>رسم بياني لوغاريتمي بيكشف الكارثة مقارنة بحد <strong><span class="ltr">LoRa</span> اليومي (<span class="ltr">6.9 kB/day</span>)</strong>:</p>
+          <ul>
+            <li>Door switch: <span class="ltr">160 B/day</span> (مناسب) · GPS كل 10 دقايق: <span class="ltr">3.5 kB/day</span> (مناسب).</li>
+            <li>حرارة الثلاجة 1/دقيقة: <span class="ltr">17.3 kB/day</span> (أكبر من حد LoRa!) · حساس هواء: <span class="ltr">28.8 kB/day</span>.</li>
+            <li>Accelerometer (<span class="ltr">100 Hz</span>): <strong><span class="ltr">52 MB/day</span></strong> ← لو عالجته على الـ Node وبعت ملخص (متوسط/ذروة/إنذار) بينزل لـ <span class="ltr">17 kB</span> (أقل <strong>3000×</strong>!).</li>
+            <li>Microphone (<span class="ltr">16 kHz</span>): <strong><span class="ltr">2.8 GB/day</span></strong> ← بالملخص على الـ Edge بينزل لـ <span class="ltr">17 kB</span> (أقل <strong>160,000×</strong>!).</li>
+          </ul>
+        `,
+        whyHere: `الحل مش شبكة أسرع — الحل هو <strong>Process at the node</strong> وابعت Summary (هتيجي عليها مسألة في Exercise 4).`,
+        traps: ['حد LoRa اليومي = 6.9 kB/day | Accelerometer خام = 52 MB/day | Microphone خام = 2.8 GB/day.']
+      },
+      {
+        num: 10, section: 3, tone: 'amber',
+        enTitle: 'What can an actuator do?',
+        arSub: 'عائلات المشغّلات الأربع وتحذير الـ 20 mA',
+        translator: `
+          <p>تحذير L4 الثابت: الـ Pin ضعيف (<span class="ltr">~20 mA</span>)، أي حاجة أكبر من LED تمشي عن طريق <strong>Driver</strong> يتحكم فيه الـ Pin لكن <strong>ما يغذيهوش بالكهرباء</strong>.</p>
+        `,
+        whyHere: `مراجعة مهمة للمشروع وسؤال Review #3 و #4.`,
+        table: {
+          title: 'عائلات المشغّلات الأربع',
+          headers: ['العائلة', 'أمثلة', 'تحتاج إيه؟'],
+          rows: [
+            ['Show and tell', '<span class="ltr">LED, buzzer, OLED</span>', 'Pin + مقاومة (on/off أو PWM)'],
+            ['Switch', '<span class="ltr">Relay, SSR, MOSFET</span>', 'ترانزستور + Flyback diode للملف'],
+            ['Move', '<span class="ltr">Servo, DC motor, stepper</span>', 'Servo pulse أو H-bridge'],
+            ['Heat and flow', '<span class="ltr">Heater, pump, valve, fan</span>', 'MOSFET بمصدر طاقة منفصل']
+          ]
+        }
+      },
+
+      // ==================== 4. ليه Request/Response فاشل؟ (11-18) ====================
+      {
+        num: 11, section: 4, tone: 'cyan', isDivider: true,
+        enTitle: 'Why request/response fails here',
+        arSub: 'ليه نموذج الطلب والرد بيفشل هنا؟',
+        translator: `
+          <p>هنا نبدأ صلب المحاضرة: إثبات هندسي وحسابي ليه الاتصال المباشر (<span class="ltr">Point-to-Point / Meshed</span>) بين الأجهزة والمستهلكين بينهار عند التوسّع.</p>
+        `,
+        whyHere: `تمهيد للـ Broker ونموذج Pub/Sub.`
+      },
+      {
+        num: 12, section: 4, tone: 'amber',
+        enTitle: 'The problem: the fridge, stated precisely',
+        arSub: 'مشكلة الثلاجة بوضوح: منتِج واحد و 4 مستهلكين',
+        translator: `
+          <p>عندك منتِج واحد (حساس الثلاجة: نايم 59 ثانية، ورا NAT، بيتبدل، <span class="ltr">90 KB RAM</span>، بطارية) و 4 مستهلكين مختلفين تماماً:</p>
+          <ol>
+            <li><strong>Dashboard:</strong> عايزة آخر قراءة دلوقتي.</li>
+            <li><strong>Alarm service:</strong> عايزة القراءات اللي بره الرينج بس.</li>
+            <li><strong>Archive:</strong> عايز كل القراءات للأبد.</li>
+            <li><strong>Consumer #4:</strong> لسه محدش كتبه أصلاً وهيجي السنة الجاية!</li>
+          </ol>
+          <p><strong>القاعدة القاتلة:</strong> الحساس لازم ما يعرفش إن المستهلكين دول موجودين أصلاً؛ وإلا كل ما تعمل شاشة جديدة هتضطر تعدل الفيرموير وترفعه على 500 ثلاجة!</p>
+        `,
+        whyHere: `ده «متطلب المستهلك الرابع» اللي بييجي عليه سؤال صريح في الامتحانات (Review Q10).`
+      },
+      {
+        num: 13, section: 4, tone: 'emerald',
+        enTitle: 'The solution: fifteen connections, or eight',
+        arSub: 'الحل: 15 اتصال متشابك ولا 8 مع Broker؟',
+        translator: `
+          <p>5 أجهزة و 3 مستهلكين: لو كل جهاز كلم كل مستهلك (Meshed) = <span class="ltr">15</span> اتصال؛ لو الكل كلم <strong><span class="ltr">Broker</span></strong> في النص = <span class="ltr">8</span> اتصالات بس. وعلى مستوى الأسطول (500 جهاز) تنزل من <span class="ltr">1500</span> لـ <span class="ltr">503</span>.</p>
+          <p>الـ Broker بيفصلهم في <strong>3 أبعاد (<span class="ltr">Decoupling</span>)</strong>:</p>
+          <ul>
+            <li><strong>المكان (Space):</strong> محدش عارف عنوان التاني.</li>
+            <li><strong>الوقت (Time):</strong> مش لازم الناشر والمشترك يكونوا صاحيين سوا.</li>
+            <li><strong>التزامن (Synchronisation):</strong> محدش بيقف يستنى التاني.</li>
+          </ul>
+          <p><strong>والثمن الصريح:</strong> الـ Broker بقى <strong><span class="ltr">Single Point of Failure</span></strong> وهو المكان الوحيد اللي بتتحكم فيه بالصلاحيات (<span class="ltr">Access Control</span>).</p>
+        `,
+        whyHere: `بتديك الفوائد الثلاثة والتكلفة الصريحة (Review Q11 & Q12).`
+      },
+      {
+        num: 14, section: 4, tone: 'emerald',
+        enTitle: 'The solution, as a graph: connections against fleet size',
+        arSub: 'الرسم البياني: عدد الاتصالات قصاد حجم الأسطول',
+        translator: `
+          <p>في الـ Meshed الخط بيطلع بميل <span class="ltr">N × 3</span> (يوصل 1500 عند 500 جهاز)، وفي الـ Brokered الميل <span class="ltr">N + 3</span> (يوصل 503 بس). بس التريكة الحقيقية في <strong>المستهلك الرابع</strong>: في الـ Meshed هتعمل <strong>500 اتصال جديد و 500 تعديل فيرموير</strong>، أما مع الـ Broker فالمستهلك الرابع بيعمل <strong><span class="ltr">SUBSCRIBE</span> واحدة</strong> وخلاص!</p>
+        `,
+        whyHere: `بتقوي الحجة بتاعة السلايد اللي قبلها بصرياً.`
+      },
+      {
+        num: 15, section: 4, tone: 'emerald',
+        enTitle: 'The arithmetic: from fifteen to 1500',
+        arSub: 'الحسابات: من 15 إلى 1500 اتصال',
+        translator: `
+          <p>الحسابات خطوة بخطوة (بتيجي نصاً في المسائل و Exercise 1):</p>
+        `,
+        whyHere: `القانون البسيط ده (<span class="ltr">N×M</span> ضد <span class="ltr">N+M</span>) سؤال مضمون في الامتحان.`,
+        formula: `Meshed   = N × M   |   Brokered = N + M
+• Small (N=5, M=3)  : 15 vs 8
+• Fleet (N=500, M=3): 1500 vs 503  (~3x fewer)
+• +1 device         : Meshed +M (+3)   | Brokered +1
+• +1 consumer (4th) : Meshed +500 links & 500 firmware changes
+                      Brokered +1 link & 1 SUBSCRIBE (504 total)`
+      },
+      {
+        num: 16, section: 4, tone: 'cyan',
+        enTitle: 'VOCABULARY: Publish / subscribe',
+        arSub: 'مصطلح: النشر والاشتراك',
+        translator: `
+          <p>المرسلون ينشرون على <span class="ltr">Topic</span>، والمستقبلون يشتركون في <span class="ltr">Topic Filter</span>، محدش يعرف التاني، والـ Broker هو اللي يوجّه الرسائل.</p>
+          <p><strong>التشبيه البرمجي:</strong> Event Bus. <strong>فين بيتكسر التشبيه؟</strong> الانفصال الكامل في المكان والزمان والتزامن (الناشر ممكن يكون نايم أو مش موجود وقت ما المشترك يقرأ).</p>
+        `,
+        whyHere: `تثبيت التعريف الرسمي ونقطة الانفصال الثلاثية.`
+      },
+      {
+        num: 17, section: 4, tone: 'amber',
+        enTitle: 'Sensors publish, actuators subscribe',
+        arSub: 'الحساسات تنشر والمشغلات تشترك',
+        translator: `
+          <p>جدول تطبيقي ذهبي بيوريك قرار الـ QoS والـ Retain لكل حساس ومشغّل في الثلاجة. <strong>القاعدة القاتلة للأوامر:</strong> ابعت <span class="ltr">"on"</span> أو <span class="ltr">"off"</span> وأبداً ما تبعتش <span class="ltr">"toggle"</span> لأن QoS 1 ممكن يوصل الرسالة مرتين!</p>
+        `,
+        whyHere: `تطبيق عملي مباشر للـ Idempotency مع MQTT.`,
+        table: {
+          title: 'قرارات QoS و Retain لكل عنصر',
+          headers: ['العنصر', 'الـ Topic', 'QoS / Retain', 'السبب'],
+          rows: [
+            ['Temperature ↑', '<span class="ltr">.../temp</span>', '<span class="ltr">QoS 0, retain</span>', 'قراءة تانية جاية بعد دقيقة'],
+            ['Door switch ↑', '<span class="ltr">.../door</span>', '<span class="ltr">QoS 1, no retain</span>', 'حدث مهم مينفعش يضيع'],
+            ['Vibration ↑', '<span class="ltr">.../vib</span>', '<span class="ltr">QoS 0, retain</span>', 'ملخص وليس عينات خام'],
+            ['Relay cmd ↓', '<span class="ltr">.../cmd/relay</span>', '<span class="ltr">QoS 1, no retain</span>', 'ابعت on/off مش toggle!'],
+            ['Buzzer cmd ↓', '<span class="ltr">.../cmd/buzzer</span>', '<span class="ltr">QoS 1, no retain</span>', 'ما تصفرش تاني مع كل Reconnect'],
+            ['Vent servo ↓', '<span class="ltr">.../cfg/set</span>', '<span class="ltr">QoS 1, retain</span>', 'Desired state تستنى الجهاز يصحى']
+          ]
+        }
+      },
+      {
+        num: 18, section: 4, tone: 'cyan',
+        enTitle: 'Mental Model (Block 1)',
+        arSub: 'الخلاصة الذهنية للجزء الأول',
+        translator: `
+          <p style="font-weight:700; color:var(--cyan);">«الأجهزة تنشر على Topics، المستهلكون يشتركون في Topics، ومحدش يعرف حد: إضافة مستهلك جديد هي Subscription واحدة، وعمرها ما تكون تعديل Firmware.»</p>
+        `,
+        whyHere: `وقفة تثبيت قبل ما ندخل جوه تفاصيل الباكتات في الجزء التاني.`
+      },
+
+      // ==================== 5. كيف يعمل MQTT من الداخل؟ (19-27) ====================
+      {
+        num: 19, section: 5, tone: 'cyan', isDivider: true,
+        enTitle: 'How MQTT actually works',
+        arSub: 'كيف يعمل MQTT من الداخل؟',
+        translator: `
+          <p>هندخل دلوقتي جوه سلك الشبكة نشوف أنواع الباكتات وحجمها الحقيقي والـ Topics والـ Wildcards ومستويات الـ QoS.</p>
+        `,
+        whyHere: `مدخل للجانب البروتوكولي والتقني.`
+      },
+      {
+        num: 20, section: 5, tone: 'emerald',
+        enTitle: 'The control packets, and the one that matters',
+        arSub: 'باكتات التحكم وحجم أقل PUBLISH على السلك',
+        translator: `
+          <p>كل أوامر MQTT عبارة عن 6 مجموعات صغيرة من الباكتات:</p>
+          <ul>
+            <li><strong>Session:</strong> <span class="ltr">CONNECT / CONNACK</span> (هنا بتحط أهم 5 قرارات: <span class="ltr">client_id, user/pass, keep-alive, last will, clean session</span>).</li>
+            <li><strong>Message:</strong> <span class="ltr">PUBLISH</span> · <strong>QoS Acks:</strong> <span class="ltr">PUBACK</span> (QoS 1)، و <span class="ltr">PUBREC / PUBREL / PUBCOMP</span> (QoS 2).</li>
+            <li><strong>Subscribe:</strong> <span class="ltr">SUBSCRIBE / SUBACK / UNSUBSCRIBE / UNSUBACK</span> · <strong>Keep-alive:</strong> <span class="ltr">PINGREQ / PINGRESP</span>.</li>
+            <li><strong>Goodbye:</strong> <span class="ltr">DISCONNECT</span> (خروج مؤدب؛ لو الجهاز بعته الـ Last Will <strong>ما يشتغلش</strong>! الحالة المثيرة هي الجهاز اللي يموت فجأة من غير ما يبعته).</li>
+          </ul>
+        `,
+        whyHere: `مقارنة الـ 24 B ضد 341 B في HTTPS هي سؤال Review #14 مباشرة.`,
+        code: `ONE MINIMAL PUBLISH ON THE WIRE:
+[Fixed Header: 2 B] + [Topic Len: 2 B] + [Topic f01/temp: 8 B] + [Payload: 12 B] = 24 B
+MQTT  :  24 B
+HTTPS : 341 B  (~14x larger!)`,
+        traps: ['Fixed header = 2 B | Minimal PUBLISH = 24 B vs HTTPS 341 B | DISCONNECT المؤدب لا يفعّل الـ Will.']
+      },
+      {
+        num: 21, section: 5, tone: 'cyan',
+        enTitle: 'VOCABULARY: Topic',
+        arSub: 'مصطلح: الـ Topic',
+        translator: `
+          <p>الـ Topic هو نص هرمي مفصول بشرطات مائلة زي <span class="ltr">cold/cairo/fridge-01/temp</span>.</p>
+          <p><strong>التشبيه:</strong> Event name. <strong>فين بيتكسر؟</strong> هو مجرد <strong>مفتاح توجيه (Routing Key)</strong> مش طابور ولا مجلد ولا Object؛ محدش بيعمل «إنشاء» للـ Topic، هو بيتوجد بس لحظة ما رسالة تذكره، ولو نشرت عليه ومحدش مشترك عادي جداً ورخيص وصامت!</p>
+        `,
+        whyHere: `أساس فهم الـ Wildcards ومطب الـ Typo في سلايد 43.`
+      },
+      {
+        num: 22, section: 5, tone: 'amber',
+        enTitle: 'Topics, and the two wildcards',
+        arSub: 'شجرة الـ Topics وقواعد + و #',
+        translator: `
+          <p>قواعد الـ Wildcards (الرموز البديلة) في الاشتراك:</p>
+          <ul>
+            <li><strong><span class="ltr">+</span>:</strong> يطابق <strong>مستوى واحد بالضبط</strong> (مثلاً <span class="ltr">cold/+/+/status</span> يجيب حالة كل الثلاجات في كل العيادات من غير الحرارة).</li>
+            <li><strong><span class="ltr">#</span>:</strong> يطابق <strong>كل حاجة تحته</strong> (لازم ييجي في الآخر بس، وبيشمل المستوى الأب نفسه؛ يعني <span class="ltr">cold/#</span> يشمل <span class="ltr">cold</span> نفسها).</li>
+          </ul>
+          <p><strong>3 قواعد مهمة:</strong> (1) الـ Wildcards للـ Subscribe بس (ممنوع Publish على <span class="ltr">cold/+/temp</span>)، (2) <strong>مفيش <span class="ltr">/</span> في الأول</strong>، (3) رتّب من العام للخاص وحط <span class="ltr">device_id</span> في المسار عشان الـ ACL.</p>
+        `,
+        whyHere: `سؤال مضمون في Q1 و Review #15 و #16.`,
+        traps: ['+ = مستوى واحد | # = كل ما تحته (في الآخر فقط) | ممنوع Publish بـ Wildcard | ممنوع / في الأول.']
+      },
+      {
+        num: 23, section: 5, tone: 'amber',
+        enTitle: 'The three QoS levels, as packets',
+        arSub: 'مستويات QoS الثلاثة وقاعدة Hop-by-Hop',
+        translator: `
+          <ul>
+            <li><strong>QoS 0 (At most once — 1 packet):</strong> <span class="ltr">PUBLISH</span> بس. ابعت وانسى؛ لو ضاعت محدش هيعرف.</li>
+            <li><strong>QoS 1 (At least once — 2 packets):</strong> <span class="ltr">PUBLISH → PUBACK</span>. بيعيد الإرسال لحد ما يستلم رد، فممكن توصل <strong>مرتين</strong>، عشان كده المستهلك لازم يكون Idempotent.</li>
+            <li><strong>QoS 2 (Exactly once — 4 packets):</strong> <span class="ltr">PUBLISH → PUBREC → PUBREL → PUBCOMP</span>. رحلتين رايح جاي وحالة محفوظة (State) على الطرفين.</li>
+          </ul>
+          <p><strong>المطب الأكبر:</strong> الـ QoS شغال <strong><span class="ltr">Hop-by-Hop</span></strong> (الناشر↔الـ Broker، والـ Broker↔المشترك) مش End-to-End! لو نشرت بـ QoS 2 والمشترك طالب QoS 0، الـ Broker بينزّلها للحد الأدنى: <span class="ltr">min(pub, sub) = QoS 0</span>!</p>
+        `,
+        whyHere: `أهم سلايد في المحاضرة كلها — عليها 5 أسئلة في الـ Review!`,
+        traps: ['QoS 0 = 1 pkt | QoS 1 = 2 pkts | QoS 2 = 4 pkts | QoS is Hop-by-Hop: delivered = min(pub, sub).']
+      },
+      {
+        num: 24, section: 5, tone: 'emerald',
+        enTitle: 'What each QoS level costs one node',
+        arSub: 'تكلفة كل QoS لجهاز واحد ولأسطول 500 جهاز يومياً',
+        translator: `
+          <p>حساب يومي لقراءة واحدة كل دقيقة (<span class="ltr">1440</span> دقيقة في اليوم): لما تضرب في 500 جهاز الفرق بيتحول لملايين الباكتات في اليوم؛ اختار أقل مستوى تقدر الرسالة تعيش بيه.</p>
+        `,
+        whyHere: `أرقام جاهزة لدعم إجاباتك في الامتحان (Review Q21).`,
+        table: {
+          title: 'الباكتات في اليوم (قراءة كل دقيقة)',
+          headers: ['المستوى', 'باكت / رسالة', 'جهاز واحد / يوم', '500 جهاز / يوم'],
+          rows: [
+            ['<span class="ltr">QoS 0</span>', '1 (بدون State)', '<span class="ltr">1,440</span>', '<span class="ltr">0.72 million</span>'],
+            ['<span class="ltr">QoS 1</span>', '2 (لحد PUBACK)', '<span class="ltr">2,880</span>', '<span class="ltr">1.44 million</span>'],
+            ['<span class="ltr">QoS 2</span>', '4 (لحد PUBCOMP)', '<span class="ltr">5,760</span>', '<span class="ltr">2.88 million</span>']
+          ]
+        }
+      },
+      {
+        num: 25, section: 5, tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "QoS 2 is the safe choice."',
+        arSub: 'مغالطة شائعة: QoS 2 هو الاختيار الآمن',
+        translator: `<p>قارن بين الاعتقاد الشائع وقاعدة الاختيار الصادقة:</p>`,
+        whyHere: `سؤال مقالي كلاسيكي (Review Q20): إمتى تختار QoS 0 و 1 و 2؟`,
+        myth: {
+          wrong: '«خلينا نستخدم QoS 2 في كل حاجة عشان نبقى في الأمان!»',
+          right: 'QoS 2 يعني 4 باكتات ورحلتين و4 مرات تشغيل راديو وحجز ذاكرة. اسأل: «لو الرسالة ضاعت إيه اللي يحصل؟» لو واحدة تانية جاية بعد دقيقة ← <strong>QoS 0</strong>. لو إنسان مش هيصحى ← <strong>QoS 1 + Idempotent handler</strong>. QoS 2 بس لو التكرار نفسه مصيبة ومينفعش يبقى Idempotent (زي فواتير/مدفوعات، مش حرارة أبداً).'
+        }
+      },
+      {
+        num: 26, section: 5, tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "QoS 2 means the subscriber definitely gets it."',
+        arSub: 'مغالطة شائعة: QoS 2 معناه المشترك استلمها أكيد',
+        translator: `<p>خد بالك من الفرق بين تسليم للـ Broker وتسليم للمشترك:</p>`,
+        whyHere: `مطب قاتل في الـ MCQs (Review Q18).`,
+        myth: {
+          wrong: '«طالما جالي PUBCOMP في QoS 2 يبقى المشترك استلم الرسالة أكيد.»',
+          right: 'QoS شغال <strong>قفزة بقفزة (Hop-by-Hop)</strong>؛ <span class="ltr">PUBCOMP</span> معناه «الـ Broker استلمها» <strong>مش</strong> «المشترك قراها». لو عايز تأكيد End-to-End لازم المستهلك ينشر رد تأكيد على Topic تاني والناشر يستناه.'
+        }
+      },
+      {
+        num: 27, section: 5, tone: 'amber',
+        enTitle: 'When QoS 1 delivers twice',
+        arSub: 'إزاي QoS 1 بيوصل الرسالة مرتين، وإزاي تحلها؟',
+        translator: `
+          <ol>
+            <li>الناشر يبعت <span class="ltr">PUBLISH seq=4182, QoS 1</span> ويشغّل تايمر الإعادة.</li>
+            <li>الـ Broker يخزنها ويوصلها للمستهلك (القراءة اتحفظت فعلاً في الداتابيز!).</li>
+            <li>الـ Broker يبعت <span class="ltr">PUBACK</span> لكن الشبكة توقعها في السكة.</li>
+            <li>تايمر الناشر يخلص فيعيد الإرسال بـ <span class="ltr">DUP=1</span>.</li>
+            <li>الـ Broker يوصلها تاني للمستهلك ← <strong>نفس القراءة اتخزنت مرتين!</strong></li>
+          </ol>
+          <p><strong>الحل:</strong> جوه المستهلك مش في البروتوكول؛ كل قراءة معاها <span class="ltr">seq</span> أو <span class="ltr">id</span>، المستهلك يحتفظ بآخر <span class="ltr">id</span> لكل جهاز ويرمي أي نسخة متكررة. كده بتحقق <strong><span class="ltr">Exactly-once effect</span></strong> بـ QoS 1 ومش بتحتاج QoS 2 خالص.</p>
+        `,
+        whyHere: `ربط مباشر مع Idempotency في L6 (Review Q19).`
+      },
+
+      // ==================== 6. الحالة والاعتمادية (28-36) ====================
+      {
+        num: 28, section: 6, tone: 'cyan', isDivider: true,
+        enTitle: 'State and reliability',
+        arSub: 'الحالة والاعتمادية في MQTT',
+        translator: `
+          <p>هندخل دلوقتي في الـ 4 أدوات اللي بيخلوا MQTT ذكي في التعامل مع الأجهزة اللي بتفصل وتنام: <span class="ltr">Retain</span>، <span class="ltr">Last Will</span>، <span class="ltr">Keep-alive</span>، <span class="ltr">Persistent Session</span> + إضافات <span class="ltr">MQTT 5.0</span>.</p>
+        `,
+        whyHere: `مدخل للجزء التالت من المحاضرة.`
+      },
+      {
+        num: 29, section: 6, tone: 'cyan',
+        enTitle: 'VOCABULARY: Retained message',
+        arSub: 'مصطلح: الرسالة المحتفَظ بها (Retained)',
+        translator: `
+          <p>رسالة الـ Broker بيحتفظ بآخر نسخة منها على الـ Topic، وأول ما أي مشترك جديد يشترك، الـ Broker يبعتهاله فوراً من غير ما يستنى الجهاز يبعت تاني.</p>
+          <p><strong>التشبيه:</strong> آخر قيمة محفوظة في الـ Cache. <strong>فين بيتكسر؟</strong> هي <strong>رسالة واحدة بس</strong> لكل Topic وكل رسالة جديدة بتمسح اللي قبلها؛ مش History ومش Queue.</p>
+        `,
+        whyHere: `تمهيد لمثال الساعة 3 الفجر ولمغالطة سلايد 42.`
+      },
+      {
+        num: 30, section: 6, tone: 'emerald',
+        enTitle: 'The dashboard opened at 3 a.m.',
+        arSub: 'الداشبورد اتفتح الساعة 3 الفجر',
+        translator: `
+          <ul>
+            <li><strong>من غير Retain:</strong> الشاشة تفتح فاضية تماماً لحد القراءة الجاية (دقيقة أو 5 دقايق من «لا توجد بيانات»!).</li>
+            <li><strong>مع <span class="ltr">retain = true</span>:</strong> في نفس اللحظة تظهر <span class="ltr">2345</span> فوراً من غير ما تعمل Query على داتابيز.</li>
+            <li><strong>تريكة المسح (مهمة جداً):</strong> لما تخرج جهاز من الخدمة (Decommission)، إزاي تمسح رسالته الـ Retained عشان ما تفضلش «تطارد» الشاشة للأبد؟ <strong>انشر رسالة فاضية (Zero-length payload) على نفس الـ Topic مع <span class="ltr">retain = true</span></strong>.</li>
+          </ul>
+        `,
+        whyHere: `تريكة مسح الـ Retained message بتيجي نصاً في Review Q23!`,
+        traps: ['مسح Retained message = Publish zero-length payload with retain=true.']
+      },
+      {
+        num: 31, section: 6, tone: 'cyan',
+        enTitle: 'VOCABULARY: Last Will and Testament (LWT)',
+        arSub: 'مصطلح: الوصية الأخيرة (LWT)',
+        translator: `
+          <p>رسالة الجهاز بيسجلها عند الـ Broker لحظة الـ <span class="ltr">CONNECT</span>، والـ Broker ينشرها بالنيابة عنه بس لو الجهاز اختفى فجأة من غير ما يبعت <span class="ltr">DISCONNECT</span>.</p>
+          <p><strong>التشبيه:</strong> <span class="ltr">finally block</span> بيشغله السيرفر بالنيابة عنك. <strong>فين بيتكسر؟</strong> ما بتشتغلش لحظياً؛ بتتفعل بعد حوالي <strong><span class="ltr">1.5 × keep-alive</span></strong> من اختفاء الجهاز.</p>
+        `,
+        whyHere: `المعادلة <span class="ltr">1.5 × keep-alive</span> أساسية في المسائل (Review Q25).`
+      },
+      {
+        num: 32, section: 6, tone: 'emerald',
+        enTitle: 'A device dies. When does anyone find out?',
+        arSub: 'الجهاز مات فجأة — إمتى حد هيعرف؟',
+        translator: `
+          <p>الجهاز بيبعت <span class="ltr">PINGREQ</span> كل 30 ثانية (ومسجل <span class="ltr">keep-alive = 60 s</span>). لو الكهرباء قطعت فجأة، الـ Broker بيستنى <span class="ltr">1.5 × 60 = 90 ثانية</span> وبعدين ينشر الوصية (<span class="ltr">offline</span>, retained, QoS 1) على <span class="ltr">cold/cairo/fridge-01/status</span>.</p>
+          <p><strong>النمط الاحترافي (<span class="ltr">Online/Offline Idiom</span>):</strong> أول ما الجهاز يتصل، ينشر <span class="ltr">online</span> (Retained) على topic الـ status، وفي نفس وقت الـ CONNECT يسجل <span class="ltr">offline</span> (Retained) كـ Will على نفس الـ Topic. كده أي Dashboard تفتح في أي وقت تعرف الحالة الحقيقية لكل جهاز فوراً!</p>
+        `,
+        whyHere: `نمط Online/Offline سؤال مباشر في Review Q26.`,
+        traps: ['LWT fires after ~1.5 × keep-alive (e.g., 60s -> 90s | 120s -> 180s).']
+      },
+      {
+        num: 33, section: 6, tone: 'cyan',
+        enTitle: 'VOCABULARY: Keep-alive',
+        arSub: 'مصطلح: نبض القلب (Keep-alive)',
+        translator: `
+          <p>أقصى مدة الجهاز يوعد الـ Broker إنه ما يسكتش أكتر منها؛ لو مفيش بيانات يبعتها، يبعت <span class="ltr">PINGREQ</span>. بيحدد 3 حاجات سوا: سرعة اكتشاف الأعطال، كمية حركة الراديو في الخمول، وعمر البطارية.</p>
+          <p><strong>التشبيه:</strong> Heartbeat. <strong>فين بيتكسر؟</strong> ده <strong>وعد (Promise)</strong> مش مجرد تايمر؛ لو الجهاز ما بعتش حاجة خلال المدة الـ Broker بيفصله ويشغّل الوصية.</p>
+        `,
+        whyHere: `تمهيد لمفاضلة السلايد الجاية.`
+      },
+      {
+        num: 34, section: 6, tone: 'amber',
+        enTitle: 'The keep-alive trade-off',
+        arSub: 'مفاضلة الـ Keep-alive: سرعة الاكتشاف ضد البطارية',
+        translator: `
+          <p>الخطين بيتقاطعوا، يعني <strong>مفيش رقم «أحسن» مطلق</strong>؛ ابدأ من أقصى تأخير مقبول لاكتشاف العطل، وخد أطول <span class="ltr">keep-alive</span> يسمح بيه.</p>
+        `,
+        whyHere: `مقارنة رقمية جاهزة لسؤال Review Q29.`,
+        table: {
+          title: 'مقارنة Keep-alive 60s ضد 300s',
+          headers: ['Keep-alive', 'زمن اكتشاف الموت (1.5×)', 'Idle Pings / يوم'],
+          rows: [
+            ['<span class="ltr">60 s</span>', '<span class="ltr">90 s</span> (سريع)', '<span class="ltr">1,440 pings</span>'],
+            ['<span class="ltr">300 s</span>', '<span class="ltr">7.5 min</span> (450 s)', '<span class="ltr">288 pings</span> (أوفر 5×)']
+          ]
+        }
+      },
+      {
+        num: 35, section: 6, tone: 'amber',
+        enTitle: 'The sleeping subscriber',
+        arSub: 'المشترك النايم: Clean Session ضد Persistent Session',
+        translator: `
+          <ul>
+            <li><strong><span class="ltr">cleanSession = true</span>:</strong> الـ Broker بيرمي الرسائل اللي جت وهو نايم ويمسح اشتراكاته (لازم يعمل SUBSCRIBE من جديد).</li>
+            <li><strong><span class="ltr">cleanSession = false</span> (Persistent):</strong> الـ Broker بيحتفظ بالاشتراكات ويحجز رسائل <strong>QoS 1 و QoS 2</strong> في طابور مربوط بالـ <span class="ltr">client_id</span> ويسلمها بالترتيب أول ما يرجع.</li>
+          </ul>
+          <p><strong>3 مطبات قاتلة:</strong> (1) لو ولّدت <span class="ltr">client_id</span> عشوائي عند كل Boot ← هتاخد جلسة فاضية جديدة! لازم ID ثابت (زي الـ MAC). (2) رسائل <strong>QoS 0 عمرها ما بتتخزن في الطابور</strong>! (3) خطر RAM الـ Broker: حط حد للطابور و <span class="ltr">Message Expiry</span>.</p>
+        `,
+        whyHere: `سؤال Review Q27 بيسأل عن سببين ليه مشترك Persistent رجع وما لقاش ولا رسالة!`,
+        traps: ['Persistent session يفشل لو: (1) Client ID عشوائي، أو (2) الاشتراك بـ QoS 0!']
+      },
+      {
+        num: 36, section: 6, tone: 'emerald',
+        enTitle: 'What MQTT 5.0 adds that you will actually use',
+        arSub: 'إضافات MQTT 5.0 العملية اللي هتستخدمها فعلاً',
+        translator: `
+          <p>6 إضافات عملية في MQTT 5.0 (أول اتنين بيغيّروا طريقة كتابتك للكود فعلياً):</p>
+          <ol>
+            <li><strong>Reason codes (تغيّر الكود):</strong> بيقولك <em>ليه</em> الاتصال فشل (باسورد غلط، غير مصرح، مشغول) فكود إعادة الاتصال يبقى State Machine ذكي بدل التخمين.</li>
+            <li><strong>Message expiry (تغيّر الكود):</strong> «ارمي الرسالة دي لو عدّى عليها 10 دقايق» — ممتاز للقراءات المتخزنة لأجهزة غايبة.</li>
+            <li><strong>Topic aliases:</strong> بيحوّل الـ Topic الطويل لرقم من <span class="ltr">2 B</span> بعد أول PUBLISH.</li>
+            <li><strong>User properties:</strong> هيدرز Key-Value (رقم إصدار الـ Schema أو <span class="ltr">trace_id</span>).</li>
+            <li><strong>Session expiry:</strong> مدة زمنية بدل مجرد true/false.</li>
+            <li><strong>Shared subscriptions (<span class="ltr">$share/group/topic</span>):</strong> توزيع حمل (Load balancing) بين عدة مستهلكين.</li>
+          </ol>
+        `,
+        whyHere: `سؤال Review Q28 بيسأل عن الميزتين اللي بيغيّروا كودك في MQTT 5.0.`
+      },
+
+      // ==================== 7. التشغيل الحقيقي والأمان (37-43) ====================
+      {
+        num: 37, section: 7, tone: 'cyan', isDivider: true,
+        enTitle: 'Running it for real',
+        arSub: 'التشغيل الحقيقي والأمان وتصميم الـ Namespace',
+        translator: `
+          <p>إزاي بتشغّل MQTT في مشروع حقيقي؟ إيه البروكرز الموجودة، إيه اللي بيوقّع البروكر فعلاً، والأمان وتصميم الـ Namespace.</p>
+        `,
+        whyHere: `الجزء العملي الأخير قبل المعمل والمسائل.`
+      },
+      {
+        num: 38, section: 7, tone: 'amber',
+        enTitle: 'Brokers, and how they fail',
+        arSub: 'البروكرز، فكرة الـ Bridging، وإيه اللي بيوقّع البروكر؟',
+        translator: `
+          <ul>
+            <li><strong>أشهر البروكرز:</strong> <span class="ltr">Mosquitto</span> (للمعمل وللـ Gateway على Raspberry Pi)، <span class="ltr">NanoMQ</span> (على الـ Edge)، <span class="ltr">EMQX</span> (لأسطول Clustered)، <span class="ltr">HiveMQ</span> (بدعم تجاري).</li>
+            <li><strong>الـ <span class="ltr">Bridging</span>:</strong> البروكر المحلي في العيادة بيشتغل كأنه Client متصل بـ District Broker؛ لو النت قطع عن العيادة، اللوكال بروكر بيكمّل شغل وإنذارات محلية ويخزن، ولما النت يرجع يرفع المتراكم.</li>
+            <li><strong>إيه اللي بيوقّع البروكر فعلاً؟</strong> مش معدل الرسائل — بل <strong>عدد الاتصالات والـ Memory</strong> لما الأسطول كله يحاول يرجع يتصل في نفس الثانية (كل جلسة وكل Retained topic وكل رسالة في الطابور بتاكل RAM).</li>
+          </ul>
+        `,
+        whyHere: `سؤال Review Q30 (إيه بيوقّع البروكر) و Q31 (فائدة الـ Bridging).`
+      },
+      {
+        num: 39, section: 7, tone: 'rose',
+        enTitle: 'Security: the parts that are not optional',
+        arSub: 'الأمان غير الاختياري: TLS + هوية لكل جهاز + ACLs',
+        translator: `
+          <ol>
+            <li><strong>Transport:</strong> تشفير TLS على بورت <strong><span class="ltr">8883</span></strong> (الـ Handshake بيحصل مرة في اليوم مع الاتصال الطويل مش مع كل قراءة!).</li>
+            <li><strong>Identity:</strong> بيانات دخول مستقلة <strong>لكل جهاز لوحده</strong> (يفضل شهادة X.509، بحيث <span class="ltr">client_id = username = cert subject</span>).</li>
+            <li><strong>Authorisation:</strong> قوائم صلاحيات <span class="ltr">Topic ACLs</span> (كل جهاز ينشر تحت المسار بتاعه بس ويشترك في أوامره بس).</li>
+          </ol>
+          <p><strong>نطاق الضرر (<span class="ltr">Blast Radius</span>):</strong> باسورد واحد مشترك = لو حد سرقه من ثلاجة واحدة يقرأ ويزوّر كل العيادات! أما بيانات لكل جهاز = لو اتسرقت تبقى الثلاجة دي بس وعلى مواضيعها بس.</p>
+        `,
+        whyHere: `سؤال Review Q32 بيسأل عن الـ 3 أعمدة دول وتكلفة إهمال التاني.`
+      },
+      {
+        num: 40, section: 7, tone: 'cyan',
+        enTitle: 'What goes in the payload',
+        arSub: 'صيغ الـ Payload الأربعة: MQTT لا يبص جوه الرسالة',
+        translator: `
+          <p>MQTT ما بيبصش جوه الـ Payload — بالنسبة له هي مجرد بايتات. القاعدة: اكتب الـ Schema، حط لها Version، وابعت رقم الـ Version في <span class="ltr">User Property</span>.</p>
+        `,
+        whyHere: `مقارنة سريعة بين صيغ البيانات وأحجامها لنفس القراءة.`,
+        table: {
+          title: 'مقارنة 4 صيغ لنفس القراءة',
+          headers: ['الصيغة', 'الحجم', 'مقروءة؟', 'مكان الـ Schema'],
+          rows: [
+            ['<span class="ltr">JSON</span>', '<span class="ltr">60 B</span>', 'نعم (في التيرمنال)', 'لا يوجد (أنت وحظك)'],
+            ['<span class="ltr">CBOR</span>', '<span class="ltr">27 B</span>', 'نعم (Binary JSON)', 'لا يوجد'],
+            ['<span class="ltr">Protobuf</span>', '<span class="ltr">14 B</span>', 'لا (Bytes فقط)', 'ملف <span class="ltr">.proto</span> بإصدار'],
+            ['<span class="ltr">raw struct</span>', '<span class="ltr">12 B</span>', 'لا (Bytes فقط)', 'الـ format string لو كتبته']
+          ]
+        }
+      },
+      {
+        num: 41, section: 7, tone: 'rose',
+        enTitle: 'Worked example, the namespace for 500 nodes',
+        arSub: 'تصميم شجرة الـ Topics وجدول الصلاحيات (ACL) لـ 500 ثلاجة',
+        translator: `
+          <p>الشجرة الكاملة تحت <span class="ltr">cold/{clinic}/{node}/</span>: <span class="ltr">temp</span> (QoS 0, retain)، <span class="ltr">alarm</span> (QoS 1, no retain)، <span class="ltr">status</span> (QoS 1, retain للـ Will)، <span class="ltr">cfg/set</span> و <span class="ltr">cfg</span> (QoS 1, retain للـ Digital Twin)، و <span class="ltr">cmd</span> (QoS 1, <strong>no retain</strong>).</p>
+          <p><strong>تحذير مرعب:</strong> لو عملت لأمر <span class="ltr">reboot</span> خاصية Retain، الجهاز هيعمل reboot → يتصل → يستلم الأمر تاني → يعمل reboot إلى ما لا نهاية (<strong>Reboot Loop</strong>)!</p>
+        `,
+        whyHere: `سؤال Review Q33 (الـ reboot) و Q34 (ليه التحليلات مالهاش Publish).`,
+        table: {
+          title: 'جدول الصلاحيات (ACL)',
+          headers: ['الطرف', 'PUB (ينشر على)', 'SUB (يشترك في)'],
+          rows: [
+            ['<span class="ltr">fridge-01</span>', '<span class="ltr">cold/cairo/fridge-01/#</span>', '<span class="ltr">.../cmd, .../cfg/set</span>'],
+            ['فني العيادة', '<span class="ltr">cold/cairo/+/cfg/set, .../cmd</span>', '<span class="ltr">cold/cairo/#</span>'],
+            ['خدمة التحليلات', '<strong>لا شيء (Nothing)</strong>', '<span class="ltr">cold/#</span>']
+          ]
+        },
+        traps: ['ممنوع Retain لأمر reboot (Reboot Loop!) | Analytics مالهاش PUB عشان لو مفتاحها اتسرق ما تغيّرش حاجة.']
+      },
+      {
+        num: 42, section: 7, tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "Retained means stored history."',
+        arSub: 'مغالطة شائعة: Retain معناه حفظ التاريخ',
+        translator: `<p>فرق جوهري بين آخر قيمة (Retain) وبين الأرشيف:</p>`,
+        whyHere: `سؤال Review Q35 بيسأل إزاي تجيب تقرير عن شهر مارس.`,
+        myth: {
+          wrong: '«طالما مشغّل retain=true يبقى أقدر أطلع تقرير بحرارة شهر مارس!»',
+          right: 'الـ Retain بيحفظ <strong>آخر رسالة واحدة بس</strong> لكل Topic وكل رسالة جديدة بتمسحها. للتاريخ الحقيقي بتحتاج <strong>Archive Subscriber</strong> مشترك على <span class="ltr">cold/#</span> بـ QoS 1 و Persistent session وبيكتب في Time-series Database (L10).'
+        }
+      },
+      {
+        num: 43, section: 7, tone: 'rose',
+        enTitle: 'A COMMON BELIEF: "I\'ll create the topics on the broker first."',
+        arSub: 'مغالطة شائعة: هعمل Create للـ Topics على البروكر الأول',
+        translator: `<p>مطب الـ Typo الصامت في MQTT:</p>`,
+        whyHere: `بيفهمك ليه بنصمم الـ Namespace على ورق الأول وليه الـ ACL بيحميك من الغلطات الإملائية.`,
+        myth: {
+          wrong: '«لازم أدخل على البروكر أعمل Create للـ Topics قبل ما الأجهزة تنشر.»',
+          right: 'مفيش حاجة اسمها Create؛ الـ Topic مجرد Routing Key بيتوجد وقت الإرسال بس. <strong>الخطر:</strong> أي غلطة إملائية (Typo) في اسم الـ Topic ما بتطلعش Error — الرسالة بتتبعت للهواء بصمت للأبد! والـ <strong>ACL</strong> بيلقطها لأنه بيرفض أي Prefix غير مسموح.'
+        }
+      },
+
+      // ==================== 8. المعمل والمراجعة (44-49) ====================
+      {
+        num: 44, section: 8, tone: 'cyan',
+        enTitle: 'BRIDGE TO THE BENCH: Preparation 3 and Experiment 6',
+        arSub: 'الجسر للمعمل: تحضير 3 وتجربة 6',
+        translator: `
+          <p><strong>Preparation 3 (الأسبوع ده):</strong> تصمم الـ Namespace الكامل، تكتب <span class="ltr">mosquitto.conf</span> وملف الـ ACL، وتكتب توقعاتك بالحساب (عدد الباكتات لكل QoS وزمن تفعيل الـ LWT).</p>
+          <p><strong>Experiment 6 (الأسبوع 9):</strong> تطبقهم، تلقط الباكتات، تفصل الكهرباء عن الجهاز، وتقارن الواقع بتوقعاتك.</p>
+        `,
+        whyHere: `ربط مباشر بين المحاضرة والعملي اللي عليه درجات.`
+      },
+      {
+        num: 45, section: 8, tone: 'emerald',
+        enTitle: 'Review 1 of 5 · Sensors and actuators (Q1–Q7)',
+        arSub: 'مراجعة 1 من 5: الحساسات والمشغلات (7 أسئلة)',
+        translator: `<p>اضغط على أي سؤال لفتح الإجابة النموذجية وتلميح سريع بالعامية.</p>`,
+        whyHere: `اختبر نفسك في القسم الأول.`,
+        qa: [
+          { q: 'Q1: Name four things a node can measure, and one part for each.', a: 'Temperature: DS18B20. Humidity/pressure: BME280. Light: LDR. Motion: MPU-6050. Distance: HC-SR04. Door: reed switch.', ar: 'احفظ 4 أمثلة بأسماء القطع.' },
+          { q: 'Q2: A sensor can talk to the board in three ways. Which one needs the ADC?', a: 'Analogue (voltage or resistance) needs the ADC. Digital sensors need a bus (I2C, SPI, 1-Wire). Pulse/switch sensors need a timer or plain pin.', ar: 'الأنالوج بس هو اللي بيحتاج ADC.' },
+          { q: 'Q3: Name the four families of actuator, with one example each.', a: 'Show & tell (LED, buzzer), Switch (relay, MOSFET), Move (servo, DC motor), Heat & flow (heater, pump, valve).', ar: 'عرض وتنبيه، سويتش، حركة، وحرارة/تدفق.' },
+          { q: 'Q4: A pin gives ~20 mA. A pump needs 2 A. How do you switch it?', a: 'The pin controls a driver (MOSFET or relay) that has its own supply. A coil also needs a flyback diode. The pin never powers the pump.', ar: 'الـ Pin بيتحكم في Driver بمصدر طاقة منفصل (+ Flyback للملف).' },
+          { q: 'Q5: An accelerometer sends 6 bytes, 100 times/s. How much per day, and what do you do on a LoRa link?', a: '100 × 6 × 86,400 ≈ 52 MB/day. Process at the node and send a summary (e.g., 12 bytes every 150 s ≈ 7 kB/day).', ar: '52 MB/يوم ← لخّص على الـ Edge لـ ~7 kB/يوم.' },
+          { q: 'Q6: Readings go up and commands come down. Which connection carries a command to the relay, and why?', a: 'The connection the node opened. NAT blocks anything inbound, and the node is asleep 59 s in 60.', ar: 'نفس الاتصال اللي الجهاز فتحه لبرا (بسبب NAT والنوم).' },
+          { q: 'Q7: Name the topic, QoS and retain flag for a relay command, and say why you never retain it.', a: 'Its own command topic (e.g. cold/cairo/fridge-01/cmd/relay), QoS 1, not retained. A retained command is redelivered on every reconnect. Send state ("on"), not action ("toggle").', ar: 'QoS 1 بدون Retain + ابعت الحالة (on) مش toggle.' }
+        ]
+      },
+      {
+        num: 46, section: 8, tone: 'emerald',
+        enTitle: 'Review 2 of 5 · Why request/response fails here (Q8–Q13)',
+        arSub: 'مراجعة 2 من 5: ليه Request/Response فاشل؟ (6 أسئلة)',
+        translator: `<p>اضغط على أي سؤال لفتح الإجابة النموذجية.</p>`,
+        whyHere: `مراجعة سريعة لقوانين الـ Broker والـ Decoupling.`,
+        qa: [
+          { q: 'Q8: Five publishers, three consumers. How many connections meshed, and how many brokered?', a: 'Meshed: 5 × 3 = 15. Brokered: 5 + 3 = 8.', ar: 'Meshed = N×M | Brokered = N+M.' },
+          { q: 'Q9: Same question at fleet scale: 500 devices, three consumers.', a: '500 × 3 = 1500 meshed against 500 + 3 = 503 brokered.', ar: '1500 ضد 503.' },
+          { q: 'Q10: Which requirement about the fourth consumer rules out every point-to-point design?', a: 'Adding it must not require a firmware change; otherwise you touch 500 devices just to add a chart.', ar: 'إضافة مستهلك جديد لازم ما تلمسش كود الـ 500 جهاز.' },
+          { q: 'Q11: Publish/subscribe is decoupled in three ways. Name them.', a: 'Space (neither knows the other’s address), Time (publisher need not be awake when subscriber reads), Synchronisation (nobody waits).', ar: 'المكان، الزمان، والتزامن.' },
+          { q: 'Q12: What does the broker cost you?', a: 'It is a single point of failure (SPOF), and the only place access control can live.', ar: 'نقطة فشل وحيدة (SPOF) + مكان الصلاحيات الوحيد.' },
+          { q: 'Q13: Meshed or brokered: a fourth consumer arrives for 500 devices. How many things change in each?', a: 'Meshed: 500 new connections and 500 firmware changes. Brokered: one subscription.', ar: 'Meshed: 500 تعديل | Brokered: SUBSCRIBE واحدة.' }
+        ]
+      },
+      {
+        num: 47, section: 8, tone: 'emerald',
+        enTitle: 'Review 3 of 5 · How MQTT actually works (Q14–Q21)',
+        arSub: 'مراجعة 3 من 5: عمل MQTT والـ QoS والـ Wildcards (8 أسئلة)',
+        translator: `<p>أهم 8 أسئلة عن البايتات والـ Wildcards ومستويات الـ QoS.</p>`,
+        whyHere: `دي الأسئلة اللي بتتكرر كتير جداً في الامتحانات.`,
+        qa: [
+          { q: 'Q14: How big is MQTT’s fixed header, and a minimal PUBLISH of a 12-byte reading, against HTTPS?', a: '2-byte fixed header. ~24 bytes on the wire, against 341 bytes for HTTPS.', ar: '2 B هيدر ثابت | 24 B ضد 341 B.' },
+          { q: 'Q15: Which filter delivers every fridge’s status in every clinic, and no temperatures?', a: 'cold/+/+/status', ar: '+ لمستوى العيادة و + لمستوى الثلاجة.' },
+          { q: 'Q16: What is the difference between + and # ?', a: '+ matches exactly one level. # matches everything below (including parent) and may only appear at the end.', ar: '+ مستوى واحد | # كل ما تحته وفي الآخر فقط.' },
+          { q: 'Q17: How many packets does one message take at QoS 0, 1 and 2? What is the real cost of QoS 2?', a: '1, 2, 4 packets. The real cost of QoS 2 is stored state on both sides (and 2 round trips) until completion.', ar: '1، 2، 4 — وتكلفة QoS 2 الحقيقية هي الـ State والـ Round trips.' },
+          { q: 'Q18: The publisher uses QoS 2, the subscriber subscribed at QoS 0. What does the subscriber get, and why?', a: 'QoS 0. QoS is hop-by-hop, and the broker delivers at the minimum of published and subscribed.', ar: 'QoS 0 لأن الـ Broker بيسلّم بالحد الأدنى min(pub, sub).' },
+          { q: 'Q19: A PUBACK is lost. What happens, and what must your consumer do?', a: 'The publisher retries, so the consumer receives a duplicate (possibly with DUP=0). It must deduplicate on a sequence number (be idempotent).', ar: 'المستهلك لازم يرمي المكرر باستخدام seq (Idempotent).' },
+          { q: 'Q20: Give the decision rule for QoS 0 vs QoS 1, and say when QoS 2 earns its cost.', a: 'Another arrives in a minute -> QoS 0. A person is not woken up -> QoS 1 + idempotent handler. QoS 2 only when duplicates harm and cannot be made idempotent.', ar: 'قاعدة «لو ضاعت إيه اللي يحصل؟».' },
+          { q: 'Q21: One node publishes once a minute. How many packets a day at QoS 0, 1 and 2?', a: '1440, 2880, and 5760 packets/day (1, 2, and 4 packets per message).', ar: '1440 × (1 أو 2 أو 4).' }
+        ]
+      },
+      {
+        num: 48, section: 8, tone: 'emerald',
+        enTitle: 'Review 4 of 5 · State and reliability (Q22–Q29)',
+        arSub: 'مراجعة 4 من 5: Retain و LWT و Persistent Session (8 أسئلة)',
+        translator: `<p>اختبر نفسك في الـ Retain والـ Last Will والـ Keep-alive و MQTT 5.0.</p>`,
+        whyHere: `أرقام الـ LWT ومطبات الـ Persistent Session مضمونة في الفاينل.`,
+        qa: [
+          { q: 'Q22: A dashboard opens at 3 a.m. What does it show without retain, and with it?', a: 'Without: a blank tile until the next reading arrives. With: the last value delivered immediately on subscribe.', ar: 'بدون: شاشة فاضية | مع: آخر قيمة فوراً.' },
+          { q: 'Q23: A device is decommissioned. How do you delete its retained reading?', a: 'Publish a zero-length payload to the topic with the retain flag set.', ar: 'انشر Payload فاضي مع retain=true.' },
+          { q: 'Q24: A client sends DISCONNECT and goes away. Does its last will fire?', a: 'No. The will fires only when the client disappears without sending DISCONNECT.', ar: 'لأ — الـ DISCONNECT خروج مؤدب ما بيشغّلش الوصية.' },
+          { q: 'Q25: Keep-alive is 120 s. A node loses power at 10:00:00. When does the dashboard show it offline?', a: 'About 1.5 × 120 = 180 s later, so around 10:03:00.', ar: 'بعد 1.5 × 120 = 180 ثانية (3 دقايق).' },
+          { q: 'Q26: Describe the online/offline idiom.', a: 'On connect, publish "online" to the status topic (retained). Register "offline" (retained) on the same topic as the will.', ar: 'انشر online عند الاتصال وسجّل offline كوصية على نفس الـ Topic (الاتنين Retained).' },
+          { q: 'Q27: A subscriber with a persistent session reconnects and receives nothing. Name two causes.', a: '1) A random/boot-counter client ID (creates a fresh session each time). 2) It subscribed at QoS 0 (never queued).', ar: 'Client ID متغير، أو الاشتراك بـ QoS 0.' },
+          { q: 'Q28: Which two MQTT 5.0 features change your code, and why?', a: 'Reason codes (reconnection branches on exact failure reason) and Message expiry (drops stale queued telemetry).', ar: 'Reason codes و Message expiry.' },
+          { q: 'Q29: Keep-alive 60 s vs 300 s: time until will fires, and idle pings/day?', a: '60 s: up to 90 s and 1440 pings. 300 s: up to 7.5 min and 288 pings. Fewer pings = slower detection.', ar: '60s → 90s و 1440 ping | 300s → 7.5 min و 288 ping.' }
+        ]
+      },
+      {
+        num: 49, section: 8, tone: 'emerald',
+        enTitle: 'Review 5 of 5 · Running it for real (Q30–Q35)',
+        arSub: 'مراجعة 5 من 5: التشغيل والأمان والـ ACL (6 أسئلة)',
+        translator: `<p>آخر 6 أسئلة مراجعة على البروكر والـ Bridging والأمان والـ Reboot Loop.</p>`,
+        whyHere: `مراجعة سريعة لأهم مطبات الأمان والتشغيل.`,
+        qa: [
+          { q: 'Q30: What actually makes a broker fall over?', a: 'Connection count and memory (the whole fleet reconnecting at once), not message rate.', ar: 'عدد الاتصالات والرامات لما الأسطول يرجع مرة واحدة.' },
+          { q: 'Q31: What is bridging, and what does it buy the clinic?', a: 'The local broker acts as a client of the district broker. The clinic keeps working when the uplink dies and catches up when it returns.', ar: 'العيادة تفضل شغالة محلياً وتخزن وقت قطع النت وترفع لما يرجع.' },
+          { q: 'Q32: Name the three security measures that are not optional, and the cost of skipping the second.', a: 'TLS on port 8883, per-device credentials, and topic ACLs. One shared password makes the blast radius the entire fleet.', ar: 'TLS 8883 + هوية لكل جهاز + ACL. باسورد مشترك يفضح الأسطول كله.' },
+          { q: 'Q33: Why must a reboot command never be retained?', a: 'It is redelivered on every connect, so the device reboots, reconnects, receives it again, and reboot-loops forever.', ar: 'هيدخل الجهاز في Reboot Loop لا نهائية.' },
+          { q: 'Q34: Why does the analytics service get no publish rights at all?', a: 'It only needs to read cold/#, so a stolen analytics key cannot change or forge anything.', ar: 'مبدأ أقل صلاحية: لو اتسرق ما يقدرش يغيّر حاجة.' },
+          { q: 'Q35: Retained is not history. What gives you a report over March?', a: 'A subscriber on cold/# at QoS 1 with a persistent session writing every message to a time-series database (the archive).', ar: 'Archive subscriber بـ QoS 1 و Persistent session يكتب في Time-series DB.' }
+        ]
+      },
+
+      // ==================== 9. المسائل المحلولة (50-54) ====================
+      {
+        num: 50, section: 9, tone: 'emerald', isDivider: true,
+        enTitle: 'Worked exercises: calculate it yourself',
+        arSub: 'المسائل المحلولة: احسبها بنفسك',
+        translator: `
+          <p>فاصل الـ 4 مسائل الحسابية في المحاضرة؛ دول حرفياً القوالب اللي د. أحمد سعيد بيغيّر أرقامها في الامتحان (<span class="ltr">Parameter Swap</span>).</p>
+        `,
+        whyHere: `لازم تمشي على كل مسألة بالقلم والورقة عشان تضمن درجاتها.`
+      },
+      {
+        num: 51, section: 9, tone: 'emerald',
+        enTitle: 'Exercise 1 · Meshed or brokered, at fleet scale',
+        arSub: 'مسألة 1: حساب الاتصالات للأسطول وتكلفة المستهلك الرابع',
+        translator: `
+          <p><strong>المعطيات:</strong> <span class="ltr">N = 500</span> ثلاجة، <span class="ltr">M = 3</span> مستهلكين، وبعدين نضيف مستهلك رابع. احسب عدد الاتصالات في كل تصميم وتكلفة المستهلك الرابع.</p>
+        `,
+        whyHere: `العدد نفسه مش هو اللي بيوجع؛ اللي بيوجع هو إن المستهلك الرابع في الـ Meshed بيلمس كل الـ 500 جهاز.`,
+        formula: `1) Meshed   (M=3): N × M = 500 × 3 = 1,500 connections
+2) Brokered (M=3): N + M = 500 + 3 = 503 connections
+3) +4th consumer (Meshed)  : 500 × 4 = 2,000 (+500 links & 500 firmware changes)
+4) +4th consumer (Brokered): 500 + 4 = 504   (+1 link & 1 SUBSCRIBE, 0 device changes)
+5) Ratio: 2000 / 504 ≈ 4.0  (approaches M as N grows)`
+      },
+      {
+        num: 52, section: 9, tone: 'emerald',
+        enTitle: 'Exercise 2 · One PUBLISH, byte by byte',
+        arSub: 'مسألة 2: حساب حجم باكت PUBLISH بايت ببايت',
+        translator: `
+          <p><strong>المعطيات:</strong> MQTT 3.1.1، الـ Topic هو <span class="ltr">cold/cairo/fridge-01/temp</span> (25 حرف)، والـ Payload هو <span class="ltr">12 B struct</span> عند QoS 0 (retained). احسب الحجم على السلك، وإيه يتغير عند QoS 1 (مع <span class="ltr">PUBACK = 4 B</span>)، وعند استخدام <span class="ltr">60 B JSON</span>؟</p>
+        `,
+        whyHere: `أهم مسألة بايتات في المحاضرة؛ لاحظ إن طول اسم الـ Topic هو اللي رفع الباكت من 24 B (سلايد 20) لـ 41 B!`,
+        formula: `[QoS 0, retained, 12 B struct]
+1) Fixed header     : 1 B (type/flags 0x31) + 1 B (remaining length) = 2 B
+2) Topic field      : 2 B (length) + 25 B (string) = 27 B  (no Packet ID at QoS 0)
+3) Remaining length : 27 + 12 = 39 (< 128 -> fits in 1 byte: 0x27)
+4) Total QoS 0      : 1 + 1 + 39 = 41 B   (Overhead = (41-12)/41 = 71%)
+
+[QoS 1]
+5) Add 2 B Packet ID -> 43 B PUBLISH + 4 B PUBACK = 47 B per message
+
+[QoS 0 with 60 B JSON payload]
+6) Remaining length : 2 + 25 + 60 = 87 (< 128 -> still 1 byte)
+7) Total with JSON  : 1 + 1 + 87 = 89 B   (vs HTTPS 341 B)`
+      },
+      {
+        num: 53, section: 9, tone: 'emerald',
+        enTitle: 'Exercise 3 · An hour of QoS, for the fleet',
+        arSub: 'مسألة 3: ساعة واحدة من QoS 0 و 1 و 2 لـ 500 جهاز',
+        translator: `
+          <p><strong>المعطيات:</strong> 500 جهاز، قراءة كل دقيقة، PUBLISH حجمه <span class="ltr">41 B</span> (QoS 0) و <span class="ltr">43 B</span> (QoS 1/2)، وكل Ack حجمه <span class="ltr">4 B</span>. احسب الباكتات والبايتات في الساعة لكل مستوى.</p>
+          <p><strong>الخلاصة الذكية:</strong> QoS 2 بيزود البايتات بس بنسبة <strong><span class="ltr">1.34×</span></strong>، لكنه بيزود <strong>الباكتات 4 أضعاف (<span class="ltr">4×</span>)</strong> — يعني رحلتين رايح جاي وتشغيل راديو وذاكرة على الطرفين!</p>
+        `,
+        whyHere: `بتثبت بالأرقام إن تكلفة QoS 2 الحقيقية هي عدد الباكتات والـ State مش حجم البايتات.`,
+        formula: `Messages/hour = 500 × 60 = 30,000 msgs/h
+
+• QoS 0: 1 pkt  ->  30,000 pkts/h | 41 B/msg          -> 1.23 MB/h
+• QoS 1: 2 pkts ->  60,000 pkts/h | 43 + 4 = 47 B/msg -> 1.41 MB/h
+• QoS 2: 4 pkts -> 120,000 pkts/h | 43 + 3×4 = 55 B   -> 1.65 MB/h
+
+Compare QoS 2 vs QoS 0: 55/41 = 1.34x bytes, BUT 4x packets!`
+      },
+      {
+        num: 54, section: 9, tone: 'amber',
+        enTitle: 'Exercise 4 · Does the sensor fit the link?',
+        arSub: 'مسألة 4: هل الثلاجة والـ Accelerometer ينفعوا على LoRa SF12؟',
+        translator: `
+          <p><strong>المعطيات:</strong> LoRa SF12 (وقت الهوا <span class="ltr">1.5 s</span>، وقانون <span class="ltr">1% duty cycle</span>). الثلاجة عايزة تبعت 12 B كل 60 ثانية، والـ Accelerometer بيطلع <span class="ltr">100 Hz × 6 B</span>. هل ينفعوا؟</p>
+        `,
+        whyHere: `بتربط L6 (قانون LoRa) بـ L7 (تلخيص البيانات على الـ Edge).`,
+        formula: `[Fridge on LoRa SF12 (1% DC)]
+1) Needed          = 3600 / 60 = 60 msgs/hour
+2) Legal allowance = (0.01 × 3600) / 1.5 = 36 / 1.5 = 24 msgs/hour  (60 FAILS!)
+3) Shortest gap    = 3600 / 24 = 150 s (1 message every 2.5 minutes)
+
+[Accelerometer: Raw vs Summary]
+4) Raw     = 100 × 6 = 600 B/s -> 600 × 86,400 = 51.8 MB/day
+5) Summary = 24 msgs/h × 24 h = 576 msgs/day × 12 B = 6,912 B (~6.9 kB/day)
+6) Saving  = 51.8 MB / 6.9 kB ≈ 7,500x less!`
+      },
+
+      // ==================== 10. الخاتمة (55) ====================
+      {
+        num: 55, section: 10, tone: 'cyan',
+        enTitle: 'Next: Lecture 8 — CoAP and AMQP, the other two answers',
+        arSub: 'المحاضرة الجاية (الأخيرة): CoAP و AMQP',
+        translator: `
+          <p>عاش! كده خلّصت الـ 55 سلايد بتوع محاضرة <strong>L07: MQTT</strong> بالكامل. المحاضرة الجاية (الأخيرة في السبع ملفات بتوعنا!) بتغطي الطرفين التانيين: <strong><span class="ltr">CoAP</span></strong> (REST فوق UDP في 4 بايت هيدر لما MQTT يكون تقيل على الجهاز) و <strong><span class="ltr">AMQP</span></strong> (بروكر الشركات التقيل لما MQTT يكون خفيف زيادة على السيرفر).</p>
+        `,
+        whyHere: `تذكير إن Experiment 6 في الأسبوع 9، وبوابة مباشرة للمحاضرة الأخيرة (L08).`
+      }
+    ];
+
+    // ==================== STATE & DOM ====================
+    let currentIndex = 0;
+
+    const slideContainer = document.getElementById('slideContainer');
+    const topSlideBadge = document.getElementById('topSlideBadge');
+    const progressBar = document.getElementById('progressBar');
+    const bottomSlideTitle = document.getElementById('bottomSlideTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const topPrevBtn = document.getElementById('topPrevBtn');
+    const topNextBtn = document.getElementById('topNextBtn');
+    const jumpForm = document.getElementById('jumpForm');
+    const jumpInput = document.getElementById('jumpInput');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocSearch = document.getElementById('tocSearch');
+    const tocList = document.getElementById('tocList');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove('show'), 2600);
+    }
+
+    function renderSlide(index) {
+      if (index < 0 || index >= SLIDES.length) return;
+      currentIndex = index;
+      const s = SLIDES[index];
+      const sec = SECTIONS.find(x => x.id === s.section);
+      const tone = s.tone || 'cyan';
+
+      // Update top & bottom controls
+      topSlideBadge.textContent = `${s.num} / 55`;
+      bottomSlideTitle.textContent = s.enTitle;
+      progressBar.style.width = `${((index + 1) / SLIDES.length) * 100}%`;
+
+      const atStart = index === 0;
+      const atEnd = index === SLIDES.length - 1;
+      prevBtn.disabled = atStart;
+      topPrevBtn.disabled = atStart;
+      nextBtn.disabled = atEnd;
+      topNextBtn.disabled = atEnd;
+
+      // Optional Myth / Common Belief contrast block
+      let mythHTML = '';
+      if (s.myth) {
+        mythHTML = `
+          <div class="myth-grid">
+            <div class="myth-box myth-wrong">
+              <div class="card-title-left" style="margin-bottom:0.35rem;">
+                <span class="dot dot-rose"></span>
+                <strong class="text-rose" style="font-size:0.82rem;">المغالطة الشائعة (Common Belief)</strong>
+              </div>
+              <div>${s.myth.wrong}</div>
+            </div>
+            <div class="myth-box myth-right">
+              <div class="card-title-left" style="margin-bottom:0.35rem;">
+                <span class="dot dot-emerald"></span>
+                <strong class="text-emerald" style="font-size:0.82rem;">الحقيقة الهندسية</strong>
+              </div>
+              <div>${s.myth.right}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Optional Code / Formula / Table blocks
+      let visualHTML = '';
+      if (s.code) {
+        visualHTML += `<section class="card"><div class="code-block">${s.code}</div></section>`;
+      }
+      if (s.formula) {
+        visualHTML += `<section class="card"><div class="formula-block">${s.formula}</div></section>`;
+      }
+      if (s.table) {
+        visualHTML += `
+          <section class="card">
+            <div class="card-title-row">
+              <div class="card-title-left">
+                <span class="dot dot-${tone}"></span>
+                <h3 class="card-heading text-${tone}">${s.table.title}</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="mini-table">
+                <thead><tr>${s.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // Optional Traps / Golden Numbers callout
+      let trapsHTML = '';
+      if (s.traps && s.traps.length > 0) {
+        trapsHTML = `
+          <section class="card card-traps">
+            <div class="card-title-row" style="border-bottom-color:rgba(245,158,11,0.22);">
+              <div class="card-title-left">
+                <span class="dot dot-amber"></span>
+                <h3 class="card-heading text-amber">مطبّات وأرقام ذهبية</h3>
+              </div>
+            </div>
+            <ul class="trap-list">
+              ${s.traps.map(t => `<li><span class="text-amber" style="font-weight:800;">•</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }
+
+      // Interactive Q&A Accordion on Review slides 45–49
+      let qaHTML = '';
+      if (s.qa && s.qa.length > 0) {
+        qaHTML = `
+          <section class="card">
+            <div class="card-title-row">
+              <div class="card-title-left">
+                <span class="dot dot-emerald"></span>
+                <h3 class="card-heading text-emerald">كروت المراجعة التفاعلية (${s.qa.length} أسئلة)</h3>
+              </div>
+              <button id="toggleAllQaBtn" type="button" class="btn-toggle-all">إظهار الكل</button>
+            </div>
+            <div class="qa-list">
+              ${s.qa.map(item => `
+                <div class="qa-card">
+                  <button type="button" class="qa-toggle">
+                    <span class="qa-q-text">${item.q}</span>
+                    <svg class="qa-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div class="qa-answer">
+                    <p class="qa-a-en">${item.a}</p>
+                    ${item.ar ? `<p class="qa-a-ar">💡 ${item.ar}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      const mainCardHeading = s.isDivider ? 'بوابة قسم جديد' : 'المترجم والشارح';
+
+      // Re-trigger animation
+      slideContainer.style.animation = 'none';
+      void slideContainer.offsetWidth;
+      slideContainer.style.animation = '';
+
+      slideContainer.innerHTML = `
+        <!-- Slide Header Card -->
+        <section class="card">
+          <div class="card-header-top">
+            <span class="pill pill-${tone}">${sec ? sec.name : ''}</span>
+            <span class="slide-badge-num">SLIDE ${s.num} / 55</span>
+          </div>
+          <h1 class="en-title">${s.enTitle}</h1>
+          ${s.arSub ? `<p class="ar-subtitle">${s.arSub}</p>` : ''}
+        </section>
+
+        <!-- Main Translator & Explainer Card -->
+        <section class="card">
+          <div class="card-title-row">
+            <div class="card-title-left">
+              <span class="dot dot-${tone}"></span>
+              <h2 class="card-heading text-${tone}">${mainCardHeading}</h2>
+            </div>
+          </div>
+          <div class="prose">${s.translator}</div>
+          ${mythHTML ? `<div style="margin-top:0.75rem;">${mythHTML}</div>` : ''}
+        </section>
+
+        ${qaHTML}
+        ${visualHTML}
+        ${trapsHTML}
+
+        <!-- Purpose Box -->
+        <section class="card card-purpose">
+          <div class="card-title-row" style="border-bottom-color:rgba(245,158,11,0.2);">
+            <div class="card-title-left">
+              <span class="dot dot-amber"></span>
+              <h2 class="card-heading text-amber">ليه الدكتور حط السلايد دي هنا؟</h2>
+            </div>
+          </div>
+          <div class="prose" style="font-size:0.88rem;">${s.whyHere}</div>
+        </section>
+      `;
+
+      // Bind Q&A accordion interactions
+      if (s.qa && s.qa.length > 0) {
+        const qaCards = slideContainer.querySelectorAll('.qa-card');
+        const toggleAllBtn = document.getElementById('toggleAllQaBtn');
+        let allOpen = false;
+
+        qaCards.forEach(card => {
+          card.querySelector('.qa-toggle').addEventListener('click', () => {
+            card.classList.toggle('open');
+          });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+          allOpen = !allOpen;
+          qaCards.forEach(card => card.classList.toggle('open', allOpen));
+          toggleAllBtn.textContent = allOpen ? 'إخفاء الكل' : 'إظهار الكل';
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        localStorage.setItem('ai345_l07_last_slide', String(s.num));
+      } catch (e) {}
+
+      renderTOC(tocSearch.value);
+    }
+
+    // ==================== SIDEBAR INDEX & SEARCH ====================
+    function renderTOC(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      tocList.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const matches = SLIDES.filter(s => {
+          if (s.section !== sec.id) return false;
+          if (!q) return true;
+          const haystack = (
+            s.num + ' ' +
+            s.enTitle + ' ' +
+            (s.arSub || '') + ' ' +
+            sec.name + ' ' +
+            s.translator.replace(/<[^>]+>/g, ' ') + ' ' +
+            (s.traps ? s.traps.join(' ') : '') + ' ' +
+            (s.code || '') + ' ' +
+            (s.formula || '') + ' ' +
+            (s.myth ? (s.myth.wrong + ' ' + s.myth.right) : '')
+          ).toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (matches.length === 0) return;
+
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+
+        const label = document.createElement('div');
+        label.className = 'toc-sec-label';
+        label.textContent = sec.name;
+        group.appendChild(label);
+
+        matches.forEach(s => {
+          const idx = s.num - 1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toc-item' + (idx === currentIndex ? ' active' : '');
+          btn.innerHTML = `
+            <span class="toc-item-title">${s.enTitle}</span>
+            <span class="toc-item-num">${s.num}</span>
+          `;
+          btn.addEventListener('click', () => {
+            renderSlide(idx);
+            closeDrawer();
+          });
+          group.appendChild(btn);
+        });
+
+        tocList.appendChild(group);
+      });
+
+      if (tocList.children.length === 0) {
+        tocList.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:2rem 0;">مفيش سلايد مطابقة للبحث ده.</p>`;
+      }
+    }
+
+    function openDrawer() {
+      drawerOverlay.classList.add('open');
+      tocDrawer.classList.add('open');
+      setTimeout(() => tocSearch.focus(), 60);
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.remove('open');
+      tocDrawer.classList.remove('open');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+    topPrevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    topNextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    tocSearch.addEventListener('input', (e) => renderTOC(e.target.value));
+
+    jumpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = parseInt(jumpInput.value, 10);
+      if (isNaN(val)) return;
+      if (val >= 1 && val <= SLIDES.length) {
+        renderSlide(val - 1);
+        jumpInput.value = '';
+        jumpInput.blur();
+      } else {
+        showToast('اكتب رقم سلايد صحيح من 1 لـ 55.');
+      }
+    });
+
+    // Keyboard shortcuts: ArrowLeft = Next (RTL), ArrowRight = Prev, '/' = Search, Escape = Close
+    document.addEventListener('keydown', (e) => {
+      const inInput = document.activeElement === jumpInput || document.activeElement === tocSearch;
+      if (inInput) {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+          closeDrawer();
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openDrawer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIndex < SLIDES.length - 1) renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIndex > 0) renderSlide(currentIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      let startIdx = 0;
+      try {
+        const saved = parseInt(localStorage.getItem('ai345_l07_last_slide'), 10);
+        if (!isNaN(saved) && saved >= 1 && saved <= SLIDES.length) {
+          startIdx = saved - 1;
+        }
+      } catch (e) {}
+      renderSlide(startIdx);
+    });
+  </script>
+</body>
+</html>
