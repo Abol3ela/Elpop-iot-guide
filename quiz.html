@@ -764,6 +764,7 @@
     let audioCtx = null;
     let activeMemeAudio = null;
     let activeMemeTimer = null;
+    let currentPlayId = 0;
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -826,6 +827,7 @@
     }
 
     function stopMemeSound() {
+      currentPlayId += 1;
       if (activeMemeTimer) {
         clearTimeout(activeMemeTimer);
         activeMemeTimer = null;
@@ -833,7 +835,6 @@
       if (activeMemeAudio) {
         try {
           activeMemeAudio.pause();
-          activeMemeAudio.src = '';
         } catch (e) {}
         activeMemeAudio = null;
       }
@@ -845,52 +846,85 @@
       if (!cfg) return;
 
       stopMemeSound();
+      const playId = currentPlayId;
+
       try {
-        const audio = new Audio();
+        // Use Media Fragment (#t=start,end) for instant seeking + synchronous play() inside user gesture
+        let url = cfg.src;
+        if ((cfg.start && cfg.start > 0) || cfg.end !== null) {
+          url += '#t=' + (cfg.start || 0) + (cfg.end !== null ? ',' + cfg.end : '');
+        }
+
+        const audio = new Audio(url);
         audio.preload = 'auto';
         activeMemeAudio = audio;
-        let started = false;
         let fellBack = false;
 
         const doFallback = () => {
-          if (fellBack) return;
+          if (fellBack || playId !== currentPlayId) return;
           fellBack = true;
           stopMemeSound();
           if (cfg.fallback) playSynth(cfg.fallback);
         };
 
-        const startPlayback = () => {
-          if (started || activeMemeAudio !== audio) return;
-          started = true;
+        const ensureStartOffset = () => {
+          if (playId !== currentPlayId) return;
           try {
             if (cfg.start && cfg.start > 0) {
-              audio.currentTime = cfg.start;
+              if (isFinite(audio.duration) && cfg.start >= audio.duration - 0.25) {
+                audio.currentTime = 0;
+              } else if (audio.currentTime < cfg.start - 0.5) {
+                audio.currentTime = cfg.start;
+              }
             }
           } catch (e) {}
-          const p = audio.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => doFallback());
-          }
-          if (cfg.end !== null && cfg.end > (cfg.start || 0)) {
-            const clipMs = (cfg.end - (cfg.start || 0)) * 1000;
-            activeMemeTimer = setTimeout(() => {
-              if (activeMemeAudio === audio) stopMemeSound();
-            }, clipMs + 120);
-          }
         };
 
-        audio.addEventListener('timeupdate', () => {
-          if (cfg.end !== null && audio.currentTime >= cfg.end) {
-            if (activeMemeAudio === audio) stopMemeSound();
+        audio.addEventListener('loadedmetadata', ensureStartOffset, { once: true });
+
+        audio.addEventListener('playing', () => {
+          if (playId !== currentPlayId) {
+            try { audio.pause(); } catch (e) {}
+            return;
+          }
+          if (cfg.end !== null) {
+            const remaining = Math.max(0.2, cfg.end - audio.currentTime);
+            if (activeMemeTimer) clearTimeout(activeMemeTimer);
+            activeMemeTimer = setTimeout(() => {
+              if (playId === currentPlayId) stopMemeSound();
+            }, remaining * 1000 + 150);
           }
         });
-        audio.addEventListener('loadedmetadata', startPlayback, { once: true });
-        audio.addEventListener('canplay', startPlayback, { once: true });
+
+        audio.addEventListener('timeupdate', () => {
+          if (playId !== currentPlayId) return;
+          if (cfg.end !== null && audio.currentTime >= cfg.end) {
+            stopMemeSound();
+          }
+        });
+
+        audio.addEventListener('ended', () => {
+          if (playId === currentPlayId) {
+            activeMemeAudio = null;
+            if (activeMemeTimer) {
+              clearTimeout(activeMemeTimer);
+              activeMemeTimer = null;
+            }
+          }
+        });
+
         audio.addEventListener('error', doFallback, { once: true });
-        audio.src = cfg.src;
-        audio.load();
+
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            if (playId !== currentPlayId) return;
+            if (err && err.name === 'AbortError') return;
+            doFallback();
+          });
+        }
       } catch (e) {
-        if (cfg.fallback) playSynth(cfg.fallback);
+        if (playId === currentPlayId && cfg.fallback) playSynth(cfg.fallback);
       }
     }
 
