@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,23 +12,40 @@
 
   <style>
     :root {
-      --bg-canvas: #0B0F17;
-      --bg-surface: #131A26;
-      --bg-surface-alt: #192233;
-      --border: #1F2A3D;
-      --text-main: #E6EDF7;
-      --text-muted: #94A3B8;
-      --cyan: #38BDF8;
-      --amber: #FBBF24;
-      --emerald: #34D399;
-      --rose: #FB7185;
+      --bg-canvas: #f7f7f7;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eaeaea;
+      --border: #e5e5e5;
+      --text-main: #111111;
+      --text-muted: #737373;
+      --cyan: #0284c7;
+      --amber: #d97706;
+      --emerald: #16a34a;
+      --rose: #dc2626;
       --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
+    html[data-theme="dark"] {
+      --bg-canvas: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-surface-alt: #1a1a1a;
+      --border: #242424;
+      --text-main: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
     }
+    html[data-theme="light"] .en-title, html[data-theme="light"] .toc-item.active { color: #111111; }
+    html[data-theme="light"] .top-header, html[data-theme="light"] .bottom-footer { background-color: rgba(255, 255, 255, 0.94); }
+    html[data-theme="light"] .formula-block { color: #065f46; }
+    html[data-theme="light"] .mini-table th { background: #f3f3f3; }
+    html[data-theme="light"] .toc-sec-label { background: rgba(247, 247, 247, 0.95); }
+    html[data-theme="light"] .toc-item { background: #ffffff; border-color: #e5e5e5; }
+    html[data-theme="light"] .qa-a-ar { color: #b45309; }
+
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -63,11 +80,11 @@
       unicode-bidi: isolate;
       font-family: var(--font-mono);
       font-size: 0.83em;
-      background-color: rgba(56, 189, 248, 0.1);
-      color: #bae6fd;
+      background-color: color-mix(in srgb, var(--cyan) 11%, transparent);
+      color: var(--cyan);
       padding: 0.06rem 0.38rem;
       border-radius: 0.375rem;
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
       display: inline-block;
       line-height: 1.35;
     }
@@ -83,7 +100,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background-color: rgba(11, 15, 23, 0.94);
+      background-color: rgba(10, 10, 10, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -617,7 +634,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(11, 15, 23, 0.95);
+      background: rgba(10, 10, 10, 0.95);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
     }
@@ -887,8 +904,10 @@
         </form>
       </div>
 
-      <!-- End: Compact Prev / Next -->
+      <!-- End: Quiz + Theme + Compact Prev / Next -->
       <div class="header-group">
+        <a href="quiz.html" class="btn-icon" style="text-decoration:none;padding:0.35rem 0.5rem;" title="بنك الأسئلة (140 سؤال)">🎯</a>
+        <button id="themeToggleBtn" type="button" onclick="toggleSharedTheme()" class="btn-icon" style="padding:0.35rem 0.5rem;" title="تبديل الفاتح / الأسود">☀️</button>
         <button id="topPrevBtn" type="button" class="btn-icon nav-mini-btn" title="السابق (→)">→</button>
         <button id="topNextBtn" type="button" class="btn-icon nav-mini-btn" title="التالي (←)">←</button>
       </div>
@@ -2053,7 +2072,32 @@ Compare QoS 2 vs QoS 0: 55/41 = 1.34x bytes, BUT 4x packets!`
     });
 
     // ==================== INIT ====================
+    const SHARED_HEX = {
+      burgundy: { light: '#881337', dark: '#f43f5e' },
+      red:      { light: '#dc2626', dark: '#ef4444' },
+      amber:    { light: '#b45309', dark: '#f59e0b' },
+      sky:      { light: '#0284c7', dark: '#38bdf8' },
+      mono:     { light: '#18181b', dark: '#e5e5e5' }
+    };
+    function applySharedTheme() {
+      let prefs = { theme: 'dark', accent: 'sky' };
+      try { const r = localStorage.getItem('ai345_ui_prefs'); if (r) prefs = { ...prefs, ...JSON.parse(r) }; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+      const c = (SHARED_HEX[prefs.accent] || SHARED_HEX.sky)[prefs.theme];
+      document.documentElement.style.setProperty('--cyan', c);
+      const tb = document.getElementById('themeToggleBtn');
+      if (tb) tb.textContent = prefs.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleSharedTheme() {
+      let prefs = { theme: 'dark', accent: 'sky' };
+      try { const r = localStorage.getItem('ai345_ui_prefs'); if (r) prefs = { ...prefs, ...JSON.parse(r) }; } catch (e) {}
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('ai345_ui_prefs', JSON.stringify(prefs)); } catch (e) {}
+      applySharedTheme();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      applySharedTheme();
       let startIdx = 0;
       try {
         const saved = parseInt(localStorage.getItem('ai345_l07_last_slide'), 10);

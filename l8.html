@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,27 +12,50 @@
 
   <style>
     :root {
-      --bg-canvas: #0B0F17;
-      --bg-darker: #0E141F;
-      --bg-card: #131A26;
-      --bg-card-hover: #192233;
-      --border: #1F2A3D;
-      --border-soft: #1F2A3D;
-      --text-main: #E6EDF7;
-      --text-muted: #94A3B8;
-      --cyan: #38BDF8;
-      --cyan-bright: #38BDF8;
-      --amber: #FBBF24;
-      --amber-deep: #FBBF24;
-      --emerald: #34D399;
-      --rose: #FB7185;
+      --bg-canvas: #f7f7f7;
+      --bg-darker: #f3f3f3;
+      --bg-card: #ffffff;
+      --bg-card-hover: #eaeaea;
+      --border: #e5e5e5;
+      --border-soft: #e5e5e5;
+      --text-main: #111111;
+      --text-muted: #737373;
+      --cyan: #0284c7;
+      --cyan-bright: #0284c7;
+      --amber: #d97706;
+      --amber-deep: #b45309;
+      --emerald: #16a34a;
+      --rose: #dc2626;
       --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
+    html[data-theme="dark"] {
+      --bg-canvas: #000000;
+      --bg-darker: #050505;
+      --bg-card: #0a0a0a;
+      --bg-card-hover: #1a1a1a;
+      --border: #242424;
+      --border-soft: #242424;
+      --text-main: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --cyan: #38bdf8;
+      --cyan-bright: #38bdf8;
+      --amber: #fbbf24;
+      --amber-deep: #f59e0b;
+      --emerald: #34d399;
+      --rose: #fb7185;
     }
+    html[data-theme="light"] .en-title, html[data-theme="light"] .lec-title-mono, html[data-theme="light"] .prose strong, html[data-theme="light"] .toc-btn.active { color: #111111; }
+    html[data-theme="light"] .top-bar, html[data-theme="light"] .bottom-bar { background: rgba(255, 255, 255, 0.96); }
+    html[data-theme="light"] .btn-hamburger, html[data-theme="light"] .btn-ghost, html[data-theme="light"] .nav-prev, html[data-theme="light"] .jump-form, html[data-theme="light"] .jump-submit { background: #f3f3f3; border-color: #e5e5e5; color: #111111; }
+    html[data-theme="light"] .card-why { background: rgba(245, 158, 11, 0.06); }
+    html[data-theme="light"] .card-why .prose { color: #404040; }
+    html[data-theme="light"] .code-box { background: #111111; color: #f5f5f5; }
+    html[data-theme="light"] .math-box { color: #065f46; }
+    html[data-theme="light"] .toc-sec { background: rgba(247, 247, 247, 0.96); }
+    html[data-theme="light"] .toc-btn { background: #ffffff; }
+
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -66,11 +89,11 @@
       unicode-bidi: isolate;
       font-family: var(--font-mono);
       font-size: 0.85em;
-      background: #152433;
-      color: #bae6fd;
+      background: color-mix(in srgb, var(--cyan) 11%, transparent);
+      color: var(--cyan);
       padding: 2px 8px;
       border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
       display: inline-block;
       line-height: 1.38;
       max-width: 100%;
@@ -88,7 +111,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(13, 20, 28, 0.96);
+      background: rgba(10, 10, 10, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-soft);
     }
@@ -517,7 +540,7 @@
 
     /* Exact L1 Warm Amber "Why" Card */
     .card-why {
-      background: linear-gradient(0deg, rgba(245, 158, 11, 0.045), rgba(245, 158, 11, 0.045)), #121a24;
+      background: linear-gradient(0deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.05)), var(--bg-card);
       border: 1px solid rgba(245, 158, 11, 0.28);
       border-radius: 14px;
     }
@@ -647,7 +670,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(13, 20, 28, 0.96);
+      background: rgba(10, 10, 10, 0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border-soft);
     }
@@ -892,6 +915,8 @@
       </div>
 
       <div class="top-group">
+        <a href="quiz.html" class="btn-hamburger" style="text-decoration:none;font-size:0.9rem;" title="بنك الأسئلة (140 سؤال)">🎯</a>
+        <button id="themeToggleBtn" type="button" onclick="toggleSharedTheme()" class="btn-hamburger" style="font-size:0.9rem;" title="تبديل الفاتح / الأسود">☀️</button>
         <span id="topCounter" class="counter-pill">1 / 53</span>
         <form id="jumpForm" class="jump-form">
           <input id="jumpInput" type="number" min="1" max="53" placeholder="سلايد #" aria-label="انتقال سريع لرقم السلايد" class="jump-input" />
@@ -1914,7 +1939,33 @@ Result: 5 packets sent total. Last retry by 45 s; failure declared between 62 an
     });
 
     // ==================== INIT ====================
+    const SHARED_HEX = {
+      burgundy: { light: '#881337', dark: '#f43f5e' },
+      red:      { light: '#dc2626', dark: '#ef4444' },
+      amber:    { light: '#b45309', dark: '#f59e0b' },
+      sky:      { light: '#0284c7', dark: '#38bdf8' },
+      mono:     { light: '#18181b', dark: '#e5e5e5' }
+    };
+    function applySharedTheme() {
+      let prefs = { theme: 'dark', accent: 'sky' };
+      try { const r = localStorage.getItem('ai345_ui_prefs'); if (r) prefs = { ...prefs, ...JSON.parse(r) }; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+      const c = (SHARED_HEX[prefs.accent] || SHARED_HEX.sky)[prefs.theme];
+      document.documentElement.style.setProperty('--cyan', c);
+      document.documentElement.style.setProperty('--cyan-bright', c);
+      const tb = document.getElementById('themeToggleBtn');
+      if (tb) tb.textContent = prefs.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleSharedTheme() {
+      let prefs = { theme: 'dark', accent: 'sky' };
+      try { const r = localStorage.getItem('ai345_ui_prefs'); if (r) prefs = { ...prefs, ...JSON.parse(r) }; } catch (e) {}
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('ai345_ui_prefs', JSON.stringify(prefs)); } catch (e) {}
+      applySharedTheme();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      applySharedTheme();
       let startIdx = 0;
       try {
         const saved = parseInt(localStorage.getItem('ai345_l8_slide'), 10);
