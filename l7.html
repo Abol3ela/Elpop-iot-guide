@@ -1,3 +1,4 @@
+<!-- File: l7.html -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
@@ -26,16 +27,16 @@
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     html[data-theme="dark"] {
-      --bg-canvas: #000000;
-      --bg-surface: #0a0a0a;
-      --bg-surface-alt: #1a1a1a;
-      --border: #242424;
-      --text-main: #f5f5f5;
-      --text-muted: #a3a3a3;
-      --cyan: #38bdf8;
+      --bg-canvas: #060913;
+      --bg-surface: #0c1222;
+      --bg-surface-alt: #131c34;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #00e5ff;
       --amber: #fbbf24;
-      --emerald: #34d399;
-      --rose: #fb7185;
+      --emerald: #10b981;
+      --rose: #f43f5e;
     }
     html[data-theme="light"] .en-title, html[data-theme="light"] .toc-item.active { color: #111111; }
     html[data-theme="light"] .top-header, html[data-theme="light"] .bottom-footer { background-color: rgba(255, 255, 255, 0.94); }
@@ -100,7 +101,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background-color: rgba(10, 10, 10, 0.94);
+      background-color: rgba(6, 9, 19, 0.88);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -470,8 +471,8 @@
       font-family: var(--font-mono);
       font-size: 0.78rem;
       line-height: 1.65;
-      background: #080c13;
-      color: #e6edf7;
+      background: #050811;
+      color: #f1f5f9;
       border: 1px solid var(--border);
       border-radius: 0.75rem;
       padding: 0.8rem 0.95rem;
@@ -634,7 +635,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(10, 10, 10, 0.95);
+      background: rgba(6, 9, 19, 0.90);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
     }
@@ -2076,7 +2077,7 @@ Compare QoS 2 vs QoS 0: 55/41 = 1.34x bytes, BUT 4x packets!`
       burgundy: { light: '#881337', dark: '#f43f5e' },
       red:      { light: '#dc2626', dark: '#ef4444' },
       amber:    { light: '#b45309', dark: '#f59e0b' },
-      sky:      { light: '#0284c7', dark: '#38bdf8' },
+      sky:      { light: '#0284c7', dark: '#00e5ff' },
       mono:     { light: '#18181b', dark: '#e5e5e5' }
     };
     function applySharedTheme() {
